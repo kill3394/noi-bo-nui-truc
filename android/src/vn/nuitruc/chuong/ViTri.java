@@ -47,12 +47,13 @@ final class ViTri {
         if (!tinh && !quyen(c, Manifest.permission.ACCESS_COARSE_LOCATION)) return null;
         LocationManager m = c.getSystemService(LocationManager.class);
         final Location[] tot = new Location[1];
+        final boolean[] coMoi = new boolean[1];
         final CountDownLatch xong = new CountDownLatch(1);
         LocationListener nghe = new LocationListener() {
             @Override public void onLocationChanged(Location l) {
                 // Lúc app đóng, Android có thể trả vị trí cũ trước; vị trí quá 1 phút thì đợi thêm
                 boolean moi = SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos() < 60000000000L;
-                if (tot[0] == null || moi && l.getAccuracy() < tot[0].getAccuracy()) tot[0] = l;
+                if (tot[0] == null || moi && (!coMoi[0] || l.getAccuracy() < tot[0].getAccuracy())) { tot[0] = l; coMoi[0] = moi; }
                 if (moi && l.getAccuracy() <= 150) xong.countDown();
             }
             @Override public void onProviderEnabled(String p) {}

@@ -41,5 +41,10 @@ SO=$(nho | grep -o '&quot;han&quot;' | wc -l); echo "Lịch thật: $SO tem"; xe
 xet "bản thật mở app tổng" "$(co 'Có ca. Chuông NVL')" co
 tat; adb shell am start -W -n $P/.MainActivity -a $P.TEM >/dev/null; sleep 15
 for _ in 1 2 3 4 5 6 7 8; do co . >/dev/null; CHU=$(grep -o 'text="[^"]\{2,\}"' "$R/u.xml" | wc -l); [ "$CHU" -gt 12 ] && break; sleep 4; done
-adb shell dumpsys package com.google.android.webview | grep -m1 versionName; echo "Kiểm soát HSD hiện $CHU dòng chữ"; xet "Kiểm soát HSD mở được trong app" "$([ "$CHU" -gt 12 ] && echo co)" co; rm -f "$R/u.xml"
+adb shell dumpsys package com.google.android.webview | grep -m1 versionName; echo "Kiểm soát HSD hiện $CHU dòng chữ"; xet "Kiểm soát HSD mở được trong app" "$([ "$CHU" -gt 12 ] && echo co)" co
+if [ "$CHU" -le 12 ]; then grep -o 'text="[^"]\{2,\}"' "$R/u.xml"; adb logcat -d | grep -iE "chromium|cr_|Console" | tail -25 | cut -c1-300; fi
+adb exec-out screencap -p > /tmp/s.png; python3 -c "
+import subprocess,sys;subprocess.run([sys.executable,'-m','pip','-q','install','pillow','--break-system-packages'])
+from PIL import Image;i=Image.open('/tmp/s.png').convert('L').crop((0,300,1080,2300)).resize((54,100));d=list(i.getdata());print('Màn hình HSD: số mức sáng',len(set(d)),'tối',sum(x<120 for x in d),'trắng',sum(x>250 for x in d))"
+rm -f "$R/u.xml"
 exit $HONG
