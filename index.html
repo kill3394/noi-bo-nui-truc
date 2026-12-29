@@ -36,6 +36,12 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #tb button{flex:none;background:var(--nau);color:#fff7ea;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
 #tb button:disabled{opacity:.6}
 #tb button[hidden]{display:none}
+#ca{display:none;background:#fffdf9;border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(74,44,29,.12)}
+#ca.on{display:block}
+#ca div{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f3e3cc;border-radius:14px;padding:4px;margin-bottom:10px}
+#ca button{border:0;border-radius:11px;padding:11px 6px;font:inherit;font-weight:600;color:inherit;background:none;cursor:pointer}
+#ca button[aria-pressed=true]{background:var(--nau);color:#fff7ea}
+#ca button:disabled{opacity:.6}
 #chuong{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:rgba(59,34,23,.75)}
 #chuong.on{display:grid}
 #chuong>div{width:100%;max-width:380px;background:#fffdf9;border-radius:24px;padding:26px 20px 20px;text-align:center;border:4px solid #e00000}
@@ -62,6 +68,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 </div></header>
 <main class="wrap">
   <div id="tb"><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
+  <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p></div>
   <div class="grid" id="grid"></div>
   <details><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
@@ -104,7 +111,7 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 const TB=APPS.find(a=>a.thongbao&&a.link);
 const tbHien=(chu,nut)=>{$('tb').classList.add('on');$('tbchu').textContent=chu;$('tbnut').hidden=!nut};
 const tbGoi=o=>fetch(TB.link,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(r=>{if(!r.ok)throw Error('Máy chủ từ chối');return r});
-async function tbDangKy(){
+async function tbDangKy(ca){ // ca: true/false khi bấm chọn, bỏ trống khi chỉ xác nhận lại máy
   const reg=await navigator.serviceWorker.ready;
   let s=await reg.pushManager.getSubscription();
   if(!s){
@@ -112,8 +119,22 @@ async function tbDangKy(){
     const b=atob(khoa.replace(/-/g,'+').replace(/_/g,'/'));
     s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(b,c=>c.charCodeAt(0))});
   }
-  await tbGoi({type:'dangky',sub:s.toJSON()});
+  const r=await tbGoi({type:'dangky',sub:s.toJSON(),ca});
+  $('tb').classList.remove('on');
+  caHien(r.ca!==false);
 }
+function caHien(co){
+  $('ca').classList.add('on');
+  $('caco').setAttribute('aria-pressed',co);$('cakhong').setAttribute('aria-pressed',!co);
+  $('cachu').textContent=co?'🔔 Máy này đang nhận chuông báo NVL sắp hết hạn.':'🌙 Máy này đang tắt thông báo. Vào ca thì bấm "Có ca".';
+}
+async function caChon(co){
+  $('caco').disabled=$('cakhong').disabled=true;$('cachu').textContent='Đang lưu…';
+  try{await tbDangKy(co)}catch(e){$('cachu').textContent='⚠️ Chưa lưu được. Kiểm tra mạng rồi bấm lại.'}
+  $('caco').disabled=$('cakhong').disabled=false;
+}
+$('caco').onclick=()=>caChon(true);
+$('cakhong').onclick=()=>caChon(false);
 if(TB){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const caiRoi=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -132,8 +153,7 @@ if(TB){
       if(q==='denied')tbHien(chan);
       else if(q==='granted'){
         tbHien('Đang bật thông báo…');
-        await tbDangKy();
-        tbHien('✅ Đã bật thông báo trên máy này.');
+        await tbDangKy(true);
       }
     }catch(e){tbHien('Chưa bật được thông báo. Kiểm tra mạng rồi bấm Bật lại.',true)}
     $('tbnut').disabled=false;
