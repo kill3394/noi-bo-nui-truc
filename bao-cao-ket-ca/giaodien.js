@@ -7,7 +7,7 @@ const maMoi=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).to
 // Bảng đang làm được nhớ trên máy, lỡ thoát app không mất. ca.d[tên]={p:POS,t:điện thoại,b:số bill,anh:lấy từ ảnh,ngo:{p,b}: đọc chưa chắc}; ca.ca: giờ chốt ca. POS và số bill chỉ lấy từ ảnh, không sửa tay
 const caMoi=()=>({ma:maMoi(),d:{},luc:0});
 const CA=[['Ca 12h',12],['Ca 15h',15],['Ca 18h',18],['Ca 23h',23]];
-let ca=caMoi(),ten='',bn='';
+let ca=caMoi(),ten='',bn='',trongTong=false;
 try{const c=JSON.parse(localStorage.getItem('ketca'));if(c&&c.ma&&c.d){ca=c;if(!CA.some(x=>x[0]===ca.ca))delete ca.ca;if(ca.d.XANHNGON){ca.d['Xanh Ngon']=ca.d.XANHNGON;delete ca.d.XANHNGON}for(const x of Object.values(ca.d)){delete x.h;if(!x.anh){delete x.p;delete x.b;delete x.ngo}}}}catch(e){}
 const nho=()=>{try{localStorage.setItem('ketca',JSON.stringify(ca))}catch(e){}};
 const laDong=t=>DONG.some(x=>x.ma===t),o=t=>ca.d[t]=ca.d[t]||{};
@@ -48,7 +48,7 @@ function tinh(){
   const co=P||T,nhap=hang().some(t=>(ca.d[t]||{}).t!=null);$('kqn').textContent=!nhap?'Tiền dư trong ca':C>0?'Ca đang dư':C<0?'Ca đang thiếu':'Ca khớp';
   led(nhap?dau(C):'0');$('lcd').classList.toggle('am',C<0);$('kqc').textContent=ca.ca||'Chưa chọn ca';
   $('nhac').textContent=ca.luc?'Đã lưu lúc '+gio(ca.luc)+'. Sửa số rồi lưu lại sẽ thay bản cũ.':!co?!ca.ca?'Chọn giờ chốt ca trước, rồi chụp màn hình POS.':'Chụp màn hình POS để lấy cột POS và số bill.':chua.length?`Chưa tính ${chua.length} dòng chưa nhập Điện thoại. Không có tiền thì nhập 0.`:'';
-  for(const b of document.querySelectorAll('[data-ca]'))b.setAttribute('aria-pressed',b.dataset.ca===ca.ca);for(const i of['chup','anh'])$(i).classList.toggle('khoa',!ca.ca);if(ca.ca&&nhacCa){nhacCa=false;tin('')}canh();hienBp();if(ca.ca)document.querySelector('.ca').classList.remove('can');
+  for(const b of document.querySelectorAll('[data-ca]'))b.setAttribute('aria-pressed',b.dataset.ca===ca.ca);for(const i of['chup','anh'])$(i).classList.toggle('khoa',!ca.ca);if(ca.ca&&nhacCa){nhacCa=false;tin('')}canh();hienBp();baoTong();if(ca.ca)document.querySelector('.ca').classList.remove('can');
   $('luu').textContent=ca.luc?'Bắt đầu ca mới':'Lưu kết ca';$('luu').disabled=!co;
   return{chua,ngo,hong,co};
 }
@@ -93,7 +93,7 @@ let ban=false;
 let nhacCa=false;
 const daChon=()=>{if(ca.ca)return true;const c=document.querySelector('.ca');c.classList.remove('can');void c.offsetWidth;c.classList.add('can');am('loi');nhacCa=true;tin('Chọn giờ chốt ca trước rồi mới chụp: 12h, 15h, 18h hoặc 23h.','loi');c.scrollIntoView({block:'center'});return false};
 async function nhanAnh(f){
-  if(!f||ban||!daChon())return;ban=true;$('chup').disabled=$('anh').disabled=true;tin('');tienDo('Đang mở bộ đọc số, lần đầu hơi lâu…',.03);
+  if(!f||ban||!daChon())return;ban=true;baoTong();$('chup').disabled=$('anh').disabled=true;tin('');tienDo('Đang mở bộ đọc số, lần đầu hơi lâu…',.03);
   try{
     let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){throw Error('anh')}
     const k=Math.min(1,3200/Math.max(bm.width,bm.height));if(k<1){const c=h('canvas',{width:Math.round(bm.width*k),height:Math.round(bm.height*k)}),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bm,0,0,c.width,c.height);bm.close();bm=c}
@@ -102,7 +102,7 @@ async function nhanAnh(f){
     if(!ds||!ds.length)throw Error('bang');dien(ds);
   }catch(e){console.error(e);
     tin(e.message==='mang'?'Không tải được bộ đọc số. Kiểm tra mạng rồi chụp lại, nếu vẫn lỗi thì báo Bù nhìn.':e.message==='anh'?'Không mở được ảnh này. Hãy chọn ảnh khác.':'Không thấy bảng Phương thức thanh toán trong ảnh. Chụp thẳng, gần hơn, thấy đủ tên và số tiền rồi thử lại.','loi');
-  }finally{ban=false;$('chup').disabled=$('anh').disabled=false;tienDo(null)}
+  }finally{ban=false;baoTong();$('chup').disabled=$('anh').disabled=false;tienDo(null)}
 }
 for(const[n,f]of[['chup','f1'],['anh','f2']]){$(n).onclick=()=>{if(!daChon())return;moMay().catch(()=>{});$(f).click()};$(f).onchange=()=>{const x=$(f).files[0];nhanAnh(x);$(f).value=''}}
 
@@ -134,6 +134,31 @@ function tongKet(ngo){
   am('tien');$('kt').showModal();if(C>=0)no();
 }
 $('ktx').onclick=()=>$('kt').close();
+// Rời trang khi ca chưa lưu: app tổng hỏi trước ({nt:'thoat'}), app con trả lời có được rời hay không
+let roiTrang=false,daBao=null;
+const chuaLuu=()=>ban||!ca.luc&&Object.values(ca.d).some(x=>x.anh||x.t!=null);
+const baoTong=()=>{const c=chuaLuu();if(c!==daBao){daBao=c;try{top.postMessage({nt:'chualuu',co:c},'*')}catch(e){}}};
+const traLoi=di=>{roiTrang=false;try{top.postMessage({nt:'thoat',di},'*')}catch(e){}};
+const boCa=()=>{ca=caMoi();nho();tin('');ve();baoTong()};
+function hoiThoat(){
+  try{top.postMessage({nt:'dahoi'},'*')}catch(e){}
+  if(!chuaLuu())return traLoi(true);
+  if($('ht').open)return;if($('kt').open)$('kt').close();
+  if(document.activeElement)document.activeElement.blur();
+  $('htp').textContent=ban?'App đang đọc ảnh. Rời trang bây giờ thì ảnh vừa chụp sẽ mất.':'Rời trang bây giờ thì ảnh đã chụp và số đã nhập sẽ mất. Bạn có muốn lưu không?';
+  $('htl').hidden=ban||$('luu').disabled;am('loi');$('ht').returnValue='';$('ht').showModal();
+}
+for(const[i,v]of[['htl','luu'],['htk','khong'],['hto','o']])$(i).onclick=()=>$('ht').close(v);
+$('ht').onclose=async()=>{
+  const v=$('ht').returnValue;
+  if(v==='khong'){boCa();return traLoi(true)}
+  if(v!=='luu')return traLoi(false);
+  roiTrang=true;$('ktx').textContent='Xong, rời trang';await $('luu').onclick();
+  if(!ca.luc){$('ktx').textContent='Đóng';traLoi(false)} // thiếu số hoặc lỗi mạng: ở lại, đã có lời nhắc
+};
+$('kt').onclose=()=>{$('ktx').textContent='Đóng';if(roiTrang)traLoi(true)};
+// Mở riêng ngoài app tổng thì trình duyệt tự hỏi khi đóng trang
+addEventListener('beforeunload',e=>{if(!trongTong&&chuaLuu())e.preventDefault()});
 // Các ca đã lưu: chỉ Bù nhìn xem được, máy chủ kiểm tra lại
 $('ls').onclick=async()=>{
   $('ls').disabled=true;$('ls').textContent='Đang tải…';
@@ -146,7 +171,7 @@ $('ls').onclick=async()=>{
 };
 // Tên người kết ca lấy từ app tổng
 const hienAi=()=>{$('ai').textContent=bn||ten?'Người kết ca: '+(bn?'Bù nhìn':ten):'Chưa có người kết ca. Mở app từ trang chủ Núi Trúc và chọn Bạn là ai.';$('bn').hidden=!bn};
-addEventListener('message',e=>{if(HOST.includes(e.origin)&&e.data&&e.data.nt==='ai'){ten=String(e.data.ten||'');bn=String(e.data.bn||'');hienAi()}});
+addEventListener('message',e=>{if(HOST.includes(e.origin)&&e.data&&e.data.nt==='thoat')hoiThoat();else if(HOST.includes(e.origin)&&e.data&&e.data.nt==='ai'){trongTong=true;ten=String(e.data.ten||'');bn=String(e.data.bn||'');hienAi()}});
 try{top.postMessage({nt:'ai'},'*')}catch(e){}
 
 // ===== MÁY TÍNH TIỀN: màn LED, phím, tiếng, nền =====
