@@ -149,7 +149,7 @@ public class ReoService extends Service {
         if (boLo && !thu) getSystemService(NotificationManager.class).notify(3, new Notification.Builder(this, "reo")
             .setSmallIcon(R.drawable.ic_chuong).setContentTitle(tieuDe).setContentText(noiDung)
             .setStyle(new Notification.BigTextStyle().bigText(noiDung)).setColor(0xff4a2c1d).setAutoCancel(true)
-            .setContentIntent(PendingIntent.getActivity(this, 3, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE)).build());
+            .setContentIntent(PendingIntent.getActivity(this, 3, new Intent(this, MainActivity.class).setAction(MainActivity.TEM), PendingIntent.FLAG_IMMUTABLE)).build());
         dangReo = false;
         tem.clear();
         sendBroadcast(new Intent(ReoActivity.DOI).setPackage(getPackageName()));

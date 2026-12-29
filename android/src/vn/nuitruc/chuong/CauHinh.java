@@ -7,6 +7,7 @@ final class CauHinh {
     static final double LAT = 21.0315238, LNG = 105.8212364; // 2 Núi Trúc
     static final float BAN_KINH = 500;       // mét
     static final long CHU_KY = 15 * 60000L;  // bao lâu lấy lịch tem một lần
+    static final long CAP_NHAT = 3 * 3600000L; // bao lâu kiểm tra bản mới một lần
     static final long REO_TOI_DA = 5 * 60000L;
     private CauHinh() {}
 }

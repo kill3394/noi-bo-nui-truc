@@ -1,0 +1,41 @@
+#!/bin/bash
+# App tổng trong app Android, một nút chọn ca, tự chuyển ca khi app đóng, tự cập nhật, bản thật
+source "$(dirname "$0")/chung.sh"
+co() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull -q /sdcard/u.xml "$R/u.xml" >/dev/null; grep -q "$1" "$R/u.xml" && echo co || echo khong; }
+nho() { adb shell cat /data/data/$P/shared_prefs/chuong.xml; }
+ban() { adb shell dumpsys package $P | grep -m1 -o 'versionCode=[0-9]*' | tr -d '\r'; }
+adb shell settings put secure location_mode 3
+lich "$(tem a 'Kem sữa' 3600)"
+adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 12; chup b1-trang-chinh
+xet "mở ra là app tổng" "$(co 'Kiểm soát HSD')$(co 'Checklist vệ sinh')" coco
+xet "trang hiện ca và giờ chuông" "$(co 'Có ca. Chuông NVL kế tiếp lúc')" co
+xet "không còn nút chọn ca trên trang" "$(co 'text="Không có ca"')" khong
+
+adb emu geo fix 105.8212364 21.0315238 >/dev/null
+adb shell am start -W -n $P/.CaiDatActivity >/dev/null; sleep 4
+bam 'Tự chuyển ca khi tới hoặc rời 2 Núi Trúc (500 m)'; for i in 1 2 3 4 5 6; do adb emu geo fix 105.8212364 21.0315238 >/dev/null; sleep 3; done; chup b2-cai-dat
+xet "ở cửa hàng: Có ca" "$(nho | grep -q 'Máy đang ở cửa hàng' && nho | grep -q 'name="ca" value="false"' && echo khong || echo co)" co
+adb emu geo fix 105.8542 21.0285 >/dev/null; dong
+adb shell am broadcast -n $P/.Hen -a $P.LAY >/dev/null; for i in 1 2 3 4 5 6 7; do adb emu geo fix 105.8542 21.0285 >/dev/null; sleep 3; done
+xet "rời cửa hàng khi app đóng: Không có ca" "$(nho | grep -c 'name="ca" value="false"' | tr -d '\r')" 1
+
+# Bản mới sai chữ ký, sai mã băm, rồi bản đúng
+CU=$(ban); mkdir -p "$O/app"
+phat() { cp "$O/$1" "$O/app/NuiTruc.apk"; echo "{\"ma\":$2,\"sha256\":\"${3:-$(sha256sum "$O/$1" | cut -d' ' -f1)}\"}" > "$O/app/ban.json"; adb shell am kill $P; adb shell am broadcast -n $P/.Hen -a $P.CAPNHAT >/dev/null; sleep "${4:-15}"; }
+phat moi-la.apk 99; xet "bản khác chữ ký bị từ chối" "$(ban)" "$CU"
+phat moi.apk 99 0000; xet "bản sai mã băm bị từ chối" "$(ban)" "$CU"
+phat moi.apk 99 "" 25; xet "tự cập nhật khi app đóng, không cần bấm" "$(ban)" versionCode=99
+adb logcat -d | grep ChuongNVL | tail -20 > "$R/log-cap-nhat.txt"
+adb shell am broadcast -n $P/.Hen -a $P.THU >/dev/null; sleep 5
+xet "sau cập nhật chuông vẫn kêu" "$(dang)" co; tat
+
+# Bản thật: trang và lịch HSD đang chạy. Chỉ đếm số tem, không chụp màn hình
+adb uninstall $P >/dev/null; adb install -g "$O/that-thu.apk" >/dev/null
+adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 15
+SO=$(nho | grep -o '&quot;han&quot;' | wc -l); echo "Lịch thật: $SO tem"; xet "bản thật lấy được lịch HSD" "$([ "$SO" -gt 0 ] && echo co)" co
+xet "bản thật mở app tổng" "$(co 'Có ca. Chuông NVL')" co
+tat; adb shell am start -W -n $P/.MainActivity -a $P.TEM >/dev/null; sleep 25; co x >/dev/null
+CHU=$(grep -o 'text="[^"]\{2,\}"' "$R/u.xml" | wc -l); echo "Kiểm soát HSD hiện $CHU dòng chữ"; xet "Kiểm soát HSD mở được trong app" "$([ "$CHU" -gt 12 ] && echo co)" co; rm -f "$R/u.xml"
+exit $HONG

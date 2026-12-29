@@ -1,38 +1,64 @@
-name: Dựng app Chuông NVL
+name: Dựng app Núi Trúc
 on:
   push:
+    branches: [android-chuong]
     paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: write
 jobs:
   dung:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Dựng
         run: |
           android/dung.sh out/chua-ky.apk
           android/dung.sh out/thu.apk http://10.0.2.2:8080/
-          keytool -genkeypair -keystore thu.jks -storepass 123456 -alias a -keyalg RSA -dname CN=thu 2>/dev/null
+          android/dung.sh out/moi.apk http://10.0.2.2:8080/ 99
           BT=$(ls -d $ANDROID_HOME/build-tools/3[4-6].* | sort -V | tail -1)
-          $BT/apksigner sign --ks thu.jks --ks-pass pass:123456 out/thu.apk
-          $BT/apksigner sign --ks thu.jks --ks-pass pass:123456 --out out/that-thu.apk out/chua-ky.apk
+          for k in thu la; do keytool -genkeypair -keystore $k.jks -storepass 123456 -alias a -keyalg RSA -dname CN=$k 2>/dev/null; done
+          ky() { $BT/apksigner sign --v4-signing-enabled false --ks $1.jks --ks-pass pass:123456 --out $3 $2; }
+          ky la out/moi.apk out/moi-la.apk; ky thu out/chua-ky.apk out/that-thu.apk
+          ky thu out/thu.apk out/t.apk; mv out/t.apk out/thu.apk; ky thu out/moi.apk out/t.apk; mv out/t.apk out/moi.apk
           cp $BT/lib/apksigner.jar out/
+      - uses: actions/upload-artifact@v4
+        with: {name: out, path: out}
+  thu:
+    needs: dung
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
+        bai: [a, b]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: out, path: out}
+      - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - name: Chạy thử trên máy ảo
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: android/thu/thu.sh $PWD/out/thu.apk $PWD/out/that-thu.apk
-      - name: Để kết quả ở nhánh android-kq
+          script: android/thu/${{ matrix.bai }}.sh $PWD/out
+      - uses: actions/upload-artifact@v4
         if: always()
+        with: {name: "kq-${{ matrix.api }}-${{ matrix.bai }}", path: android/thu/kq}
+  ketqua:
+    needs: thu
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: kq}
+      - name: Để kết quả ở nhánh android-kq
         run: |
-          mkdir -p kq && cp -r out android/thu/kq kq/ || true
           cd kq && git init -q -b android-kq && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Kết quả dựng"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-kq

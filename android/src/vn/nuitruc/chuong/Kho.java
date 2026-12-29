@@ -21,7 +21,8 @@ import org.json.JSONObject;
 
 /** Trạng thái lưu trên máy, lấy lịch tem và đặt giờ reo. */
 final class Kho {
-    static final String LAY = "vn.nuitruc.chuong.LAY", REO = "vn.nuitruc.chuong.REO", THU = "vn.nuitruc.chuong.THU";
+    static final String LAY = "vn.nuitruc.chuong.LAY", REO = "vn.nuitruc.chuong.REO", THU = "vn.nuitruc.chuong.THU",
+        CAPNHAT = "vn.nuitruc.chuong.CAPNHAT";
 
     static final class Tem {
         String id, ten, khu;
@@ -160,6 +161,11 @@ final class Kho {
         PendingIntent p = pi(c, LAY);
         if (!coCa(c) && !tuCa(c)) { a.cancel(p); return; }
         a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + sau, p);
+    }
+
+    /** Hẹn lần kiểm tra bản mới kế tiếp, luôn chạy dù có ca hay không. */
+    static void henCapNhat(Context c, long sau) {
+        c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + sau, pi(c, CAPNHAT));
     }
 
     /** Xem vị trí nếu bật tự chuyển, lấy lịch nếu có ca, rồi đặt lại giờ reo. Gọi ngoài luồng chính. */

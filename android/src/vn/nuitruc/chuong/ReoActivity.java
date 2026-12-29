@@ -31,19 +31,27 @@ public class ReoActivity extends Activity {
         o.setOrientation(LinearLayout.VERTICAL);
         o.setGravity(Gravity.CENTER);
         o.setBackgroundColor(0xff4a2c1d);
-        int p = MainActivity.dp(this, 24);
+        int p = CaiDatActivity.dp(this, 24);
         o.setPadding(p, p, p, p);
         ten = chu(28); tin = chu(18);
         ScrollView cuon = new ScrollView(this);
         cuon.addView(tin);
         o.addView(ten);
         o.addView(cuon, new LinearLayout.LayoutParams(-1, -2, 0));
-        Button tat = MainActivity.nut(this, "Tắt chuông", 0xfff8f0e3, 0xff4a2c1d);
+        Button tat = CaiDatActivity.nut(this, "Tắt chuông", 0xfff8f0e3, 0xff4a2c1d);
         tat.setTextSize(22);
         tat.setOnClickListener(v -> startService(new Intent(this, ReoService.class).setAction(ReoService.TAT)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, MainActivity.dp(this, 72));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, CaiDatActivity.dp(this, 72));
         lp.topMargin = p * 2;
         o.addView(tat, lp);
+        Button xem = CaiDatActivity.nut(this, "Xem tem", 0xff6b4634, 0xfffff7ea);
+        xem.setOnClickListener(v -> {
+            startService(new Intent(this, ReoService.class).setAction(ReoService.TAT));
+            startActivity(new Intent(this, MainActivity.class).setAction(MainActivity.TEM).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        });
+        LinearLayout.LayoutParams lx = new LinearLayout.LayoutParams(-1, CaiDatActivity.dp(this, 56));
+        lx.topMargin = CaiDatActivity.dp(this, 12);
+        o.addView(xem, lx);
         setContentView(o);
         IntentFilter f = new IntentFilter(DOI);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(nghe, f, Context.RECEIVER_NOT_EXPORTED);
@@ -56,7 +64,7 @@ public class ReoActivity extends Activity {
         t.setTextSize(co);
         t.setTextColor(0xfffff7ea);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, MainActivity.dp(this, 8), 0, MainActivity.dp(this, 8));
+        t.setPadding(0, CaiDatActivity.dp(this, 8), 0, CaiDatActivity.dp(this, 8));
         return t;
     }
 

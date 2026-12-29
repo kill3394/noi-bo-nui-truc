@@ -60,6 +60,10 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #chuong p{white-space:pre-line;line-height:1.55;font-size:15px;max-height:40dvh;overflow:auto}
 #chuong button{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;cursor:pointer;background:#f3e3cc;color:var(--nau)}
 #chuong #chtat{background:#e00000;color:#fff;margin-top:18px}
+#may{display:flex;width:100%;align-items:center;gap:12px;background:#fffdf9;border:0;border-radius:18px;padding:14px 16px;margin-bottom:16px;font:inherit;font-size:14px;line-height:1.45;color:inherit;text-align:left;box-shadow:0 6px 18px rgba(74,44,29,.12);cursor:pointer}
+#may[hidden]{display:none}
+#may span{flex:1}
+#may b{flex:none;background:var(--nau);color:#fff7ea;border-radius:12px;padding:10px 14px}
 summary{font-weight:600;cursor:pointer}
 #view{position:fixed;inset:0;background:var(--sua);display:none;flex-direction:column}
 #view.on{display:flex}
@@ -75,12 +79,13 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <div><h1>Nội bộ Núi Trúc</h1><p id="today"></p></div>
 </div></header>
 <main class="wrap">
+  <button id="may" hidden><span id="maychu"></span><b>⚙️ Cài đặt</b></button>
   <div id="tb"><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
   <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
     <label id="vtnhan"><input type="checkbox" id="vt"><span>📍 Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button>
     <button id="thu">🔔 Nghe thử chuông</button><p id="thuchu" role="status"></p></div>
   <div class="grid" id="grid"></div>
-  <details><summary>📲 Cài app lên điện thoại</summary>
+  <details id="cai"><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
     <p><b>Android:</b> mở bằng Chrome → ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính.</p>
     <p><b>Chuông báo thức trên Android:</b> khi có thông báo của app trên thanh trạng thái, nhấn giữ vào nó → ⚙️ Cài đặt → chọn loại có chuông (không chọn Im lặng) → Âm thanh → chọn nhạc báo thức. Tăng âm lượng Thông báo/Nhạc chuông.</p>
@@ -119,6 +124,21 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 
 // Thông báo điện thoại khi NVL sắp hết hạn
 const TB=APPS.find(a=>a.thongbao&&a.link);
+// Trong app Android: chuông, ca và vị trí nằm ở màn hình Cài đặt của app, nên ẩn các phần đó trên trang
+const MAY=window.NuiTruc;
+if(MAY){
+  const mo=Date.now();
+  $('may').hidden=false;$('cai').hidden=true;$('may').onclick=()=>MAY.caiDat();
+  const xem=()=>{
+    if(document.hidden)return;
+    if(Date.now()-mo>18e5&&!$('view').classList.contains('on'))return location.reload(); // mở lại sau lâu thì lấy trang mới
+    const t=JSON.parse(MAY.trangThai());
+    $('maychu').textContent=(t.ca?'🔔 Có ca.'+(t.ke?' Chuông NVL kế tiếp lúc '+t.ke+'.':' Chuông NVL đang bật.'):'🌙 Không có ca. Chuông NVL đang tắt.')+(t.thieu?' ⚠️ Còn '+t.thieu+' mục cần cài đặt để chuông luôn kêu.':'');
+  };
+  xem();document.addEventListener('visibilitychange',xem);setInterval(xem,3e4);
+  const tem=()=>{if(TB&&location.hash==='#thongbao'){history.replaceState(null,'','./');open_(TB)}};
+  tem();addEventListener('hashchange',tem);
+}
 const tbHien=(chu,nut)=>{$('tb').classList.add('on');$('tbchu').textContent=chu;$('tbnut').hidden=!nut};
 const tbGoi=o=>fetch(TB.link,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(r=>{if(!r.ok)throw Error('Máy chủ từ chối');return r});
 async function tbDangKy(ca){ // ca: true/false khi bấm chọn, bỏ trống khi chỉ xác nhận lại máy
@@ -198,7 +218,7 @@ if(CH&&navigator.geolocation){
   document.addEventListener('visibilitychange',xemViTri);
   setInterval(xemViTri,3e5);
 }else $('vtnhan').hidden=true;
-if(TB){
+if(TB&&!MAY){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const caiRoi=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const moi='🔔 Bật thông báo để điện thoại báo trước khi NVL hết hạn 30 phút.';

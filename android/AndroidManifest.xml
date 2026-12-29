@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.nuitruc.chuong"
-    android:versionCode="1" android:versionName="1.0">
+    android:versionCode="2" android:versionName="2.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -16,21 +16,26 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
-    <application android:label="Chuông NVL" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
+    <application android:label="Núi Trúc" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
         android:allowBackup="false" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
-            android:screenOrientation="portrait">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".CaiDatActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ReoActivity" android:exported="false" android:launchMode="singleInstance"
             android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true"
             android:screenOrientation="portrait" android:taskAffinity="" />
         <service android:name=".ReoService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name=".KetQuaCai" android:exported="false" />
         <receiver android:name=".Hen" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
