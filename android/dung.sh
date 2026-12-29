@@ -1,8 +1,8 @@
 #!/bin/bash
 # Dựng APK bằng công cụ Android SDK có sẵn, không cần thư viện ngoài. Dùng: dung.sh <file ra.apk> [link thử]
 set -euo pipefail
-cd "$(dirname "$0")"
 RA=$(realpath -m "$1"); LINK=${2:-}
+cd "$(dirname "$0")"
 BT=$(ls -d "$ANDROID_HOME"/build-tools/3[4-6].* | sort -V | tail -1)
 JAR=$(ls -d "$ANDROID_HOME"/platforms/android-3[4-6]/android.jar | sort -V | tail -1)
 T=$(mktemp -d); cp -r src res AndroidManifest.xml "$T"; cd "$T"
