@@ -11,25 +11,34 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <style>
+@font-face{font-family:BVP;font-weight:400;font-display:swap;src:url(font/bvp-vietnamese-400.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:400;font-display:swap;src:url(font/bvp-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:BVP;font-weight:600;font-display:swap;src:url(font/bvp-vietnamese-600.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:600;font-display:swap;src:url(font/bvp-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:BVP;font-weight:700;font-display:swap;src:url(font/bvp-vietnamese-700.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:700;font-display:swap;src:url(font/bvp-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--nau:#4a2c1d;--sua:#f8f0e3;--caramel:#c98a4b;--matcha:#6f8f5a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--sua);color:var(--nau);min-height:100dvh}
-header{background:linear-gradient(150deg,#3b2217,#7a4a2e);color:#fff7ea;padding:calc(env(safe-area-inset-top) + 22px) 20px 26px;border-radius:0 0 32px 32px}
+body{font-family:BVP,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--sua);color:var(--nau);min-height:100dvh}
+header{background:linear-gradient(180deg,#4a2c1d,#7a4a2e);color:#fff7ea;padding:calc(env(safe-area-inset-top) + 24px) 20px 0;border-bottom:10px solid #3b2116}
 .wrap{max-width:720px;margin:auto}
-.brand{display:flex;gap:14px;align-items:center}
-.brand img{width:56px;height:56px;border-radius:16px}
-h1{font-size:22px}
-header p{opacity:.8;font-size:14px;margin-top:2px}
-main{padding:16px 16px 32px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.card{display:flex;flex-direction:column;align-items:flex-start;background:#fffdf9;border:0;border-radius:22px;padding:18px 14px;text-align:left;font:inherit;color:inherit;box-shadow:0 6px 18px rgba(74,44,29,.12);cursor:pointer;transition:transform .12s}
+.brand{display:flex;gap:12px;align-items:flex-end;justify-content:space-between}
+.brand>div{padding-bottom:26px}
+.brand img{display:block;height:auto;flex:none;width:min(46vw,230px)}
+h1{font-size:26px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+header p{color:#ecd3b4;font-size:14px;margin-top:6px}
+.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{padding:20px 16px 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px;margin-bottom:16px}
+.card{display:flex;flex-direction:column;align-items:flex-start;background:#fffdf9;border:0;border-radius:22px;padding:16px 16px 18px;text-align:left;font:inherit;color:inherit;box-shadow:0 6px 18px rgba(74,44,29,.12);cursor:pointer;transition:transform .12s}
 .card:active{transform:scale(.96)}
-.card span{display:grid;flex:none;place-items:center;width:52px;height:52px;border-radius:50%;background:#f3e3cc;font-size:26px;margin-bottom:12px}
-.card:nth-child(even) span{background:#e3ecd9}
+.card span{display:grid;flex:none;place-items:center;width:68px;height:68px;border-radius:19px;background:#f3e3cc;font-size:32px;margin-bottom:14px;overflow:hidden}
+.card span svg{display:block;width:100%;height:100%}
+.card:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
 .card b{display:block;font-size:16px}
-.card small{display:block;margin-top:4px;opacity:.7;font-size:13px}
+.card small{display:block;margin-top:4px;color:#7b5f4e;font-size:13px;line-height:1.45}
 .card.off{opacity:.55}
-details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.6}
+details{margin-top:0;background:#fffdf9;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.6}
 #tb{display:none;align-items:center;gap:12px;background:#fffdf9;border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(74,44,29,.12)}
 #tb.on{display:flex}
 #tb p{flex:1}
@@ -47,13 +56,13 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #vtchu:empty{display:none}
 #ca #vtlai{background:#f3e3cc;margin-top:10px;padding:10px 18px}
 #ca #vtlai[hidden]{display:none}
-#ca #thu{display:block;width:100%;background:#e3ecd9;margin-top:12px}
+#ca #thu{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#e3ecd9;margin-top:12px}
 #thuchu:not(:empty){margin-top:8px;font-size:13px}
 #vtchu{margin-top:8px;opacity:.75;font-size:13px}
 #chuong{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:rgba(59,34,23,.75)}
 #chuong.on{display:grid}
 #chuong>div{width:100%;max-width:380px;background:#fffdf9;border-radius:24px;padding:26px 20px 20px;text-align:center;border:4px solid #e00000}
-#chuong i{display:block;font-style:normal;font-size:52px;animation:lac .25s infinite alternate}
+#chuong i{display:block;width:60px;height:60px;margin:auto;color:#e00000;animation:lac .25s infinite alternate}
 @keyframes lac{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @media(prefers-reduced-motion:reduce){#chuong i{animation:none}}
 #chuong h2{font-size:20px;margin:10px 0 8px}
@@ -63,45 +72,72 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #may{display:flex;width:100%;align-items:center;gap:12px;background:#fffdf9;border:0;border-radius:18px;padding:14px 16px;margin-bottom:16px;font:inherit;font-size:14px;line-height:1.45;color:inherit;text-align:left;box-shadow:0 6px 18px rgba(74,44,29,.12);cursor:pointer}
 #may[hidden]{display:none}
 #may span{flex:1}
-#may b{flex:none;background:var(--nau);color:#fff7ea;border-radius:12px;padding:10px 14px}
-summary{font-weight:600;cursor:pointer}
+#may b{display:flex;align-items:center;gap:8px;flex:none;background:var(--nau);color:#fff7ea;border-radius:12px;padding:10px 14px}
+summary{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{flex:1}
+summary .i:last-child{transition:transform .15s}
+details[open] summary .i:last-child{transform:rotate(180deg)}
+details p{margin-top:10px}
 #view{position:fixed;inset:0;background:var(--sua);display:none;flex-direction:column}
 #view.on{display:flex}
 #bar{display:flex;align-items:center;gap:10px;background:var(--nau);color:#fff7ea;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
-#bar button,#bar a{background:rgba(255,255,255,.15);color:inherit;border:0;border-radius:12px;min-width:40px;height:38px;font-size:18px;display:grid;place-items:center;text-decoration:none}
+#bar .i{width:20px;height:20px}
+#bar button,#bar a{background:rgba(255,255,255,.15);color:inherit;border:0;border-radius:12px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;text-decoration:none}
 #title{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-chuong" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-chinh" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
+<symbol id="i-vitri" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-may" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></symbol>
+<symbol id="i-xuong" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-lui" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-tai" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5v5h-5"/></symbol>
+<symbol id="i-ngoai" viewBox="0 0 24 24"><path d="M13.5 4H20v6.5M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+<symbol id="i-baothuc" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M2.5 6.5l3.5-3M21.5 6.5l-3.5-3"/></symbol>
+<linearGradient id="m-hsd" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f79a45"/><stop offset="1" stop-color="#dd5a1f"/></linearGradient>
+<linearGradient id="m-vesinh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#33b8a2"/><stop offset="1" stop-color="#0d776f"/></linearGradient>
+<symbol id="app-hsd" viewBox="0 0 68 68"><path fill="url(#m-hsd)" d="M0 0h68v68H0z"/>
+<path fill="#fff" d="M17 26.5 29.6 14.6a5 5 0 0 1 6.8 0L49 26.5a5 5 0 0 1 1.5 3.6V49a5 5 0 0 1-5 5h-25a5 5 0 0 1-5-5V30.1a5 5 0 0 1 1.5-3.6Z"/><circle cx="33" cy="23.5" r="3.2" fill="#e2662a"/>
+<path d="M23 34h20M23 41h9" stroke="#f6b98a" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="46.5" cy="46.5" r="13.5" fill="#e2662a"/><circle cx="46.5" cy="46.5" r="10.5" fill="#5b2a12"/><path d="M46.5 40.5v6l4 2.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="app-vesinh" viewBox="0 0 68 68"><path fill="url(#m-vesinh)" d="M0 0h68v68H0z"/>
+<rect x="15" y="16" width="34" height="40" rx="5" fill="#fff"/><rect x="24" y="11.5" width="16" height="9" rx="3.5" fill="#074a47"/>
+<path d="m21 29.5 2.6 2.6 4.6-5M21 40l2.6 2.6 4.6-5" fill="none" stroke="#16968a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M33.5 30H43M33.5 40.5H38M21.5 49.5H33" stroke="#a9d9d2" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M48 33.5c1.4 8 3.5 10.1 11.5 11.5-8 1.4-10.1 3.5-11.5 11.5-1.4-8-3.5-10.1-11.5-11.5 8-1.4 10.1-3.5 11.5-11.5Z" fill="#ffd45e" stroke="#128478" stroke-width="3" paint-order="stroke" stroke-linejoin="round"/></symbol>
+</svg>
 <header><div class="wrap brand">
-  <img src="icon-192.png" alt="">
   <div><h1>Nội bộ Núi Trúc</h1><p id="today"></p></div>
+  <img src="quan.svg" alt="" width="440" height="266">
 </div></header>
 <main class="wrap">
-  <button id="may" hidden><span id="maychu"></span><b>⚙️ Cài đặt</b></button>
-  <div id="tb"><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
-  <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
-    <label id="vtnhan"><input type="checkbox" id="vt"><span>📍 Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button>
-    <button id="thu">🔔 Nghe thử chuông</button><p id="thuchu" role="status"></p></div>
+  <div id="tb"><svg class="i" aria-hidden="true"><use href="#i-chuong"/></svg><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
   <div class="grid" id="grid"></div>
-  <details id="cai"><summary>📲 Cài app lên điện thoại</summary>
+  <button id="may" hidden><svg class="i" aria-hidden="true"><use href="#i-chuong"/></svg><span id="maychu"></span><b><svg class="i" aria-hidden="true"><use href="#i-chinh"/></svg>Cài đặt</b></button>
+  <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
+    <label id="vtnhan"><input type="checkbox" id="vt"><svg class="i" aria-hidden="true"><use href="#i-vitri"/></svg><span>Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button>
+    <button id="thu"><svg class="i" aria-hidden="true"><use href="#i-chuong"/></svg>Nghe thử chuông</button><p id="thuchu" role="status"></p></div>
+  <details id="cai"><summary><svg class="i" aria-hidden="true"><use href="#i-may"/></svg><span>Cài app lên điện thoại</span><svg class="i" aria-hidden="true"><use href="#i-xuong"/></svg></summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
     <p><b>Android:</b> mở bằng Chrome → ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính.</p>
-    <p><b>Chuông báo thức trên Android:</b> khi có thông báo của app trên thanh trạng thái, nhấn giữ vào nó → ⚙️ Cài đặt → chọn loại có chuông (không chọn Im lặng) → Âm thanh → chọn nhạc báo thức. Tăng âm lượng Thông báo/Nhạc chuông.</p>
+    <p><b>Chuông báo thức trên Android:</b> khi có thông báo của app trên thanh trạng thái, nhấn giữ vào nó → Cài đặt → chọn loại có chuông (không chọn Im lặng) → Âm thanh → chọn nhạc báo thức. Tăng âm lượng Thông báo/Nhạc chuông.</p>
   </details>
 </main>
 <section id="view">
   <div id="bar">
-    <button id="back" aria-label="Về trang chủ">‹</button>
+    <button id="back" aria-label="Về trang chủ"><svg class="i" aria-hidden="true"><use href="#i-lui"/></svg></button>
     <div id="title"></div>
-    <button id="reload" aria-label="Tải lại">↻</button>
-    <a id="ext" target="_blank" rel="noopener" aria-label="Mở riêng">↗</a>
+    <button id="reload" aria-label="Tải lại"><svg class="i" aria-hidden="true"><use href="#i-tai"/></svg></button>
+    <a id="ext" target="_blank" rel="noopener" aria-label="Mở riêng"><svg class="i" aria-hidden="true"><use href="#i-ngoai"/></svg></a>
   </div>
   <iframe id="frame" title="Ứng dụng"></iframe>
 </section>
 <section id="chuong" role="alertdialog" aria-modal="true" aria-labelledby="chten" aria-describedby="chbody"><div>
-  <i aria-hidden="true">⏰</i><h2 id="chten"></h2><p id="chbody"></p>
+  <i aria-hidden="true"><svg class="i" style="width:100%;height:100%" aria-hidden="true"><use href="#i-baothuc"/></svg></i><h2 id="chten"></h2><p id="chbody"></p>
   <button id="chtat">Tắt chuông</button><button id="chxem">Xem tem</button>
 </div></section>
 <script src="config.js"></script>
@@ -114,6 +150,9 @@ APPS.forEach(a=>{
   const b=document.createElement('button');b.className='card'+(a.link?'':' off');
   for(const[t,v]of[['span',a.icon],['b',a.ten],['small',a.link?a.mota:'Chưa gắn link']]){
     const e=document.createElement(t);e.textContent=v;b.append(e)}
+  if($('app-'+a.icon)){ // icon vẽ sẵn; còn lại hiện emoji
+    const v='http://www.w3.org/2000/svg',g=document.createElementNS(v,'svg'),u=document.createElementNS(v,'use');
+    u.setAttribute('href','#app-'+a.icon);g.append(u);g.setAttribute('aria-hidden','true');b.firstChild.replaceChildren(g)}
   b.onclick=()=>a.link?open_(a):alert('App này chưa được gắn link.');
   $('grid').append(b);
 });
@@ -133,7 +172,7 @@ if(MAY){
     if(document.hidden)return;
     if(Date.now()-mo>18e5&&!$('view').classList.contains('on'))return location.reload(); // mở lại sau lâu thì lấy trang mới
     const t=JSON.parse(MAY.trangThai());
-    $('maychu').textContent=(t.ca?'🔔 Có ca.'+(t.ke?' Chuông NVL kế tiếp lúc '+t.ke+'.':' Chuông NVL đang bật.'):'🌙 Không có ca. Chuông NVL đang tắt.')+(t.thieu?' ⚠️ Còn '+t.thieu+' mục cần cài đặt.':'');
+    $('maychu').textContent=(t.ca?'Có ca.'+(t.ke?' Chuông NVL kế tiếp lúc '+t.ke+'.':' Chuông NVL đang bật.'):'Không có ca. Chuông NVL đang tắt.')+(t.thieu?' Còn '+t.thieu+' mục cần cài đặt.':'');
   };
   xem();document.addEventListener('visibilitychange',xem);setInterval(xem,3e4);
   const tem=()=>{if(TB&&location.hash==='#thongbao'){history.replaceState(null,'','./');open_(TB)}};
@@ -158,11 +197,11 @@ function caHien(co){
   caDang=co;
   $('ca').classList.add('on');
   $('caco').setAttribute('aria-pressed',co);$('cakhong').setAttribute('aria-pressed',!co);
-  $('cachu').textContent=co?'🔔 Máy này đang nhận chuông báo NVL sắp hết hạn.':'🌙 Máy này đang tắt thông báo. Vào ca thì bấm "Có ca".';
+  $('cachu').textContent=co?'Máy này đang nhận chuông báo NVL sắp hết hạn.':'Máy này đang tắt thông báo. Vào ca thì bấm "Có ca".';
 }
 async function caChon(co){
   $('caco').disabled=$('cakhong').disabled=true;$('cachu').textContent='Đang lưu…';
-  try{await tbDangKy(co)}catch(e){$('cachu').textContent='⚠️ Chưa lưu được. Kiểm tra mạng rồi bấm lại.'}
+  try{await tbDangKy(co)}catch(e){$('cachu').textContent='Chưa lưu được. Kiểm tra mạng rồi bấm lại.'}
   $('caco').disabled=$('cakhong').disabled=false;
 }
 $('caco').onclick=()=>caChon(true);
@@ -221,13 +260,13 @@ if(CH&&navigator.geolocation){
 if(TB&&!MAY){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const caiRoi=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  const moi='🔔 Bật thông báo để điện thoại báo trước khi NVL hết hạn 30 phút.';
-  const chan='🔕 Thông báo đang bị chặn. Vào Cài đặt của điện thoại, tìm app Núi Trúc và cho phép thông báo.';
-  if(ios&&!caiRoi)tbHien('🔔 Để nhận thông báo NVL sắp hết hạn, hãy thêm app vào màn hình chính (xem cách cài bên dưới) rồi mở từ đó.');
+  const moi='Bật thông báo để điện thoại báo trước khi NVL hết hạn 30 phút.';
+  const chan='Thông báo đang bị chặn. Vào Cài đặt của điện thoại, tìm app Núi Trúc và cho phép thông báo.';
+  if(ios&&!caiRoi)tbHien('Để nhận thông báo NVL sắp hết hạn, hãy thêm app vào màn hình chính (xem cách cài bên dưới) rồi mở từ đó.');
   else if('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window){
     if(Notification.permission==='denied')tbHien(chan);
     else if(Notification.permission==='default')tbHien(moi,true);
-    else tbDangKy().then(xemViTri,()=>tbHien('🔔 Máy này chưa đăng ký được thông báo.',true)); // mỗi lần mở app thì xác nhận lại
+    else tbDangKy().then(xemViTri,()=>tbHien('Máy này chưa đăng ký được thông báo.',true)); // mỗi lần mở app thì xác nhận lại
   }
   $('tbnut').onclick=async()=>{
     $('tbnut').disabled=true;
