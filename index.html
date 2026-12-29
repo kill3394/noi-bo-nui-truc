@@ -203,8 +203,24 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 const $=id=>document.getElementById(id);
 $('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'});
 const YK=APPS.find(a=>a.gopy&&a.link);
+// App con báo còn dữ liệu chưa lưu ({nt:'chualuu',co:true}) thì hỏi app con trước khi rời; app con hiện hộp hỏi rồi trả lời {nt:'thoat',di}
+let CHUA=null,sauDo=null,hoiLuc=0,daHoi=false;
+function roi(f){
+  if(!CHUA)return f();
+  if(!sauDo){hoiLuc=Date.now();daHoi=false}
+  else if(!daHoi&&Date.now()-hoiLuc>2e3){CHUA=sauDo=null;return f()} // app con bị treo, bấm lần nữa thì cho rời
+  sauDo=f;CHUA.w.postMessage({nt:'thoat'},CHUA.o);
+}
+addEventListener('message',e=>{
+  if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||!$('view').classList.contains('on'))return;
+  const d=e.data;
+  if(d.nt==='chualuu')CHUA=d.co?{w:e.source,o:e.origin}:null;
+  else if(d.nt==='dahoi')daHoi=true;
+  else if(d.nt==='thoat'){const f=sauDo;sauDo=null;if(d.di){CHUA=null;if(f)f()}}
+});
+addEventListener('beforeunload',e=>{if(CHUA)e.preventDefault()});
 // Đổi trang trong khung mà không thêm bước lịch sử, để nút Trang chủ và nút lùi luôn về thẳng trang chủ
-function di(u){$('frame').contentWindow.location.replace(u)}
+function di(u){CHUA=sauDo=null;$('frame').contentWindow.location.replace(u)}
 function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('about:blank')}
 function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on');history.pushState({app:1},'')}
 APPS.forEach(a=>{
@@ -281,7 +297,8 @@ async function ykXem(da){ // da: người dùng vừa xem xong, xoá số
     $('ykso').hidden=!n;$('ykso').textContent=n>99?'99+':n;ykNoi(n?r:null);
   }catch(e){} // mất mạng thì để lần sau
 }
-function ykMo(){if($('view').classList.contains('on')){$('title').textContent=YK.ten;di($('ext').href=YK.link)}else open_(YK)}
+function ykMo(){roi(ykMo_)}
+function ykMo_(){if($('view').classList.contains('on')){$('title').textContent=YK.ten;di($('ext').href=YK.link)}else open_(YK)}
 async function ykDangKy(){ // dùng service worker riêng để không đụng tới thông báo NVL
   if(!YK||window.NuiTruc||!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window)||Notification.permission!=='granted')return;
   const reg=await navigator.serviceWorker.register('sw-ykien.js',{scope:'./ykien/'});
@@ -311,9 +328,13 @@ if(YK){
   });
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='ykien')ykMo();else if(e.data==='ykmoi')ykXem()});
 }
-$('back').onclick=()=>history.back();
-$('reload').onclick=()=>{di($('ext').href)};
-onpopstate=close_;
+$('back').onclick=()=>roi(()=>history.back());
+$('reload').onclick=()=>roi(()=>di($('ext').href));
+onpopstate=()=>{ // nút lùi của máy: giữ nguyên trang rồi mới hỏi
+  if(!CHUA)return close_();
+  if(location.hash)return; // mở từ thông báo, phần xử lý hashchange sẽ hỏi
+  history.pushState({app:1},'');roi(()=>history.back());
+};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // Thông báo điện thoại khi NVL sắp hết hạn
@@ -330,7 +351,7 @@ if(MAY){
     $('maychu').textContent=(t.ca?'Có ca.'+(t.ke?' Chuông NVL kế tiếp lúc '+t.ke+'.':' Chuông NVL đang bật.'):'Không có ca. Chuông NVL đang tắt.')+(t.thieu?' Còn '+t.thieu+' mục cần cài đặt.':'');
   };
   xem();document.addEventListener('visibilitychange',xem);setInterval(xem,3e4);
-  const tem=()=>{if(TB&&location.hash==='#thongbao'){history.replaceState(null,'','./');open_(TB)}};
+  const tem=()=>{if(TB&&location.hash==='#thongbao'){history.replaceState(null,'','./');roi(()=>open_(TB))}};
   tem();addEventListener('hashchange',tem);
 }
 const tbHien=(chu,nut)=>{$('tb').classList.add('on');$('tbchu').textContent=chu;$('tbnut').hidden=!nut};
@@ -473,7 +494,7 @@ if(TB&&!MAY){
   };
   $('chtat').onclick=tatChuong;
   $('chxem').onclick=()=>{tatChuong();moHSD()};
-  const moHSD=()=>{if($('view').classList.contains('on')){$('title').textContent=TB.ten;di($('ext').href=TB.link)}else open_(TB)};
+  const moHSD=()=>roi(()=>{if($('view').classList.contains('on')){$('title').textContent=TB.ten;di($('ext').href=TB.link)}else open_(TB)});
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{
     if(e.data==='thongbao'){tatChuong();moHSD()}
     else if(e.data.chuong&&Date.now()-e.data.chuong<6e4)reo(e.data);
