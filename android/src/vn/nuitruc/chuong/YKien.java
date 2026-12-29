@@ -22,10 +22,16 @@ final class YKien {
             // Trong lúc hỏi, người dùng có thể vừa xem xong trong app
             if (!ghi(c, r.getLong("luc")) || tu < 0 || r.getInt("yKien") + r.getInt("binhLuan") == 0) return;
             NotificationManager n = c.getSystemService(NotificationManager.class);
-            n.createNotificationChannel(new NotificationChannel("ykien", "Ý kiến và bình luận mới", NotificationManager.IMPORTANCE_DEFAULT));
+            // Chỉ rung, không chuông. Android không cho đổi âm của kênh đã tạo nên bỏ kênh cũ "ykien", dùng kênh mới
+            n.deleteNotificationChannel("ykien");
+            NotificationChannel k = new NotificationChannel("ykien2", "Ý kiến và bình luận mới (chỉ rung)", NotificationManager.IMPORTANCE_DEFAULT);
+            k.setSound(null, null);
+            k.enableVibration(true);
+            k.setVibrationPattern(new long[]{0, 350, 200, 350});
+            n.createNotificationChannel(k);
             Intent mo = new Intent(c, MainActivity.class).setAction(MainActivity.YKIEN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             String chu = r.getString("noiDung");
-            n.notify(SO, new Notification.Builder(c, "ykien").setSmallIcon(R.drawable.ic_chuong).setColor(0xff4a2c1d)
+            n.notify(SO, new Notification.Builder(c, "ykien2").setSmallIcon(R.drawable.ic_chuong).setColor(0xff4a2c1d)
                 .setContentTitle(r.getString("tieuDe")).setContentText(chu).setStyle(new Notification.BigTextStyle().bigText(chu))
                 .setAutoCancel(true).setContentIntent(PendingIntent.getActivity(c, SO, mo, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
         } catch (Exception e) { android.util.Log.w("ChuongNVL", "yKien", e); }
