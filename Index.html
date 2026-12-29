@@ -44,7 +44,6 @@ button.chinh{background:var(--nau);color:#fff7ea}button:disabled{opacity:.55}
 .chon span{display:grid;place-items:center;min-height:32px;border-radius:9px;font-weight:600;font-size:16px}
 .chon :checked+span{background:var(--nau);color:#fff7ea}.chon :focus-visible+span{outline:3px solid var(--caramel);outline-offset:2px}
 #dau{display:flex;gap:12px;align-items:center;justify-content:space-between}
-#dau button{flex:none;background:rgba(255,255,255,.15);color:inherit;font-size:15px}
 .cx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bl .cx{margin-top:6px}
 .emo{width:22px;height:22px;font-size:18px;line-height:22px;text-align:center;display:block;flex:none}
 .cx button{display:flex;align-items:center;gap:4px;padding:1px 9px;min-height:30px;font-size:15px;border:2px solid transparent;border-radius:99px;background:#f7ecd9;user-select:none}
@@ -63,8 +62,13 @@ button.chinh{background:var(--nau);color:#fff7ea}button:disabled{opacity:.55}
 .cx button:disabled,.phieu button:disabled{opacity:1;cursor:default}
 .chu-trang{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eadcc6}
 .xoa{color:#b3261e}button.xoa.chac{background:#b3261e;color:#fff}
+button.ic{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:46px;min-height:40px}
+.ic svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cx button.ic{min-width:40px;min-height:32px}.cx .ic svg{width:19px;height:19px}
+.ic[aria-busy=true] svg{animation:gui .7s ease-in-out infinite alternate}@keyframes gui{to{transform:translate(4px,-4px);opacity:.4}}
+.nut2 .chinh,.hang .chinh{margin-left:auto;min-width:60px}.ic.co{box-shadow:inset 0 0 0 2px var(--nau)}
 #lc{display:grid;gap:8px;margin-top:10px}#lc+.hang{margin-top:8px}
-.phu{margin-top:8px}
+.nut2{margin-top:8px}
 .loi{color:#b3261e;font-weight:600;font-size:16px}.loi:not(:empty){margin-top:8px}
 #trang{text-align:center;color:var(--nau);font-weight:600;padding:24px 12px}
 .nut2{display:flex;flex-wrap:wrap;gap:6px}
@@ -89,19 +93,13 @@ button.chinh{background:var(--nau);color:#fff7ea}button:disabled{opacity:.55}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="nen" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<header><div id="dau"><div><h1>Chưng cầu dân ý</h1><p id="moi">Nói điều bạn nghĩ để quán tốt hơn</p></div><button id="chuTrang" aria-expanded="false">Chủ trang</button></div></header>
+<header><div id="dau"><div><h1>Chưng cầu dân ý</h1><p id="moi">Nói điều bạn nghĩ để quán tốt hơn</p></div></div></header>
 <main>
-  <form class="the" id="vao" hidden>
-    <input type="password" id="pin" autocomplete="off" aria-label="Mã chủ trang" placeholder="Mã chủ trang">
-    <div class="hang"><p>Chỉ dành cho chủ trang, để đóng chủ đề và xoá ý kiến.</p><button class="chinh">Đăng nhập</button></div>
-    <p class="loi" role="alert"></p>
-  </form>
   <form class="the" id="viet">
-    <textarea id="chu" maxlength="2000" aria-label="Ý kiến của bạn" placeholder="Bạn muốn góp ý điều gì?"></textarea>
-    <div class="nut2" id="nutY"><button type="button" class="phu" id="themlc">Thêm bình chọn</button><button type="button" class="phu" id="bolc" hidden>Bỏ bình chọn</button></div>
+    <textarea id="chu" maxlength="2000" aria-label="Ý kiến của bạn" placeholder="Hãy thể hiện cảm xúc của bạn, không ai biết bạn là ai đâu, xả đi!"></textarea>
+    <div class="nut2" id="nutY"><button type="button" class="phu" id="themlc"></button><button type="button" class="phu" id="bolc" hidden></button><button class="chinh"></button></div>
     <div id="kieuY"></div>
     <div id="lc" hidden></div>
-    <div class="hang"><p>Ý kiến luôn ẩn danh. App không lưu tên, email hay máy của bạn.</p><button class="chinh">Gửi ý kiến</button></div>
     <p class="loi" role="alert"></p>
   </form>
   <p id="trang" role="status">Đang tải ý kiến…</p>
@@ -111,26 +109,29 @@ button.chinh{background:var(--nau);color:#fff7ea}button:disabled{opacity:.55}
 const $=id=>document.getElementById(id);
 const goi=(ham,...a)=>new Promise((ok,hong)=>google.script.run.withSuccessHandler(ok).withFailureHandler(hong)[ham](...a));
 const tao=(the,lop,chu)=>{const e=document.createElement(the);if(lop)e.className=lop;if(chu!=null)e.textContent=chu;return e};
+// Nút chỉ có hình; tên nút nằm ở aria-label và chú thích khi rê chuột
+const IC={kieu:'M4 7V5h16v2M12 5v14M9 19h6',phieu:'M5 20v-8M12 20V4M19 20v-5',bo:'M6 6l12 12M18 6 6 18',them:'M12 5v14M5 12h14',gui:'M21 3 10 14M21 3l-7 18-4-7-7-4Z',cam:'M20.9 11A9 9 0 1 1 13 3.100M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01M19 2v6M16 5h6',bl:'M21 12a8 8 0 0 1-8 8H4l1.800-3.200A8 8 0 1 1 21 12Z',khoa:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',mo:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 6.800-1.200',xoa:'M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5'};
+const icon=(b,ic,ten,chu)=>{b.classList.add('ic');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[ic]+'"/></svg>';if(chu)b.append(chu);b.setAttribute('aria-label',ten);b.title=ten;return b};
 const maMoi=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
 // Tên đã chọn ở app tổng, chỉ gửi đi khi người bình luận chọn Hiện tên. Ý kiến không bao giờ kèm tên này
-let toi='';
-// Tên, mã máy ngẫu nhiên và thẻ chủ trang: nhờ app tổng giữ hộ vì iPhone hay xoá bộ nhớ của khung nhúng; mở riêng thì tự giữ
+let toi='',bn=''; // bn: thẻ Bù nhìn (chủ trang) do app tổng đưa, máy chủ kiểm tra lại mỗi lần dùng
+// Tên và mã máy ngẫu nhiên: nhờ app tổng giữ hộ vì iPhone hay xoá bộ nhớ của khung nhúng; mở riêng thì tự giữ
 let luu={},trongApp='';
 const APP=['https://so2nuitruc.github.io','https://kill3394.github.io'];
 const ghi=o=>{Object.assign(luu,o);if(trongApp)top.postMessage({yk:'ghi',luu},trongApp);else try{localStorage.setItem('luu',JSON.stringify(luu))}catch(e){}};
 const sanSang=new Promise(ok=>{
   addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.yk==='luu'){trongApp=e.origin;luu=e.data.luu||{};ok()}});
-  addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.nt==='ai'){toi=String(e.data.ten||'').slice(0,40);for(const t of the.values())t.lai()}});
+  addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.nt==='ai'){bn=String(e.data.bn||'');toi=bn?'Bù nhìn':String(e.data.ten||'').slice(0,40);for(const t of the.values())t.lai()}});
   top.postMessage({yk:'lay'},'*');top.postMessage({nt:'ai'},'*');
   setTimeout(()=>{if(!trongApp)try{luu=JSON.parse(localStorage.getItem('luu'))||{}}catch(e){}ok()},1500);
-}).then(()=>{if(!/^[a-f0-9]{24}$/.test(luu.may))ghi({may:maMoi()});veChu()});
+}).then(()=>{if(!/^[a-f0-9]{24}$/.test(luu.may))ghi({may:maMoi()})});
 function luc(t){
   const p=Math.floor((Date.now()-t)/6e4);
   return p<1?'Vừa xong':p<60?p+' phút trước':p<1440?Math.floor(p/60)+' giờ trước':new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
 }
 const dau=(ten,t)=>{const d=tao('div','ai');d.append(tao('b','',ten||'Ẩn danh'),tao('span','',luc(t)));return d};
 
-const loiChu=x=>/^(Error: |Exception: )?(Bạn|Nội|Ý|Đang|Bình|Chủ|Mã)/.test(x.message||'')?x.message.replace(/^\w+: /,''):'Chưa gửi được. Kiểm tra mạng rồi bấm lại.';
+const loiChu=x=>/^(Error: |Exception: )?(Bạn|Nội|Ý|Đang|Bình|Chủ|Mật)/.test(x.message||'')?x.message.replace(/^\w+: /,''):'Chưa gửi được. Kiểm tra mạng rồi bấm lại.';
 // Gửi một biểu mẫu; mã giữ nguyên khi gửi lại nên mạng chậm không tạo hai bản
 function noiForm(f,o,kieu,them,xong){
   const loi=f.querySelector('.loi'),nut=f.querySelector('.chinh');let ma=maMoi();
@@ -139,13 +140,13 @@ function noiForm(f,o,kieu,them,xong){
     const chu=o.value.trim();
     if(!chu){loi.textContent='Bạn chưa viết nội dung.';return o.focus()}
     let t;try{t=Object.assign({ma,chu,kieu:kieu.lay()},them())}catch(x){return loi.textContent=x.message}
-    nut.disabled=o.readOnly=true;const cu=nut.textContent;nut.textContent='Đang gửi…';
+    nut.disabled=o.readOnly=true;nut.setAttribute('aria-busy',true);
     try{
       const ds=await goi('gui',t);
       o.value='';kieu.bo();ma=maMoi();if(xong)xong();ve(ds);
       goi('bao').catch(()=>{});
     }catch(x){loi.textContent=loiChu(x)}
-    nut.disabled=o.readOnly=false;nut.textContent=cu;
+    nut.disabled=o.readOnly=false;nut.removeAttribute('aria-busy');
   };
 }
 // Bộ cảm xúc động: hình nằm cạnh app tổng, không tải được thì hiện emoji thường
@@ -186,12 +187,12 @@ function veKieu(the,lop,chu,kieu){
 }
 // Nút chọn kiểu chữ đặt trong biểu mẫu o; có khung xem trước ngay khi gõ
 function chonKieu(cho,o,hang=cho){
-  let k='',hen,nut=[];const mo=tao('button','phu','Kiểu chữ'),d=tao('div','dskieu'),xem=tao('div');
+  let k='',hen,nut=[];const mo=icon(tao('button','phu'),'kieu','Kiểu chữ'),d=tao('div','dskieu'),xem=tao('div');
   mo.type='button';mo.setAttribute('aria-expanded','false');d.hidden=true;d.setAttribute('role','group');d.setAttribute('aria-label','Kiểu chữ');
   const veXem=()=>{const s=o.value.trim();xem.replaceChildren(...k&&s?[veKieu('p','chu xem',s,k)]:[])};
-  const lai=()=>{nut.forEach(n=>n.b.setAttribute('aria-pressed',n.k===k));mo.textContent=k?'Kiểu chữ: '+KIEU.find(x=>x[0]===k)[1]:'Kiểu chữ';veXem()};
+  const lai=()=>{nut.forEach(n=>n.b.setAttribute('aria-pressed',n.k===k));mo.classList.toggle('co',!!k);mo.title=k?'Kiểu chữ: '+KIEU.find(x=>x[0]===k)[1]:'Kiểu chữ';mo.setAttribute('aria-label',mo.title);veXem()};
   mo.onclick=()=>{
-    if(!nut.length){nut=KIEU.map(([k2,ten])=>{const b=tao('button');b.type='button';b.append(veKieu('span','',ten,k2));b.onclick=()=>{k=k2;lai()};d.append(b);return{b,k:k2}});lai()}
+    if(!nut.length){nut=KIEU.map(([k2,ten])=>{const b=tao('button');b.type='button';b.setAttribute('aria-label',ten);b.title=ten;b.append(veKieu('span','','Aa',k2));b.onclick=()=>{k=k2;lai()};d.append(b);return{b,k:k2}});lai()}
     d.hidden=!d.hidden;mo.setAttribute('aria-expanded',!d.hidden);
   };
   o.addEventListener('input',()=>{clearTimeout(hen);hen=setTimeout(veXem,250)});
@@ -200,9 +201,10 @@ function chonKieu(cho,o,hang=cho){
 }
 // Bình chọn khi viết ý kiến
 const themO=()=>{const i=tao('input');i.type='text';i.maxLength=80;i.placeholder='Lựa chọn '+($('lc').children.length+1);i.setAttribute('aria-label',i.placeholder);$('lc').append(i);$('themlc').hidden=$('lc').children.length>5;return i};
-const boLc=()=>{$('lc').replaceChildren();$('lc').hidden=$('bolc').hidden=true;$('themlc').hidden=false;$('themlc').textContent='Thêm bình chọn'};
+const boLc=()=>{$('lc').replaceChildren();$('lc').hidden=$('bolc').hidden=true;$('themlc').hidden=false;icon($('themlc'),'phieu','Thêm bình chọn')};
+boLc();icon($('bolc'),'bo','Bỏ bình chọn');icon($('viet').querySelector('.chinh'),'gui','Gửi ý kiến');
 $('themlc').onclick=()=>{
-  if($('lc').hidden){$('lc').hidden=$('bolc').hidden=false;$('themlc').textContent='Thêm lựa chọn';const d=themO();themO();d.focus()}
+  if($('lc').hidden){$('lc').hidden=$('bolc').hidden=false;icon($('themlc'),'them','Thêm lựa chọn');const d=themO();themO();d.focus()}
   else themO().focus();
 };
 $('bolc').onclick=boLc;
@@ -212,20 +214,6 @@ noiForm($('viet'),$('chu'),chonKieu($('kieuY'),$('chu'),$('nutY')),()=>{
   if(bc.length<2)throw Error('Bình chọn cần ít nhất 2 lựa chọn khác nhau.');
   return{bc};
 },boLc);
-
-// Đăng nhập chủ trang
-function veChu(){$('chuTrang').textContent=luu.chu?'Thoát chủ trang':'Chủ trang';for(const t of the.values())t.lai()}
-$('chuTrang').onclick=()=>{
-  if(luu.chu){ghi({chu:''});return veChu()}
-  $('vao').hidden=!$('vao').hidden;$('chuTrang').setAttribute('aria-expanded',!$('vao').hidden);if(!$('vao').hidden)$('pin').focus();
-};
-$('vao').onsubmit=async e=>{
-  e.preventDefault();const l=$('vao').querySelector('.loi'),n=$('vao').querySelector('.chinh');l.textContent='';
-  if(!$('pin').value.trim())return $('pin').focus();
-  n.disabled=true;
-  try{ghi({chu:await goi('dangNhap',$('pin').value)});$('pin').value='';$('vao').hidden=true;$('chuTrang').setAttribute('aria-expanded',false);veChu()}catch(x){l.textContent=loiChu(x)}
-  n.disabled=false;
-};
 
 // Khối cảm xúc dùng chung cho ý kiến và bình luận; veThem vẽ phần phiếu bầu của ý kiến
 function khoiCx(ma,loiThe,veThem){
@@ -254,7 +242,7 @@ function khoiCx(ma,loiThe,veThem){
   };
   const lamNut=(e,chu)=>{const n=tao('button'),so=tao('span','',chu);n.type='button';n.append(hinh(e),so);n.setAttribute('aria-label',e[2]);n.onclick=()=>bam('cx',e,n);return{n,so,c:e[0]}};
   let nutBang=[];const nutCx=new Map(); // chỉ tạo nút cho emoji đã có người thả
-  const nMo=tao('button','','+ Cảm xúc');nMo.type='button';nMo.setAttribute('aria-expanded','false');nMo.style.order=99;cx.append(nMo);
+  const nMo=icon(tao('button'),'cam','Thả cảm xúc');nMo.type='button';nMo.setAttribute('aria-expanded','false');nMo.style.order=99;cx.append(nMo);
   nMo.onclick=()=>{
     if(!nutBang.length){nutBang=CX.map(e=>{const x=lamNut(e,e[2]);bang.append(x.n);return x});bang.append(tao('p','','Hình: Noto Emoji của Google, giấy phép CC BY 4.0'));lai()}
     bang.hidden=!bang.hidden;nMo.setAttribute('aria-expanded',!bang.hidden);
@@ -294,10 +282,10 @@ function taoThe(y){
   const nutChon=['Ẩn danh','Hiện tên'].map((c,i)=>{const l=tao('label'),r=tao('input');r.type='radio';r.name='ai-'+y.ma;r.checked=!i;l.append(r,tao('span','',c));chon.append(l);return r});
   const ten=tao('input');ten.type='text';ten.maxLength=40;ten.placeholder='Tên của bạn';ten.setAttribute('aria-label','Tên của bạn');ten.hidden=true;
   chon.onchange=()=>{ten.hidden=!nutChon[1].checked||!!toi;if(!ten.hidden&&!ten.value)ten.value=luu.ten||''};
-  const hang=tao('div','hang');hang.append(tao('p'),tao('button','chinh','Gửi bình luận'));
+  const hang=tao('div','hang');hang.append(icon(tao('button','chinh'),'gui','Gửi bình luận'));
   const loi=tao('p','loi');loi.setAttribute('role','alert');
-  const choKieu=tao('div');f.append(o,choKieu,chon,ten,hang,loi);
-  noiForm(f,o,chonKieu(choKieu,o),()=>{
+  const choKieu=tao('div');f.append(o,chon,ten,hang,choKieu,loi);
+  noiForm(f,o,chonKieu(choKieu,o,hang),()=>{
     if(!nutChon[1].checked)return{yk:y.ma,ten:''};
     if(toi)return{yk:y.ma,ten:toi};
     const t=ten.value.trim();if(!t){ten.focus();throw Error('Bạn chưa nhập tên. Muốn giấu tên thì chọn Ẩn danh.')}
@@ -306,16 +294,16 @@ function taoThe(y){
   const phieu=tao('div','phieu'),dsBl=new Map(),khoa=tao('p','dong','Chủ đề đã đóng, không nhận thêm bình luận, cảm xúc hay phiếu bầu.'),chu=tao('div','chu-trang'),loiThe=tao('p','loi');
   loiThe.setAttribute('role','alert');
   let nay=y;
-  const lam=async(...a)=>{loiThe.textContent='';try{ve(await goi(...a));return true}catch(x){loiThe.textContent=loiChu(x);if(/đăng nhập lại/.test(loiThe.textContent)){ghi({chu:''});veChu()}tai()}};
+  const lam=async(...a)=>{loiThe.textContent='';try{ve(await goi(...a));return true}catch(x){loiThe.textContent=loiChu(x);if(/^Mật khẩu/.test(loiThe.textContent)){bn=toi='';for(const t of the.values())t.lai()}tai()}};
   const cx=khoiCx(y.ma,loiThe,y=>vePhieu(y)),bam=cx.bam;
   const nutPhieu=y.bc.map((b,i)=>{const n=tao('button'),v=tao('i'),so=tao('span');n.type='button';n.append(v,tao('span','',b.chu),so);n.onclick=()=>bam('bc',i+1);phieu.append(n);return{n,v,so}}),tong=tao('p');
   if(y.bc.length)phieu.append(tong);
-  const nDong=tao('button'),nXoa=tao('button','xoa','Xoá ý kiến');nDong.type=nXoa.type='button';let hen;
-  nDong.onclick=async()=>{nDong.disabled=true;await lam('dong',y.ma,!nay.dong,luu.chu);nDong.disabled=false};
+  const nDong=tao('button'),nXoa=icon(tao('button','xoa'),'xoa','Xoá ý kiến');nDong.type=nXoa.type='button';let hen;
+  nDong.onclick=async()=>{nDong.disabled=true;await lam('dong',y.ma,!nay.dong,bn);nDong.disabled=false};
   nXoa.onclick=async()=>{ // bấm hai lần mới xoá
-    if(!nXoa.classList.contains('chac')){nXoa.classList.add('chac');nXoa.textContent='Bấm lần nữa để xoá';hen=setTimeout(()=>{nXoa.classList.remove('chac');nXoa.textContent='Xoá ý kiến'},5000);return}
+    if(!nXoa.classList.contains('chac')){nXoa.classList.add('chac');nXoa.textContent='Bấm lần nữa để xoá';hen=setTimeout(()=>{nXoa.classList.remove('chac');icon(nXoa,'xoa','Xoá ý kiến')},5000);return}
     clearTimeout(hen);nXoa.disabled=true;nXoa.textContent='Đang xoá…';
-    await lam('xoa',y.ma,luu.chu);nXoa.disabled=false;nXoa.classList.remove('chac');nXoa.textContent='Xoá ý kiến';
+    await lam('xoa',y.ma,bn);nXoa.disabled=false;nXoa.classList.remove('chac');icon(nXoa,'xoa','Xoá ý kiến');
   };
   chu.append(nDong,nXoa);
   hop.append(ul,f);e.append(dauY,veKieu('p','chu'+(y.chu.length>220?'':' ngan'),y.chu,y.kieu),phieu,cx.cx,cx.bang,khoa,loiThe,hop,chu);
@@ -327,9 +315,9 @@ function taoThe(y){
   }
   const t={e,lai(){t.cap(nay)},cap(y){
     nay=y;cx.cap(y,y.dong);
-    khoa.hidden=!y.dong;f.hidden=y.dong;chu.hidden=!luu.chu;nDong.textContent=y.dong?'Mở lại chủ đề':'Đóng chủ đề';
+    khoa.hidden=!y.dong;f.hidden=y.dong;chu.hidden=!bn;icon(nDong,y.dong?'mo':'khoa',y.dong?'Mở lại chủ đề':'Đóng chủ đề');
     dauY.replaceChildren(dau('',y.luc));nutChon[1].nextSibling.textContent=toi?'Hiện tên: '+toi:'Hiện tên';if(toi)ten.hidden=true;
-    mo.textContent=y.bl.length?y.bl.length+' bình luận':'Bình luận';
+    icon(mo,'bl',y.bl.length?y.bl.length+' bình luận':'Bình luận',y.bl.length||'');
     xep(ul,dsBl,y.bl,taoBl,y.dong);
     mo.hidden=y.dong&&!y.bl.length;
   }};

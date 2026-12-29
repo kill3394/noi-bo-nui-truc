@@ -1,7 +1,7 @@
 /** @OnlyCurrentDoc */
 // CHƯNG CẦU DÂN Ý: ý kiến luôn ẩn danh; người bình luận tự chọn ẩn danh hoặc hiện tên.
 // Không ghi tên, email hay mã máy của người viết ý kiến. Vote và cảm xúc chỉ lưu mã băm riêng cho từng ý kiến, từng bình luận, không dò ra máy nào.
-// Chủ trang: đặt mã ở ô B1 của tab "Chủ trang" trong Sheet; đổi mã là mọi máy đang đăng nhập phải nhập lại.
+// Chủ trang là "Bù nhìn" ở app tổng, dùng chung cho mọi app con. Mật khẩu đặt ở ô B1 của tab "Chủ trang" trong Sheet này; đổi mật khẩu là mọi máy phải nhập lại.
 const DAI_TOI_DA = 2000, HIEN_TOI_DA = 200, MOI_PHUT = 20, CHON_MOI_PHUT = 300;
 const CAM_XUC = ['👍', '❤️', '😂', '🤩', '👏', '🔥', '😮', '🤯', '😢', '😭', '😡', '🙄', '😏', '🙃', '🤡', '💀', '🤨', '🥱', '🫠', '🤥'];
 // Kiểu chữ động của bài đăng và bình luận; giao diện vẽ, ở đây chỉ nhận đúng các tên này
@@ -12,7 +12,7 @@ const TAB = {
   bl: ['Bình luận', ['Mã', 'Mã ý kiến', 'Lúc', 'Tên', 'Nội dung', 'Kiểu chữ']],
   cx: ['Cảm xúc', ['Mã ý kiến hoặc bình luận', 'Người thả (mã băm)', 'Cảm xúc']],
   bc: ['Phiếu bầu', ['Mã ý kiến', 'Người bầu (mã băm)', 'Lựa chọn số']],
-  chu: ['Chủ trang', ['Mã chủ trang (ít nhất ' + MA_NGAN_NHAT + ' ký tự), gõ vào ô bên phải →', '']],
+  chu: ['Chủ trang', ['Mật khẩu Bù nhìn (ít nhất ' + MA_NGAN_NHAT + ' ký tự), gõ vào ô bên phải →', '']],
   may: ['Thông báo', ['endpoint', 'p256dh', 'auth']]
 };
 
@@ -38,6 +38,7 @@ function doPost(e) {
     if (r.type === 'moi') out = moi_(Number(r.tu) || 0);
     else if (r.type === 'khoa') out = { ok: true, khoa: b64u_(tbKhoa_().pub) };
     else if (r.type === 'dangky') out = tbDangKy_(r.sub);
+    else if (r.type === 'bunhin') out = buNhin_(r);
   } catch (err) { console.error(err); }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -149,21 +150,24 @@ function luuChon(ma, may, cx, bc) {
   });
 }
 
-// ---- Chủ trang: mã nằm trong Sheet, chỉ người có quyền mở Sheet thấy. Máy đăng nhập đúng giữ một thẻ, không giữ mã ----
+// ---- Bù nhìn (chủ trang): mật khẩu nằm trong Sheet, chỉ người có quyền mở Sheet thấy. Máy nhập đúng giữ một thẻ, không giữ mật khẩu ----
 const maChu_ = () => String(tab_('chu').getRange(1, 2).getValue()).trim();
-const the_ = ma => hex_(Utilities.computeHmacSha256Signature('chu|' + ma, biMat_()));
-function dangNhap(ma) {
+// Script HSD và Checklist tính thẻ y hệt từ cùng ô B1; đổi cách tính ở đây thì phải đổi cả hai nơi đó
+const the_ = ma => hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'bunhin|' + ma, Utilities.Charset.UTF_8));
+const laBuNhin_ = the => { const ma = maChu_(); return ma.length >= MA_NGAN_NHAT && String(the) === the_(ma); };
+// { ma } là mật khẩu vừa gõ, trả thẻ; { the } là thẻ máy đang giữ, trả còn đúng hay không
+function buNhin_(r) {
+  if (r.the) return { ok: true, dung: laBuNhin_(r.the) };
   return khoa_(() => {
     const dung = maChu_(), c = CacheService.getScriptCache(), sai = Number(c.get('sai')) || 0;
-    if (dung.length < MA_NGAN_NHAT) throw new Error('Mã chủ trang chưa được đặt trong Sheet.');
-    if (sai >= SAI_TOI_DA) throw new Error('Mã bị nhập sai quá nhiều lần. Đợi 15 phút rồi thử lại.');
-    if (String(ma).trim() !== dung) { c.put('sai', String(sai + 1), 900); throw new Error('Mã không đúng.'); }
-    return the_(dung);
+    if (dung.length < MA_NGAN_NHAT) return { ok: false, loi: 'Chưa đặt mật khẩu Bù nhìn. Chủ quán đặt trong Sheet Chưng cầu dân ý, tab Chủ trang, ô B1, ít nhất ' + MA_NGAN_NHAT + ' ký tự.' };
+    if (sai >= SAI_TOI_DA) return { ok: false, loi: 'Nhập sai quá nhiều lần. Đợi 15 phút rồi thử lại.' };
+    if (String(r.ma).trim() !== dung) { c.put('sai', String(sai + 1), 900); return { ok: false, loi: 'Sai mật khẩu.' }; }
+    return { ok: true, the: the_(dung) };
   });
 }
 function laChu_(the) {
-  const ma = maChu_();
-  if (ma.length < MA_NGAN_NHAT || String(the) !== the_(ma)) throw new Error('Mã chủ trang đã đổi. Bạn hãy đăng nhập lại.');
+  if (!laBuNhin_(the)) throw new Error('Mật khẩu Bù nhìn đã đổi. Bạn hãy chọn lại Bù nhìn ở trang chủ.');
 }
 function dong(ma, co, the) {
   khoa_(() => {
