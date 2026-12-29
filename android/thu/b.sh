@@ -32,6 +32,7 @@ bao() { adb shell dumpsys notification --noredact | grep -c "$1" | tr -d '\r' | 
 adb shell am kill $P
 yk '{"ok":true,"luc":1000,"yKien":0,"binhLuan":0}'; yk '{"ok":true,"luc":2000,"yKien":1,"binhLuan":0,"tieuDe":"Co y kien moi","noiDung":"Gop y thu"}'
 xet "app đóng, không có ca: báo ý kiến mới" "$(bao 'Gop y thu')" co
+adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2
 adb shell cmd statusbar expand-notifications; sleep 2; chup b3-y-kien; adb shell cmd statusbar collapse
 yk '{"ok":true,"luc":2000,"yKien":1,"binhLuan":0,"tieuDe":"Co y kien moi","noiDung":"Khong duoc bao lai"}'
 xet "tin cũ không báo lại" "$(bao 'Khong duoc bao lai')" khong

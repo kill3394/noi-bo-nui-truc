@@ -198,6 +198,12 @@ if(YK){
   setInterval(()=>{if(!document.hidden)ykXem()},12e4);
   const mo=()=>{if(location.hash==='#ykien'){history.replaceState(null,'','./');ykMo()}};
   mo();addEventListener('hashchange',mo);
+  // Giữ hộ app con tên đã gõ, mã máy ngẫu nhiên và thẻ chủ trang; chỉ trả lời khung của Apps Script
+  addEventListener('message',e=>{
+    if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.data||$('ext').href!==YK.link)return;
+    if(e.data.yk==='ghi')localStorage.setItem('ykluu',JSON.stringify(e.data.luu));
+    else if(e.data.yk==='lay')e.source.postMessage({yk:'luu',luu:JSON.parse(localStorage.getItem('ykluu')||'{}')},e.origin);
+  });
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='ykien')ykMo();else if(e.data==='ykmoi')ykXem()});
 }
 $('back').onclick=()=>history.back();
