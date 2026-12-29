@@ -6,7 +6,8 @@ const KHOA_NAP = '299333f43790c08cad1bb18f3b7b9df75ae93421bb38c6d4a30326905d1a38
 const MAU = 45000; // một ô Sheet chứa tối đa 50.000 ký tự
 const TAB = {
   tl: ['Tài liệu', ['Mã', 'Tên tài liệu', 'Nhóm', 'Nạp lúc', 'Ẩn (gõ x)', 'Nội dung']],
-  hinh: ['Hình', ['Mã', 'Tài liệu', 'Loại', 'Dữ liệu']]
+  hinh: ['Hình', ['Mã', 'Tài liệu', 'Loại', 'Dữ liệu']],
+  xem: ['Mã xem', ['Mã xem các bài có công thức (từ 6 ký tự). Gõ mã vào ô B1, đổi mã là mọi máy phải nhập lại', '']]
 };
 
 // Chạy một lần trong trình soạn thảo để cấp quyền và tạo các tab
@@ -21,21 +22,54 @@ function doGet() {
 function tab_(k) {
   const ss = SpreadsheetApp.getActive(), [ten, cot] = TAB[k];
   let s = ss.getSheetByName(ten);
-  if (!s) { s = ss.insertSheet(ten); s.appendRow(cot); s.setFrozenRows(1); }
+  if (!s) { s = ss.insertSheet(ten); s.appendRow(cot); s.setFrozenRows(1); if (k === 'xem') s.getRange('B1').setNumberFormat('@'); }
   return s;
 }
 
-// Danh sách tài liệu cho giao diện, mới nạp trước. Hình lấy riêng qua hinh()
-function ds() {
-  return tab_('tl').getDataRange().getValues().slice(1).filter(r => r[0] && !String(r[4]).trim())
-    .map(r => Object.assign(JSON.parse(r[5]), { ma: String(r[0]), ten: String(r[1]), nhom: String(r[2]), luc: new Date(r[3]).getTime() }))
-    .sort((a, b) => b.luc - a.luc);
+// Mã xem: bài có "kin" chỉ mở khi máy có thẻ đúng. Thẻ ký bằng khoá riêng của script nên không đoán được từ mã
+function theDung_() {
+  const ma = String(tab_('xem').getRange('B1').getDisplayValue()).trim(), P = PropertiesService.getScriptProperties();
+  if (ma.length < 6) return '';
+  let k = P.getProperty('kyXem');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); P.setProperty('kyXem', k); }
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('xem|' + ma, k, Utilities.Charset.UTF_8));
+}
+const coThe_ = the => { const d = theDung_(); return !!d && String(the || '') === d; };
+
+// Trả { the } khi đúng mã, { loi: 'sai' | 'chua' | 'nhieu' } khi không. Sai 30 lần thì khoá 15 phút
+function moKhoa(nhap) {
+  const l = LockService.getScriptLock(), C = CacheService.getScriptCache();
+  l.waitLock(15000);
+  try {
+    const the = theDung_();
+    if (!the) return { loi: 'chua' };
+    const sai = Number(C.get('saiXem') || 0);
+    if (sai >= 30) return { loi: 'nhieu' };
+    if (String(nhap || '').trim() === String(tab_('xem').getRange('B1').getDisplayValue()).trim()) return { the };
+    C.put('saiXem', String(sai + 1), 900);
+    return { loi: 'sai' };
+  } finally { l.releaseLock(); }
 }
 
-// Trả { mã: { loai, dl } } cho tối đa 12 hình
-function hinh(ds) {
+// Danh sách tài liệu, mới nạp trước. Chưa có thẻ thì bài kín chỉ còn tên và trang gốc. Hình lấy riêng qua hinh()
+function ds(the) {
+  const mo = coThe_(the);
+  let khoa = false;
+  const ds = tab_('tl').getDataRange().getValues().slice(1).filter(r => r[0] && !String(r[4]).trim())
+    .map(r => {
+      let t = JSON.parse(r[5]);
+      if (t.kin && !mo) { khoa = true; t = { khoa: 1, buoc: [], tu: t.tu, trang: t.trang, link: t.link, trangs: t.trangs, canh: t.canh }; }
+      return Object.assign(t, { ma: String(r[0]), ten: String(r[1]), nhom: String(r[2]), luc: new Date(r[3]).getTime() });
+    })
+    .sort((a, b) => b.luc - a.luc);
+  return { ds, khoa };
+}
+
+// Trả { mã: { loai, dl } } cho tối đa 12 hình. Mã bắt đầu bằng "kin/" là hình của bài kín, phải có thẻ
+function hinh(ds, the) {
   const s = tab_('hinh'), n = s.getLastRow() - 1, kq = {};
   if (n < 1) return kq;
+  if (ds.some(m => /^kin\//.test(m)) && !coThe_(the)) ds = ds.filter(m => !/^kin\//.test(m));
   const ma = s.getRange(2, 1, n, 1).getValues().map(r => String(r[0]));
   ds.slice(0, 12).forEach(m => {
     const i = ma.indexOf(String(m));
