@@ -37,7 +37,7 @@ function so_(v, max) {
   return n;
 }
 
-const CA = ['Ca sáng', 'Ca tối'];
+const CA = ['Ca 12h', 'Ca 15h', 'Ca 18h', 'Ca 23h'];
 // o: { ma, ca, nguoi, dong: [{ ten, pos, dt, bill, ngo }] }; ngo: app đọc ảnh chưa chắc số này. Lưu lại cùng mã ca thì ghi đè bản cũ. Máy chủ tự tính lại chênh lệch
 function luu(o) {
   if (!/^[a-z0-9]{16}$/.test(String(o && o.ma))) throw new Error('Thiếu mã ca');
