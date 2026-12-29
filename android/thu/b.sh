@@ -55,7 +55,15 @@ xet "sau cập nhật chuông vẫn kêu" "$(dang)" co; tat
 adb uninstall $P >/dev/null; adb install -g "$O/that-thu.apk" >/dev/null
 adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 15
-co 'Tôi là quản lý hoặc giám sát' >/dev/null; bam 'Tôi là quản lý hoặc giám sát'; sleep 2 # màn hình Bạn là ai
+# Màn hình Bạn là ai: chọn tên đầu tiên trong danh sách, chỉ lưu trên máy ảo
+co 'Bạn là ai' >/dev/null; python3 - "$R/u.xml" <<'PY' | xargs -r adb shell input tap
+import re,sys
+s=open(sys.argv[1],encoding='utf8').read()
+for m in re.finditer(r'<node[^>]*?>', s[s.find('Bạn là ai'):] if 'Bạn là ai' in s else ''):
+    if 'class="android.widget.Button"' in m[0]:
+        x,y,a,b=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0]).groups()); print((x+a)//2,(y+b)//2); break
+PY
+sleep 3
 SO=$(nho | grep -o '&quot;han&quot;' | wc -l); echo "Lịch thật: $SO tem"; xet "bản thật lấy được lịch HSD" "$([ "$SO" -gt 0 ] && echo co)" co
 xet "bản thật mở app tổng" "$(co 'Có ca. Chuông NVL')" co
 tat; adb shell am start -W -n $P/.MainActivity -a $P.TEM >/dev/null; sleep 15
