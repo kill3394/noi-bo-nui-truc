@@ -198,9 +198,9 @@ if(YK){
   setInterval(()=>{if(!document.hidden)ykXem()},12e4);
   const mo=()=>{if(location.hash==='#ykien'){history.replaceState(null,'','./');ykMo()}};
   mo();addEventListener('hashchange',mo);
-  // Giữ hộ app con tên đã gõ, mã máy ngẫu nhiên và thẻ chủ trang; chỉ trả lời khung của Apps Script
+  // Giữ hộ app con tên đã gõ, mã máy ngẫu nhiên và thẻ chủ trang; chỉ trả lời khung Apps Script nằm trong chính trang này
   addEventListener('message',e=>{
-    if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.data||$('ext').href!==YK.link)return;
+    if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||$('ext').href!==YK.link)return;
     if(e.data.yk==='ghi')localStorage.setItem('ykluu',JSON.stringify(e.data.luu));
     else if(e.data.yk==='lay')e.source.postMessage({yk:'luu',luu:JSON.parse(localStorage.getItem('ykluu')||'{}')},e.origin);
   });
