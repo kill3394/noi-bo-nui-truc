@@ -1,5 +1,5 @@
 /** @OnlyCurrentDoc */
-// HƯỚNG DẪN CIRCLE: tài liệu nội bộ tóm tắt theo từng bước, kèm hình.
+// TÀI LIỆU HƯỚNG DẪN: tài liệu nội bộ tóm tắt theo từng bước, kèm hình.
 // Dữ liệu nằm trong Sheet này: tab "Tài liệu" (mỗi dòng một tài liệu) và tab "Hình" (hình, video đã mã hoá chữ).
 // Muốn ẩn một tài liệu: gõ x vào cột "Ẩn". Tài liệu mới được nạp bằng khoá nạp riêng; ở đây chỉ giữ mã băm của khoá.
 const KHOA_NAP = '299333f43790c08cad1bb18f3b7b9df75ae93421bb38c6d4a30326905d1a38b3';
@@ -13,7 +13,7 @@ const TAB = {
 function caiDat() { Object.keys(TAB).forEach(tab_); }
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Hướng dẫn Circle')
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Tài liệu hướng dẫn')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

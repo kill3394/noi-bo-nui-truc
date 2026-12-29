@@ -162,7 +162,7 @@ function trangDS(){
   const the=t=>{const n=tong(t),x=xong(t),d=cua(t).diem;return h('button.tl',{onclick:()=>trangTL(t)},khung(t.bia,'','anh'),h('span.noi',null,h('span',null,h('b',null,t.ten),h('small',null,x===n?'Đã xong hết các việc':x?`Đang làm dở, ${x}/${n} việc`:`${t.buoc.length} bước, ${n} việc`),d?h('small',null,`Câu đố: đúng ${d[0]}/${d[1]}`):null),ly(n,x,44)))};
   o.addEventListener('input',()=>{q=o.value;loc()});o.addEventListener('keydown',e=>{if(e.key==='Enter')o.blur()});
   const goiy=[...new Set(DS.flatMap(t=>(t.tu||[]).slice(0,4)))].slice(0,10);
-  ve(h('header.dau',null,h('div.w',null,h('h1',null,'Hướng dẫn Circle'),h('p.chao'))),
+  ve(h('header.dau',null,h('div.w',null,h('h1',null,'Tài liệu hướng dẫn'),h('p.chao'))),
     h('div.tim',null,h('div.w',null,h('label',null,ic('tim'),o,bo),h('div.goiy',null,goiy.map(g=>h('button',{onclick(){o.value=q=g;loc()}},g))))),h('main.w',null,kq));
   chao();loc();
 }
@@ -245,7 +245,7 @@ function trangDo(t,i=0,diem=0){
 addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.nt==='ai'){toi=e.data.bn?'Bù nhìn':String(e.data.ten||'').slice(0,40);chao()}});
 if(top!==window)top.postMessage({nt:'ai'},'*');
 async function batDau(){
-  ve(h('header.dau',null,h('div.w',null,h('h1',null,'Hướng dẫn Circle'),h('p.chao'))),h('p.trong',{role:'status'},'Đang mở tài liệu…'));chao();
+  ve(h('header.dau',null,h('div.w',null,h('h1',null,'Tài liệu hướng dẫn'),h('p.chao'))),h('p.trong',{role:'status'},'Đang mở tài liệu…'));chao();
   try{DS=await goi('ds');trangDS()}
   catch(e){ve(h('div.trong',null,h('p.loi',{style:'margin-bottom:14px'},'Chưa tải được tài liệu. Kiểm tra mạng rồi thử lại.'),h('button.nut.chinh',{onclick:batDau},ic('lai'),'Tải lại')))}
 }
