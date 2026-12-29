@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Nạp một tài liệu vào app: python3 nap.py tai-lieu/<mã>  (link app lấy từ link.txt)
+python3 nap.py file-goc nạp mọi mục trong tai-lieu/file-goc.json (mục chỉ mở file gốc)
 Mã hình = <mã tài liệu>/<8 ký tự băm>, nên đổi hình là điện thoại tự lấy hình mới."""
 import base64,hashlib,json,pathlib,subprocess,sys,tempfile
 G=pathlib.Path(__file__).parent
@@ -9,7 +10,7 @@ def dong_goi(T):
     def ma(f):
         b=(T/'hinh'/f).read_bytes(); m=t['ma']+'/'+hashlib.sha256(b).hexdigest()[:8]
         h[m]={'loai':LOAI[pathlib.Path(f).suffix],'dl':base64.b64encode(b).decode()}; return m
-    t['bia']=ma(t['bia'])
+    if t.get('bia'): t['bia']=ma(t['bia'])  # mục chỉ có link không có hình
     for b in t['buoc']:
         for x in b['hinh']:
             x['wh']=[int(v) for v in subprocess.check_output(['identify','-format','%w %h',str(T/'hinh'/x['ma'])]).split()]
@@ -19,11 +20,14 @@ def dong_goi(T):
         if c.get('hinh'): c['hinh']=ma(c['hinh'])
     return t,h
 if __name__=='__main__':
-    t,h=dong_goi(pathlib.Path(sys.argv[1])); link=(G/'link.txt').read_text().strip(); khoa=(G/'khoa-nap.txt').read_text().strip()
+    link=(G/'link.txt').read_text().strip(); khoa=(G/'khoa-nap.txt').read_text().strip()
     def gui(o):
         with tempfile.NamedTemporaryFile('w',suffix='.json') as f:
             json.dump({**o,'khoa':khoa},f); f.flush()
             r=subprocess.run(['curl','-sSL','--data-binary','@'+f.name,'-H','Content-Type: text/plain',link],capture_output=True,text=True).stdout
         if '"ok":true' not in r: sys.exit('Lỗi nạp: '+r[:300])
-    for m,x in h.items(): gui({'type':'naphinh','ma':m,'tl':t['ma'],**x}); print('hình',m,x['loai'])
-    gui({'type':'nap','tl':t}); print('xong',t['ten'])
+    if sys.argv[1]=='file-goc': bai=[(t,{}) for t in json.loads((G/'tai-lieu/file-goc.json').read_text())]
+    else: bai=[dong_goi(pathlib.Path(sys.argv[1]))]
+    for t,h in bai:
+      for m,x in h.items(): gui({'type':'naphinh','ma':m,'tl':t['ma'],**x}); print('hình',m,x['loai'])
+      gui({'type':'nap','tl':t}); print('xong',t['ten'])

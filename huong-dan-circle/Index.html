@@ -16,7 +16,7 @@ h1{font-size:25px;line-height:1.25;text-wrap:balance}h2{font-size:20px;line-heig
 /* Trang danh sách */
 .dau{background:linear-gradient(180deg,#4a2c1d,#7a4a2e);color:#fff7ea;padding:20px 0 48px}
 .dau p{color:#f0dabd;margin-top:4px}
-.tim{position:sticky;top:0;z-index:3;margin-top:-28px;padding-bottom:8px}
+.tim{position:sticky;top:0;z-index:3;margin-top:-28px;padding-bottom:8px;background:linear-gradient(transparent 28px,#f8f0e3 28px)}
 .tim label{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:0 8px 0 16px;box-shadow:0 8px 22px rgba(74,44,29,.2)}
 .tim input{flex:1;min-width:0;border:0;outline:0;background:none;height:56px;font-size:18px}.tim label:focus-within{outline:3px solid var(--caramel)}
 .tim input::-webkit-search-cancel-button{display:none}::placeholder{color:#806a5c;opacity:1}
@@ -37,6 +37,9 @@ h1{font-size:25px;line-height:1.25;text-wrap:balance}h2{font-size:20px;line-heig
 .ly .vien.moi{animation:roi .55s cubic-bezier(.5,0,.7,1.3)}@keyframes roi{0%{opacity:0;transform:translateY(-46px) rotate(-60deg)}30%{opacity:1}100%{opacity:1;transform:none}}
 .ly .vien{transform-box:fill-box;transform-origin:center}
 .ly .cf{fill:#8a5630;transform:translateY(56px);transition:transform 1s .25s ease-out}.ly.day .cf{transform:none}.ly.day .vien{fill:#e2c49f;stroke:#c39a6b}
+/* Mục chỉ có link: nội dung nằm trong file gốc */
+.goc{padding:6px 16px}.goc h3{font-size:16px;color:var(--mo);padding:10px 0 4px}.goc a{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 0;border-top:1px solid #eadcc6;color:inherit;text-decoration:none;font-weight:600;line-height:1.3}.goc a span{flex:1}.goc a svg{color:var(--da)}
+.dm{margin-top:26px;scroll-margin-top:130px}.dm+p{color:var(--mo);font-size:16px}
 /* Trang tài liệu */
 .tren{position:sticky;top:0;z-index:4;background:#f8f0e3;padding:8px 0}
 .tren .w{display:flex;align-items:center;gap:8px}.tren b{flex:1;min-width:0;line-height:1.25}
@@ -95,7 +98,7 @@ const APP=['https://so2nuitruc.github.io','https://kill3394.github.io'],EMO=APP[
 const goi=(ham,...a)=>new Promise((ok,hong)=>google.script.run.withSuccessHandler(ok).withFailureHandler(hong)[ham](...a));
 // h('div.lop',{thuộc tính},con...) tạo phần tử; chữ luôn là chữ thuần
 const h=(t,o,...con)=>{const[the,...lop]=t.split('.'),e=document.createElement(the);if(lop.length)e.className=lop.join(' ');for(const k in o||{}){const v=o[k];if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v===true?'':v)}e.append(...con.flat().filter(x=>x!=null&&x!==false));return e};
-const IC={tim:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16.200 16.200 21 21',bo:'M6 6l12 12M18 6 6 18',lui:'M15 5l-7 7 7 7',toi:'M9 5l7 7-7 7',ok:'M5 12.500l4.500 4.500L19 7.500',lich:'M5 6h14v14H5ZM5 10.500h14M9 3.500V7M15 3.500V7',canh:'M12 4 2.800 20h18.400ZM12 10v4.500M12 17.300v.1',tele:'M21 4 10.500 14.500M21 4l-6.500 17-4-6.500L4 10.500Z',phat:'M8 5v14l11-7Z',lai:'M20 12a8 8 0 1 1-2.500-5.800M20 3.500v5h-5'};
+const IC={tim:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16.200 16.200 21 21',bo:'M6 6l12 12M18 6 6 18',lui:'M15 5l-7 7 7 7',toi:'M9 5l7 7-7 7',ok:'M5 12.500l4.500 4.500L19 7.500',lich:'M5 6h14v14H5ZM5 10.500h14M9 3.500V7M15 3.500V7',canh:'M12 4 2.800 20h18.400ZM12 10v4.500M12 17.300v.1',tele:'M21 4 10.500 14.500M21 4l-6.500 17-4-6.500L4 10.500Z',phat:'M8 5v14l11-7Z',ngoai:'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',lai:'M20 12a8 8 0 1 1-2.500-5.800M20 3.500v5h-5'};
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.setAttribute('aria-hidden','true');p.setAttribute('d',IC[n]);s.append(p);return s};
 const emo=m=>h('img',{src:EMO+m+'.webp',alt:'',onerror(){this.remove()}});
 const app=document.getElementById('app');
@@ -156,12 +159,14 @@ function trangDS(){
   const kq=h('div',{'aria-live':'polite'}),o=h('input',{type:'search',placeholder:'Tìm tài liệu, bước, dụng cụ…','aria-label':'Tìm tài liệu',autocomplete:'off',enterkeyhint:'search',value:q}),bo=h('button',{'aria-label':'Xoá ô tìm',onclick(){o.value=q='';loc();o.focus()}},ic('bo'));
   const loc=()=>{
     bo.hidden=!q;const R=q.trim()?timTL(q):DS.map(t=>({t,cau:[]}));
-    kq.replaceChildren(...R.flatMap(({t,cau,tu})=>[the(t),cau.length?h('div.trung',null,cau.map(c=>h('button',{onclick:()=>trangBuoc(t,c.i)},h('b',null,'Bước '+(c.i+1)),h('span',null,to(c.chu,tu))))):null].filter(Boolean)),
+    const B=R.filter(x=>!x.t.link),G=R.filter(x=>x.t.link).map(x=>x.t).sort((a,b)=>a.trang-b.trang),muc=h('h2.dm',null,'Mở trong file gốc');
+    kq.replaceChildren(...(G.length&&B.length>1?[h('button.nut',{style:'width:100%;margin-top:10px',onclick:()=>muc.scrollIntoView({behavior:'smooth'})},ic('ngoai'),`${G.length} mục mở trong file gốc`)]:[]),...B.flatMap(({t,cau,tu})=>[the(t),cau.length?h('div.trung',null,cau.map(c=>h('button',{onclick:()=>trangBuoc(t,c.i)},h('b',null,'Bước '+(c.i+1)),h('span',null,to(c.chu,tu))))):null].filter(Boolean)),
+      ...(G.length?[muc,h('p',null,'Chạm vào mục để xem đúng trang trong file Tiêu chuẩn NVL/BTP.'),...[...new Set(G.map(t=>t.nhom))].map(n=>h('section.the.goc',null,h('h3',null,n),G.filter(t=>t.nhom===n).map(t=>h('a',{href:t.link,target:'_blank',rel:'noopener'},h('span',null,t.ten),ic('ngoai')))))]:[]),
       ...(R.length?[]:[h('div.trong',null,emo('1f928'),DS.length?`Chưa có tài liệu nào nói về “${q.trim()}”. Thử từ ngắn hơn, không cần gõ dấu.`:'Chưa có tài liệu nào.')]));
   };
   const the=t=>{const n=tong(t),x=xong(t),d=cua(t).diem;return h('button.tl',{onclick:()=>trangTL(t)},khung(t.bia,'','anh'),h('span.noi',null,h('span',null,h('b',null,t.ten),h('small',null,x===n?'Đã xong hết các việc':x?`Đang làm dở, ${x}/${n} việc`:`${t.buoc.length} bước, ${n} việc`),d?h('small',null,`Câu đố: đúng ${d[0]}/${d[1]}`):null),ly(n,x,44)))};
   o.addEventListener('input',()=>{q=o.value;loc()});o.addEventListener('keydown',e=>{if(e.key==='Enter')o.blur()});
-  const goiy=[...new Set(DS.flatMap(t=>(t.tu||[]).slice(0,4)))].slice(0,10);
+  const goiy=[...new Set(DS.flatMap(t=>(t.tu||[]).slice(0,t.link?1:3)))].slice(0,14);
   ve(h('header.dau',null,h('div.w',null,h('h1',null,'Tài liệu hướng dẫn'),h('p.chao'))),
     h('div.tim',null,h('div.w',null,h('label',null,ic('tim'),o,bo),h('div.goiy',null,goiy.map(g=>h('button',{onclick(){o.value=q=g;loc()}},g))))),h('main.w',null,kq));
   chao();loc();
