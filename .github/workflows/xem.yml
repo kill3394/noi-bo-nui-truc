@@ -1,0 +1,24 @@
+name: Xem tính năng app con
+on:
+  push:
+    paths: ['.github/workflows/xem.yml']
+permissions: {contents: read}
+jobs:
+  xem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          grep -o 'https://script.google.com[^"]*' config.js | while read u; do
+            curl -sL -o x.html -w '%{http_code} %{url_effective} %{size_download}\n' "$u" | cut -c1-90
+            python3 -I - <<'PY'
+          import re
+          s=open('x.html',encoding='utf8').read()
+          s=re.sub(r'\\x([0-9a-f]{2})',lambda m:chr(int(m[1],16)),s)
+          s=s.replace('\\\\','\\').replace('\\"','"').replace('\\/','/')
+          print(len(s),'dang nhap' if 'accounts.google.com' in s and len(s)<20000 else 'mo duoc')
+          for k in ['window.print','print()','type="file"',"type='file'",'capture','getUserMedia','BarcodeDetector','window.open','target="_blank"','download','alert(','confirm(','prompt(','localStorage','sessionStorage','indexedDB','Notification','serviceWorker','clipboard','navigator.share','vibrate','geolocation','speechSynthesis','AudioContext','new Audio','requestFullscreen','wakeLock','tel:','mailto:','blob:','showPicker','type="date"','type="time"','<select','<video','<script src','<link ']:
+              n=s.count(k)
+              if n: print('  ',k,n)
+          PY
+          done
