@@ -87,7 +87,8 @@ details p{margin-top:10px}
 #bar{display:flex;align-items:center;gap:10px;background:var(--nau);color:#fff7ea;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
 #bar .i{width:20px;height:20px}
 #bar button,#bar a{background:rgba(255,255,255,.15);color:inherit;border:0;border-radius:12px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;text-decoration:none}
-#title{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar #back{display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+#title{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.2;max-height:2.4em;overflow:hidden}
 #toi{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,255,255,.15);color:inherit;border:0;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;text-align:left;cursor:pointer}
 #toi[hidden],#ai[hidden],#ai [hidden]{display:none}
 #ai{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--sua);padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 28px)}
@@ -96,6 +97,12 @@ details p{margin-top:10px}
 #aids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 #ai button{border:0;border-radius:14px;padding:13px 14px;min-height:50px;font:inherit;font-weight:600;color:inherit;background:#fffdf9;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(74,44,29,.12)}
 #ai button[aria-pressed=true]{background:var(--nau);color:#fff7ea}
+#toi img,#aiql img{width:24px;height:24px;flex:none}
+#ai #aiql{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}#aiql img{width:34px;height:34px}
+#aimk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#aimk input{flex:1;min-width:0;border:1px solid #d9c5a8;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;color:inherit;background:#fff}
+#ai #aimk button{background:var(--nau);color:#fff7ea}#aimk button:disabled{opacity:.55}
+#ai #aimk p{flex-basis:100%;margin:0;color:#c4160c}
 #ai .phu{width:100%;margin-bottom:10px;background:#f3e3cc;font-weight:400;text-align:center;box-shadow:none}
 iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
@@ -107,7 +114,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 <symbol id="i-vitri" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
 <symbol id="i-may" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></symbol>
 <symbol id="i-xuong" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-<symbol id="i-lui" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-nha" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/></symbol>
 <symbol id="i-tai" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5v5h-5"/></symbol>
 <symbol id="i-ngoai" viewBox="0 0 24 24"><path d="M13.5 4H20v6.5M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
 <symbol id="i-baothuc" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M2.5 6.5l3.5-3M21.5 6.5l-3.5-3"/></symbol>
@@ -146,7 +153,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 </main>
 <section id="view">
   <div id="bar">
-    <button id="back" aria-label="Về trang chủ"><svg class="i" aria-hidden="true"><use href="#i-lui"/></svg></button>
+    <button id="back" aria-label="Về trang chủ"><svg class="i" aria-hidden="true"><use href="#i-nha"/></svg>Trang chủ</button>
     <div id="title"></div>
     <button id="reload" aria-label="Tải lại"><svg class="i" aria-hidden="true"><use href="#i-tai"/></svg></button>
     <a id="ext" target="_blank" rel="noopener" aria-label="Mở riêng"><svg class="i" aria-hidden="true"><use href="#i-ngoai"/></svg></a>
@@ -160,7 +167,8 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <div id="aids"></div>
   <button class="phu" id="ailai" hidden>Tải lại danh sách</button>
   <button class="phu" id="aitam" hidden>Vào tạm, chọn tên sau</button>
-  <button class="phu" id="aiql">Tôi là quản lý hoặc giám sát</button>
+  <button class="phu" id="aiql" aria-expanded="false" aria-controls="aimk"><img src="emoji/1f60f.webp" alt="">Bù nhìn</button>
+  <form id="aimk" hidden><input type="password" id="aipin" autocomplete="off" aria-label="Mật khẩu Bù nhìn" placeholder="Mật khẩu"><button>Vào</button><p id="ailoi" role="alert"></p></form>
   <button class="phu" id="aidong" hidden>Quay lại</button>
 </div></section>
 <section id="chuong" role="alertdialog" aria-modal="true" aria-labelledby="chten" aria-describedby="chbody"><div>
@@ -172,8 +180,10 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 const $=id=>document.getElementById(id);
 $('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'});
 const YK=APPS.find(a=>a.gopy&&a.link);
-function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');$('frame').src='about:blank'}
-function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;$('frame').src=a.link;$('view').classList.add('on');history.pushState({app:1},'')}
+// Đổi trang trong khung mà không thêm bước lịch sử, để nút Trang chủ và nút lùi luôn về thẳng trang chủ
+function di(u){$('frame').contentWindow.location.replace(u)}
+function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('about:blank')}
+function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on');history.pushState({app:1},'')}
 APPS.forEach(a=>{
   const b=document.createElement('button');b.className='card'+(a.link?'':' off');
   for(const[t,v]of[['span',a.icon],['b',a.ten],['small',a.link?a.mota:'Chưa gắn link']]){
@@ -187,27 +197,40 @@ APPS.forEach(a=>{
 });
 
 // Bạn là ai: bắt buộc chọn một lần, tên lấy từ file Lịch làm qua app có nhansu: true, lưu trên máy và đưa cho các app con
+// Bù nhìn là chủ trang: máy chủ Chưng cầu dân ý kiểm tra mật khẩu rồi trả một thẻ, máy chỉ giữ thẻ; các app con dùng chung thẻ này
 const NS=APPS.find(a=>a.nhansu&&a.link);
 if(NS){
-  const doc=()=>{try{return JSON.parse(localStorage.getItem('toi'))}catch(e){}};
+  const doc=()=>{try{const o=JSON.parse(localStorage.getItem('toi'));return o&&(o.ten||o.bn)?o:null}catch(e){}};
+  const hoi=(link,o)=>fetch(link,{method:'POST',body:JSON.stringify(o),signal:AbortSignal.timeout?AbortSignal.timeout(25e3):undefined}).then(r=>r.json());
   let la=doc();
   const nen=co=>{for(const e of[document.querySelector('header'),document.querySelector('main'),$('view')])e.inert=co};
-  const dua=(w,o)=>w.postMessage({nt:'ai',ten:la&&la.ten||''},o);
-  const hien=()=>{$('toi').hidden=!la;if(la)$('toi').textContent=(la.ten||'Quản lý, giám sát')+' · Đổi'};
+  const dua=(w,o)=>w.postMessage({nt:'ai',ten:la&&la.ten||'',bn:la&&la.bn||''},o);
+  const hien=()=>{$('toi').hidden=!la;if(!la)return;$('toi').textContent=(la.bn?'Bù nhìn':la.ten)+' · Đổi';if(la.bn){const i=new Image;i.alt='';i.src='emoji/1f60f.webp';$('toi').prepend(i)}};
   const dong=()=>{$('ai').hidden=true;nen(false)};
-  const chon=o=>{la=o;localStorage.setItem('toi',JSON.stringify(o));hien();dong();if($('view').classList.contains('on'))$('frame').src=$('ext').href};
+  const chon=o=>{la=o;localStorage.setItem('toi',JSON.stringify(o));hien();dong();if($('view').classList.contains('on'))di($('ext').href)};
   const tai=async()=>{
     $('aids').replaceChildren();$('ailai').hidden=$('aitam').hidden=true;$('aichu').hidden=false;$('aichu').textContent='Đang tải danh sách nhân sự…';
     try{
-      const r=await fetch(NS.link,{method:'POST',body:JSON.stringify({type:'nhansu'}),signal:AbortSignal.timeout?AbortSignal.timeout(25e3):undefined}).then(r=>r.json());
+      const r=await hoi(NS.link,{type:'nhansu'});
       if(!r.ok||!r.ten.length)throw 0;
       $('aichu').hidden=true;
       $('aids').replaceChildren(...r.ten.map(ten=>{const b=document.createElement('button');b.textContent=ten;b.setAttribute('aria-pressed',!!la&&la.ten===ten);b.onclick=()=>chon({ten});return b}));
     }catch(e){$('aichu').textContent='Chưa tải được danh sách. Kiểm tra mạng rồi bấm Tải lại.';$('ailai').hidden=false;$('aitam').hidden=!!la}
   };
-  const mo=()=>{$('aidong').hidden=!la;$('ai').hidden=false;nen(true);$('ai').scrollTop=0;tai()};
-  $('toi').onclick=mo;$('ailai').onclick=tai;$('aitam').onclick=$('aidong').onclick=dong;$('aiql').onclick=()=>chon({ten:''});
+  const moMk=co=>{$('aimk').hidden=!co;$('aiql').setAttribute('aria-expanded',co);$('aipin').value=$('ailoi').textContent='';if(co)$('aipin').focus()};
+  const mo=()=>{moMk(false);$('aidong').hidden=!la;$('ai').hidden=false;nen(true);$('ai').scrollTop=0;tai()};
+  $('toi').onclick=mo;$('ailai').onclick=tai;$('aitam').onclick=$('aidong').onclick=dong;$('aiql').onclick=()=>moMk($('aimk').hidden);$('aiql').hidden=!YK;
+  $('aimk').onsubmit=async e=>{
+    e.preventDefault();const n=$('aimk').querySelector('button'),ma=$('aipin').value.trim();
+    if(!ma)return $('aipin').focus();
+    n.disabled=true;$('ailoi').textContent='';
+    try{const r=await hoi(YK.link,{type:'bunhin',ma});if(r.ok&&r.the)chon({bn:r.the});else $('ailoi').textContent=r.loi||'Chưa kiểm tra được mật khẩu. Thử lại sau ít phút.'}
+    catch(x){$('ailoi').textContent='Chưa kiểm tra được mật khẩu. Kiểm tra mạng rồi thử lại.'}
+    n.disabled=false;
+  };
   hien();if(!la)mo();
+  // Mật khẩu đã đổi thì thẻ cũ hết hiệu lực, phải chọn lại
+  else if(la.bn&&YK)hoi(YK.link,{type:'bunhin',the:la.bn}).then(r=>{if(r.ok&&r.dung===false){la=null;localStorage.removeItem('toi');hien();mo()}}).catch(()=>{});
   addEventListener('message',e=>{ // chỉ trả lời app con đang mở trong chính trang này
     if(/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)&&e.source&&e.source.top===window&&e.data&&e.data.nt==='ai')dua(e.source,e.origin);
   });
@@ -223,7 +246,7 @@ async function ykXem(da){ // da: người dùng vừa xem xong, xoá số
     $('ykso').hidden=!n;$('ykso').textContent=n+' mới';
   }catch(e){} // mất mạng thì để lần sau
 }
-function ykMo(){if($('view').classList.contains('on')){$('title').textContent=YK.ten;$('ext').href=$('frame').src=YK.link}else open_(YK)}
+function ykMo(){if($('view').classList.contains('on')){$('title').textContent=YK.ten;di($('ext').href=YK.link)}else open_(YK)}
 async function ykDangKy(){ // dùng service worker riêng để không đụng tới thông báo NVL
   if(!YK||window.NuiTruc||!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window)||Notification.permission!=='granted')return;
   const reg=await navigator.serviceWorker.register('sw-ykien.js',{scope:'./ykien/'});
@@ -253,7 +276,7 @@ if(YK){
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='ykien')ykMo();else if(e.data==='ykmoi')ykXem()});
 }
 $('back').onclick=()=>history.back();
-$('reload').onclick=()=>{$('frame').src=$('ext').href};
+$('reload').onclick=()=>{di($('ext').href)};
 onpopstate=close_;
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -414,7 +437,7 @@ if(TB&&!MAY){
   };
   $('chtat').onclick=tatChuong;
   $('chxem').onclick=()=>{tatChuong();moHSD()};
-  const moHSD=()=>{if($('view').classList.contains('on')){$('title').textContent=TB.ten;$('ext').href=$('frame').src=TB.link}else open_(TB)};
+  const moHSD=()=>{if($('view').classList.contains('on')){$('title').textContent=TB.ten;di($('ext').href=TB.link)}else open_(TB)};
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{
     if(e.data==='thongbao'){tatChuong();moHSD()}
     else if(e.data.chuong&&Date.now()-e.data.chuong<6e4)reo(e.data);
