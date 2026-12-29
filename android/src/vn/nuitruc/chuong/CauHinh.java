@@ -3,7 +3,7 @@ package vn.nuitruc.chuong;
 /** Những thứ có thể cần đổi sau này. */
 final class CauHinh {
     static final String HSD = "https://script.google.com/macros/s/AKfycbzGTxJW3kd-Y_nOGbSeKUs8-e4NmhNjui-AxvyWupctEVTe4g3jQum8uSRzf-2ihQujTw/exec";
-    static final String APP = "https://kill3394.github.io/noi-bo-nui-truc/";
+    static final String APP = "https://so2nuitruc.github.io/noi-bo-nui-truc/";
     static final double LAT = 21.0315238, LNG = 105.8212364; // 2 Núi Trúc
     static final float BAN_KINH = 500;       // mét
     static final long CHU_KY = 15 * 60000L;  // bao lâu lấy lịch tem một lần
