@@ -45,6 +45,8 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #ca label:not([hidden]){display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #eadcc6;cursor:pointer}
 #ca input{flex:none;width:22px;height:22px;accent-color:var(--nau)}
 #vtchu:empty{display:none}
+#ca #vtlai{background:#f3e3cc;margin-top:10px;padding:10px 18px}
+#ca #vtlai[hidden]{display:none}
 #vtchu{margin-top:8px;opacity:.75;font-size:13px}
 #chuong{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:rgba(59,34,23,.75)}
 #chuong.on{display:grid}
@@ -73,7 +75,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 <main class="wrap">
   <div id="tb"><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
   <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
-    <label id="vtnhan"><input type="checkbox" id="vt"><span>📍 Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p></div>
+    <label id="vtnhan"><input type="checkbox" id="vt"><span>📍 Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button></div>
   <div class="grid" id="grid"></div>
   <details><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
@@ -146,29 +148,49 @@ $('cakhong').onclick=()=>caChon(false);
 // Tự chuyển ca theo vị trí, kiểm tra mỗi khi app được mở. Vị trí chỉ so sánh ngay trên máy, không gửi hay lưu đi đâu.
 // Mỗi lần tới hoặc rời đi chỉ tự chuyển một lần, nên lựa chọn bấm tay sau đó vẫn được giữ.
 const CH=window.CUA_HANG,nho=localStorage;
-const layViTri=()=>new Promise((ok,loi)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),loi,{enableHighAccuracy:true,timeout:15000,maximumAge:60000}));
 const cach=c=>{const k=Math.PI/180,x=(c.longitude-CH.lng)*k*Math.cos(CH.lat*k),y=(c.latitude-CH.lat)*k;return Math.hypot(x,y)*6371000};
+const ngoaiCH=c=>cach(c)-c.accuracy>CH.banKinh, trongCH=c=>c.accuracy<=CH.banKinh&&cach(c)<=CH.banKinh;
+// Hỏi cùng lúc Wi-Fi/sóng di động (nhanh, dùng được trong nhà) và GPS; có kết quả đủ rõ là dừng, tối đa 30 giây
+const layViTri=()=>new Promise((ok,hong)=>{
+  const g=navigator.geolocation;let tot,loi,w,het,soLoi=0;
+  const xong=()=>{clearTimeout(het);g.clearWatch(w);tot?ok(tot):hong(loi||{code:3})};
+  const co=p=>{const c=p.coords;if(!tot||c.accuracy<tot.accuracy)tot=c;if(ngoaiCH(c)||trongCH(c)){tot=c;xong()}};
+  const sai=e=>{loi=e;if(e.code===1||++soLoi>1)xong()};
+  het=setTimeout(xong,3e4);
+  w=g.watchPosition(co,sai,{enableHighAccuracy:true,timeout:3e4,maximumAge:6e4});
+  g.getCurrentPosition(co,sai,{enableHighAccuracy:false,timeout:25e3,maximumAge:3e5});
+});
+const vtLoi={
+  1:'Điện thoại đang chặn app xem vị trí. '+(/iPhone|iPad/.test(navigator.userAgent)?'Vào Cài đặt → Quyền riêng tư & Bảo mật → Dịch vụ định vị → Trang web Safari → Khi dùng ứng dụng, rồi mở lại app.':'Vào Cài đặt → Ứng dụng → Chrome (và Núi Trúc nếu có) → Quyền → Vị trí → Cho phép, rồi mở lại app.'),
+  2:'Điện thoại không xác định được vị trí. Hãy bật Wi-Fi và định vị, đứng gần cửa rồi bấm Thử lại.',
+  3:'Định vị quá lâu, chưa có kết quả. Hãy bật Wi-Fi, đứng gần cửa rồi bấm Thử lại.'
+};
+let vtDang;
+const vtBao=(chu,lai)=>{$('vtchu').textContent=chu;$('vtlai').hidden=!lai};
 async function xemViTri(){
-  if(!$('vt').checked||caDang===undefined||document.hidden)return;
+  if(!$('vt').checked||caDang===undefined||document.hidden||vtDang)return;
+  vtDang=true;
+  if(!$('vtchu').textContent||!$('vtlai').hidden)vtBao('Đang xem vị trí…');
   try{
-    const c=await layViTri(),d=cach(c);
-    const ngoai=d-c.accuracy>CH.banKinh;
-    if(!ngoai&&(c.accuracy>300||d>CH.banKinh)){$('vtchu').textContent='Chưa định vị được chính xác. Hãy bật GPS hoặc tự bấm chọn ca.';return}
-    $('vtchu').textContent=ngoai?'Máy đang ở ngoài cửa hàng.':'Máy đang ở cửa hàng '+CH.ten+'.';
-    const noi=(ngoai?'ngoai ':'trong ')+new Date().toDateString();
-    if(nho.getItem('noi')===noi)return;
-    if(caDang===ngoai)await caChon(!ngoai);
-    if(caDang!==ngoai)nho.setItem('noi',noi);
-  }catch(e){
-    if(e.code===1){$('vt').checked=false;nho.removeItem('tuca');$('vtchu').textContent='App chưa được phép xem vị trí. Hãy cho phép trong cài đặt của điện thoại rồi chọn lại.'}
-    else $('vtchu').textContent='Chưa lấy được vị trí. Hãy bật GPS hoặc tự bấm chọn ca.';
-  }
+    const c=await layViTri(),ngoai=ngoaiCH(c);
+    if(!ngoai&&!trongCH(c))vtBao('Vị trí chưa đủ chính xác (sai số '+Math.round(c.accuracy)+' m). Hãy bật "Vị trí chính xác" cho app hoặc trình duyệt, rồi bấm Thử lại.',true);
+    else{
+      vtBao(ngoai?'Máy đang ở ngoài cửa hàng.':'Máy đang ở cửa hàng '+CH.ten+'.');
+      const noi=(ngoai?'ngoai ':'trong ')+new Date().toDateString();
+      if($('vt').checked&&nho.getItem('noi')!==noi){
+        if(caDang===ngoai)await caChon(!ngoai);
+        if(caDang!==ngoai)nho.setItem('noi',noi);
+      }
+    }
+  }catch(e){vtBao((vtLoi[e.code]||vtLoi[2])+' (mã '+(e.code||0)+')',true)}
+  vtDang=false;
 }
+$('vtlai').onclick=xemViTri;
 if(CH&&navigator.geolocation){
   $('vt').checked=nho.getItem('tuca')==='1';
   $('vt').onchange=()=>{
-    nho.removeItem('noi');$('vtchu').textContent='';
-    if($('vt').checked){nho.setItem('tuca','1');$('vtchu').textContent='Đang xem vị trí…';xemViTri()}else nho.removeItem('tuca');
+    nho.removeItem('noi');vtBao('');
+    if($('vt').checked){nho.setItem('tuca','1');xemViTri()}else nho.removeItem('tuca');
   };
   document.addEventListener('visibilitychange',xemViTri);
   setInterval(xemViTri,3e5);
