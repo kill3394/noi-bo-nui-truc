@@ -36,6 +36,16 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #tb button{flex:none;background:var(--nau);color:#fff7ea;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
 #tb button:disabled{opacity:.6}
 #tb button[hidden]{display:none}
+#chuong{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:rgba(59,34,23,.75)}
+#chuong.on{display:grid}
+#chuong>div{width:100%;max-width:380px;background:#fffdf9;border-radius:24px;padding:26px 20px 20px;text-align:center;border:4px solid #e00000}
+#chuong i{display:block;font-style:normal;font-size:52px;animation:lac .25s infinite alternate}
+@keyframes lac{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){#chuong i{animation:none}}
+#chuong h2{font-size:20px;margin:10px 0 8px}
+#chuong p{white-space:pre-line;line-height:1.55;font-size:15px;max-height:40dvh;overflow:auto}
+#chuong button{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;cursor:pointer;background:#f3e3cc;color:var(--nau)}
+#chuong #chtat{background:#e00000;color:#fff;margin-top:18px}
 summary{font-weight:600;cursor:pointer}
 #view{position:fixed;inset:0;background:var(--sua);display:none;flex-direction:column}
 #view.on{display:flex}
@@ -56,6 +66,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <details><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
     <p><b>Android:</b> mở bằng Chrome → ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính.</p>
+    <p><b>Chuông báo thức trên Android:</b> nhấn giữ biểu tượng app → Thông tin ứng dụng → Thông báo → Âm thanh → chọn nhạc báo thức.</p>
   </details>
 </main>
 <section id="view">
@@ -67,6 +78,10 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   </div>
   <iframe id="frame" title="Ứng dụng"></iframe>
 </section>
+<section id="chuong" role="alertdialog" aria-modal="true" aria-labelledby="chten" aria-describedby="chbody"><div>
+  <i aria-hidden="true">⏰</i><h2 id="chten"></h2><p id="chbody"></p>
+  <button id="chtat">Tắt chuông</button><button id="chxem">Xem tem</button>
+</div></section>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -123,8 +138,38 @@ if(TB){
     }catch(e){tbHien('Chưa bật được thông báo. Kiểm tra mạng rồi bấm Bật lại.',true)}
     $('tbnut').disabled=false;
   };
+  // Chuông báo thức khi app đang mở: kêu tới khi bấm tắt, tối đa 1 phút
+  let am,hen,dung,tag;
+  const moAm=()=>{try{am=am||new AudioContext();if(am.state==='suspended')am.resume().catch(()=>{})}catch(e){}};
+  addEventListener('pointerdown',moAm);
+  const keu=()=>{
+    navigator.vibrate&&navigator.vibrate([500,200,500]);
+    if(!am||am.state!=='running')return;
+    [0,.18,.36,.54].forEach((t,i)=>{
+      const o=am.createOscillator(),g=am.createGain(),t0=am.currentTime+t;
+      o.type='square';o.frequency.value=i%2?1319:988;
+      g.gain.setValueAtTime(.35,t0);g.gain.exponentialRampToValueAtTime(.01,t0+.16);
+      o.connect(g).connect(am.destination);o.start(t0);o.stop(t0+.17);
+    });
+  };
+  const ngungKeu=()=>{clearInterval(hen);clearTimeout(dung);navigator.vibrate&&navigator.vibrate(0)};
+  function reo(d){
+    ngungKeu();tag=d.tag;$('chten').textContent=d.ten;$('chbody').textContent=d.body;
+    $('chuong').classList.add('on');$('chtat').focus();
+    moAm();keu();hen=setInterval(keu,1200);dung=setTimeout(ngungKeu,6e4);
+  }
+  function tatChuong(){
+    ngungKeu();
+    if($('chuong').classList.contains('on'))navigator.serviceWorker.ready.then(r=>r.getNotifications({tag})).then(l=>l.forEach(n=>n.close())).catch(()=>{});
+    $('chuong').classList.remove('on');
+  }
+  $('chtat').onclick=tatChuong;
+  $('chxem').onclick=()=>{tatChuong();moHSD()};
   const moHSD=()=>{if($('view').classList.contains('on')){$('title').textContent=TB.ten;$('ext').href=$('frame').src=TB.link}else open_(TB)};
-  if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='thongbao')moHSD()});
+  if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+    if(e.data==='thongbao'){tatChuong();moHSD()}
+    else if(e.data.chuong&&Date.now()-e.data.chuong<6e4)reo(e.data);
+  });
   if(location.hash==='#thongbao'){history.replaceState(null,'','./');moHSD()}
 }
 </script>
