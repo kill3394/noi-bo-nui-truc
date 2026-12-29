@@ -23,7 +23,7 @@ window.APPS = [
     gopy: true // app này báo khi có ý kiến hoặc bình luận mới
   },
   {
-    ten: "Hướng dẫn Circle",
+    ten: "Tài liệu hướng dẫn",
     mota: "Quy trình từng bước, có hình",
     icon: "huongdan",
     link: "https://script.google.com/macros/s/AKfycbw1XEqb2VdW9hAg6AwH9jAlTpMj0g7Zd0avF41b3LKVoYIAZCLcqUPDjZ8hfcv6pOMk8Q/exec"
