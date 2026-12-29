@@ -360,7 +360,7 @@ function tongKet(ngo){
   $('ktp').textContent=ca.ca+', người kết ca: '+(bn?'Bù nhìn':ten)+'.'+(l.length?` Lệch ở ${l.length} dòng:`:' Mọi phương thức đều khớp với POS.');
   $('ktl').replaceChildren(...l.map(([t,c])=>h('li',{},h('span',{},t),h('b'+(c>0?'.du':'.am'),{},(c>0?'Dư ':'Thiếu ')+so(c)+' đ'))));
   $('ktn').textContent=ngo.length?'Số POS đọc từ ảnh chưa chắc, nên so lại với máy POS: '+ngo.join(', ')+'.':'';
-  am('tien');$('kt').showModal();no();
+  am('tien');$('kt').showModal();if(C>=0)no();
 }
 $('ktx').onclick=()=>$('kt').close();
 // Các ca đã lưu: chỉ Bù nhìn xem được, máy chủ kiểm tra lại
