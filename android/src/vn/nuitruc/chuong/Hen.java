@@ -14,20 +14,22 @@ public class Hen extends BroadcastReceiver {
             c.startForegroundService(new Intent(c, ReoService.class).setAction(viec));
             return;
         }
-        final boolean cn = viec.equals(Kho.CAPNHAT);
-        if (!cn && !viec.equals(Kho.LAY)) { // khởi động lại máy, cập nhật app, đổi giờ: hẹn lại hết
+        final boolean cn = viec.equals(Kho.CAPNHAT), yk = viec.equals(Kho.YKIEN);
+        if (!cn && !yk && !viec.equals(Kho.LAY)) { // khởi động lại máy, cập nhật app, đổi giờ: hẹn lại hết
             Kho.henReo(c);
             Kho.henLay(c, 5000);
             Kho.henCapNhat(c, CauHinh.CAP_NHAT);
+            Kho.henYKien(c, 15000);
             return;
         }
         if (cn) Kho.henCapNhat(c, CauHinh.CAP_NHAT);
+        else if (yk) Kho.henYKien(c, CauHinh.CHU_KY);
         else Kho.henLay(c, CauHinh.CHU_KY);
         final PowerManager.WakeLock thuc = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ChuongNVL:lay");
         thuc.acquire(55000);
         final PendingResult kq = goAsync();
         new Thread(() -> {
-            try { if (cn) CapNhat.kiemTra(c, false); else Kho.capNhat(c); }
+            try { if (cn) CapNhat.kiemTra(c, false); else if (yk) YKien.kiemTra(c); else Kho.capNhat(c); }
             finally {
                 if (thuc.isHeld()) thuc.release();
                 kq.finish();

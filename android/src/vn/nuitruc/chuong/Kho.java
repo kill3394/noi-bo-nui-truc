@@ -22,7 +22,7 @@ import org.json.JSONObject;
 /** Trạng thái lưu trên máy, lấy lịch tem và đặt giờ reo. */
 final class Kho {
     static final String LAY = "vn.nuitruc.chuong.LAY", REO = "vn.nuitruc.chuong.REO", THU = "vn.nuitruc.chuong.THU",
-        CAPNHAT = "vn.nuitruc.chuong.CAPNHAT";
+        CAPNHAT = "vn.nuitruc.chuong.CAPNHAT", YKIEN = "vn.nuitruc.chuong.YKIEN";
 
     static final class Tem {
         String id, ten, khu;
@@ -50,7 +50,7 @@ final class Kho {
 
     static synchronized boolean layLich(Context c, int cho) {
         try {
-            JSONObject r = new JSONObject(goi("{\"type\":\"lich\"}", cho));
+            JSONObject r = new JSONObject(goi(CauHinh.HSD, "{\"type\":\"lich\"}", cho));
             if (!r.getBoolean("ok")) throw new Exception("ok=false");
             nho(c).edit().putString("lich", r.getJSONArray("tem").toString())
                 .putLong("lucLay", System.currentTimeMillis()).putBoolean("loi", false).apply();
@@ -63,8 +63,7 @@ final class Kho {
     }
 
     // Apps Script trả lời POST bằng chuyển hướng sang một địa chỉ khác, phải đọc tiếp bằng GET
-    private static String goi(String than, int cho) throws Exception {
-        String url = CauHinh.HSD;
+    static String goi(String url, String than, int cho) throws Exception {
         byte[] gui = than.getBytes("UTF-8");
         for (int i = 0; i < 5; i++) {
             HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
@@ -166,6 +165,11 @@ final class Kho {
     /** Hẹn lần kiểm tra bản mới kế tiếp, luôn chạy dù có ca hay không. */
     static void henCapNhat(Context c, long sau) {
         c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + sau, pi(c, CAPNHAT));
+    }
+
+    /** Hẹn lần hỏi ý kiến mới kế tiếp, luôn chạy dù có ca hay không. */
+    static void henYKien(Context c, long sau) {
+        c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + sau, pi(c, YKIEN));
     }
 
     /** Xem vị trí nếu bật tự chuyển, lấy lịch nếu có ca, rồi đặt lại giờ reo. Gọi ngoài luồng chính. */

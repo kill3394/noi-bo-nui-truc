@@ -26,6 +26,18 @@ xa; dong; sleep 60; xa
 adb shell am broadcast -n $P/.Hen -a $P.LAY >/dev/null; for i in 1 2 3 4 5 6 7; do xa; sleep 3; done
 echo "Vị trí: $(nho | grep vitri)"; xet "rời cửa hàng khi app đóng: Không có ca" "$(nho | grep -c 'name="ca" value="false"' | tr -d '\r')" 1
 
+# Ý kiến mới: báo khi app đóng và không có ca, không báo lại chuyện cũ, bấm vào thì mở app con
+yk() { echo "$1" > "$R/ykien.json"; adb shell am broadcast -n $P/.Hen -a $P.YKIEN >/dev/null; sleep 6; }
+bao() { adb shell dumpsys notification --noredact | grep -c "$1" | tr -d '\r' | sed 's/^[1-9].*/co/; s/^0$/khong/'; }
+adb shell am kill $P
+yk '{"ok":true,"luc":1000,"yKien":0,"binhLuan":0}'; yk '{"ok":true,"luc":2000,"yKien":1,"binhLuan":0,"tieuDe":"Co y kien moi","noiDung":"Gop y thu"}'
+xet "app đóng, không có ca: báo ý kiến mới" "$(bao 'Gop y thu')" co
+adb shell cmd statusbar expand-notifications; sleep 2; chup b3-y-kien; adb shell cmd statusbar collapse
+yk '{"ok":true,"luc":2000,"yKien":1,"binhLuan":0,"tieuDe":"Co y kien moi","noiDung":"Khong duoc bao lai"}'
+xet "tin cũ không báo lại" "$(bao 'Khong duoc bao lai')" khong
+adb shell am start -W -n $P/.MainActivity -a $P.MO_YKIEN >/dev/null; sleep 12; chup b4-mo-y-kien
+xet "bấm thông báo mở Chưng cầu dân ý" "$(co 'text="Chưng cầu dân ý"')$(co 'Kiểm soát HSD')" cokhong; adb shell input keyevent HOME
+
 # Bản mới sai chữ ký, sai mã băm, rồi bản đúng
 CU=$(ban); mkdir -p "$O/app"
 phat() { cp "$O/$1" "$O/app/NuiTruc.apk"; echo "{\"ma\":$2,\"sha256\":\"${3:-$(sha256sum "$O/$1" | cut -d' ' -f1)}\"}" > "$O/app/ban.json"; adb shell am kill $P; adb shell am broadcast -n $P/.Hen -a $P.CAPNHAT >/dev/null; sleep "${4:-15}"; }

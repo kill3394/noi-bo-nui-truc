@@ -28,7 +28,7 @@ import org.json.JSONObject;
 
 /** App tổng: mở trang web nên giao diện và danh sách app con đổi là có ngay. */
 public class MainActivity extends Activity {
-    static final String TEM = "vn.nuitruc.chuong.TEM";
+    static final String TEM = "vn.nuitruc.chuong.TEM", YKIEN = "vn.nuitruc.chuong.MO_YKIEN";
     private WebView web;
     private LinearLayout mat;
     private boolean loi;
@@ -68,12 +68,12 @@ public class MainActivity extends Activity {
 
     private void tai(Intent i) {
         loi = false;
-        web.loadUrl(CauHinh.APP + (i != null && TEM.equals(i.getAction()) ? "#thongbao" : ""));
+        web.loadUrl(CauHinh.APP + (i == null ? "" : TEM.equals(i.getAction()) ? "#thongbao" : YKIEN.equals(i.getAction()) ? "#ykien" : ""));
     }
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (TEM.equals(i.getAction())) tai(i);
+        if (TEM.equals(i.getAction()) || YKIEN.equals(i.getAction())) tai(i);
     }
 
     private View matMang() {
@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
         return mat;
     }
 
-    /** Trang web gọi được đúng hai việc này. */
+    /** Trang web gọi được đúng ba việc này. */
     private final class Cau {
         @JavascriptInterface public String trangThai() {
             Context c = getApplicationContext();
@@ -112,6 +112,9 @@ public class MainActivity extends Activity {
                     .put("thieu", CaiDatActivity.thieu(c).size()).toString();
             } catch (Exception e) { return "{\"ca\":" + Kho.coCa(c) + "}"; }
         }
+        @JavascriptInterface public void daXemYKien(String luc) {
+            try { YKien.daXem(getApplicationContext(), Long.parseLong(luc)); } catch (NumberFormatException e) { /* trang gửi sai thì bỏ qua */ }
+        }
         @JavascriptInterface public void caiDat() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, CaiDatActivity.class))); }
     }
 
@@ -119,6 +122,7 @@ public class MainActivity extends Activity {
         super.onStart();
         CapNhat.dangMo++;
         Kho.henLay(this, CauHinh.CHU_KY);
+        Kho.henYKien(this, CauHinh.CHU_KY);
         Context c = getApplicationContext();
         new Thread(() -> { Kho.capNhat(c); CapNhat.xemBan(c); }).start();
     }
