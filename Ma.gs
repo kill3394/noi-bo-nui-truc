@@ -1,14 +1,16 @@
 /** @OnlyCurrentDoc */
 // CHƯNG CẦU DÂN Ý: ý kiến luôn ẩn danh; người bình luận tự chọn ẩn danh hoặc hiện tên.
-// Không ghi tên, email hay mã máy của người viết ý kiến. Vote và cảm xúc chỉ lưu mã băm riêng cho từng ý kiến, không dò ra máy nào.
+// Không ghi tên, email hay mã máy của người viết ý kiến. Vote và cảm xúc chỉ lưu mã băm riêng cho từng ý kiến, từng bình luận, không dò ra máy nào.
 // Chủ trang: đặt mã ở ô B1 của tab "Chủ trang" trong Sheet; đổi mã là mọi máy đang đăng nhập phải nhập lại.
 const DAI_TOI_DA = 2000, HIEN_TOI_DA = 200, MOI_PHUT = 20, CHON_MOI_PHUT = 300;
 const CAM_XUC = ['👍', '❤️', '😂', '🤩', '👏', '🔥', '😮', '🤯', '😢', '😭', '😡', '🙄', '😏', '🙃', '🤡', '💀', '🤨', '🥱', '🫠', '🤥'];
+// Kiểu chữ động của bài đăng và bình luận; giao diện vẽ, ở đây chỉ nhận đúng các tên này
+const KIEU = ['vui', 'phan', 'yeu', 'chay', 'gian', 'soc', 'buon', 'so', 'mia', 'can'];
 const MA_NGAN_NHAT = 6, SAI_TOI_DA = 10; // sai 10 lần thì khoá nhập mã 15 phút
 const TAB = {
-  yk: ['Ý kiến', ['Mã', 'Lúc', 'Nội dung', 'Bình chọn', 'Đóng']],
-  bl: ['Bình luận', ['Mã', 'Mã ý kiến', 'Lúc', 'Tên', 'Nội dung']],
-  cx: ['Cảm xúc', ['Mã ý kiến', 'Người thả (mã băm)', 'Cảm xúc']],
+  yk: ['Ý kiến', ['Mã', 'Lúc', 'Nội dung', 'Bình chọn', 'Đóng', 'Kiểu chữ']],
+  bl: ['Bình luận', ['Mã', 'Mã ý kiến', 'Lúc', 'Tên', 'Nội dung', 'Kiểu chữ']],
+  cx: ['Cảm xúc', ['Mã ý kiến hoặc bình luận', 'Người thả (mã băm)', 'Cảm xúc']],
   bc: ['Phiếu bầu', ['Mã ý kiến', 'Người bầu (mã băm)', 'Lựa chọn số']],
   chu: ['Chủ trang', ['Mã chủ trang (ít nhất ' + MA_NGAN_NHAT + ' ký tự), gõ vào ô bên phải →', '']],
   may: ['Thông báo', ['endpoint', 'p256dh', 'auth']]
@@ -52,22 +54,24 @@ function khoa_(f) {
   try { return f(); } finally { l.releaseLock(); }
 }
 const dong_ = k => tab_(k).getDataRange().getValues().slice(1).filter(r => r[0]);
-const yk_ = () => dong_('yk').map(r => ({ ma: String(r[0]), luc: new Date(r[1]).getTime(), chu: String(r[2]), bc: r[3] ? String(r[3]).split('\n') : [], dong: !!r[4] }));
-const bl_ = () => dong_('bl').map(r => ({ ma: String(r[0]), yk: String(r[1]), luc: new Date(r[2]).getTime(), ten: String(r[3]), chu: String(r[4]) }));
+const yk_ = () => dong_('yk').map(r => ({ ma: String(r[0]), luc: new Date(r[1]).getTime(), chu: String(r[2]), bc: r[3] ? String(r[3]).split('\n') : [], dong: !!r[4], kieu: String(r[5] || '') }));
+const bl_ = () => dong_('bl').map(r => ({ ma: String(r[0]), yk: String(r[1]), luc: new Date(r[2]).getTime(), ten: String(r[3]), chu: String(r[4]), kieu: String(r[5] || '') }));
 
 // Danh sách cho giao diện, mới nhất trước
 function ds(may) {
   const theo = {}, bi = may ? biMat_() : '', cx = nhom_('cx'), bc = nhom_('bc');
-  bl_().forEach(b => (theo[b.yk] = theo[b.yk] || []).push({ ma: b.ma, luc: b.luc, ten: b.ten, chu: b.chu }));
+  bl_().forEach(b => (theo[b.yk] = theo[b.yk] || []).push(b));
+  // Chỉ băm khi mục đó đã có người chọn, để danh sách dài vẫn nhanh
+  const kem = m => { const c = cx[m.ma] || [], p = bc[m.ma] || []; return Object.assign(m, tinh_(m, c, p, may && (c.length || p.length ? bam_(may, m.ma, bi) : '-'))); };
   return yk_().sort((a, b) => b.luc - a.luc).slice(0, HIEN_TOI_DA)
-    .map(y => Object.assign(y, { bl: theo[y.ma] || [] }, tinh_(y, cx[y.ma] || [], bc[y.ma] || [], may && bam_(may, y.ma, bi))));
+    .map(y => Object.assign(kem(y), { bl: (theo[y.ma] || []).map(kem) }));
 }
 const nhom_ = k => dong_(k).reduce((o, r) => { (o[r[0]] = o[r[0]] || []).push(r); return o; }, {});
-// Số cảm xúc, số phiếu của một ý kiến; có ai thì kèm lựa chọn của chính máy đó
+// Số cảm xúc, số phiếu của một ý kiến hoặc bình luận (bình luận không có phiếu); có ai thì kèm lựa chọn của chính máy đó
 function tinh_(y, cx, bc, ai) {
   const so = {};
   cx.forEach(r => { so[r[2]] = (so[r[2]] || 0) + 1; });
-  const kq = { cx: so, bc: y.bc.map((x, i) => ({ chu: x.chu || x, so: bc.filter(r => Number(r[2]) === i + 1).length })) };
+  const kq = { cx: so, bc: (y.bc || []).map((x, i) => ({ chu: x.chu || x, so: bc.filter(r => Number(r[2]) === i + 1).length })) };
   if (ai) {
     kq.toiCx = cx.filter(r => r[1] === ai).map(r => r[2]);
     kq.toiBc = Number((bc.find(r => r[1] === ai) || [])[2]) || 0;
@@ -75,21 +79,22 @@ function tinh_(y, cx, bc, ai) {
   return kq;
 }
 
-// t: { ma, chu, bc } là ý kiến, bc là các lựa chọn bình chọn nếu có; { ma, chu, yk, ten } là bình luận (ten trống là ẩn danh)
+// t: { ma, chu, bc } là ý kiến, bc là các lựa chọn bình chọn nếu có; { ma, chu, yk, ten } là bình luận (ten trống là ẩn danh); kieu là kiểu chữ
 function gui(t) {
   const ma = String(t.ma), chu = String(t.chu || '').trim();
   if (!/^[a-z0-9-]{8,40}$/.test(ma) || !chu) throw new Error('Bạn chưa viết nội dung.');
   if (chu.length > DAI_TOI_DA) throw new Error('Nội dung dài quá ' + DAI_TOI_DA + ' ký tự.');
   const bc = t.yk ? [] : [...new Set((Array.isArray(t.bc) ? t.bc : []).map(x => String(x).replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean))];
   if (bc.length === 1 || bc.length > 6) throw new Error('Bình chọn cần từ 2 đến 6 lựa chọn khác nhau.');
+  const kieu = KIEU.indexOf(t.kieu) < 0 ? '' : t.kieu;
   khoa_(() => {
     const k = t.yk ? 'bl' : 'yk';
     if (dong_(k).some(r => r[0] === ma)) return; // gửi lại do mạng chậm
     if (t.yk) conMo_(t.yk);
     dem_('p', MOI_PHUT);
     // Dấu ' để Sheet luôn hiểu là chữ, không phải công thức
-    if (t.yk) tab_(k).appendRow([ma, String(t.yk), new Date(), "'" + String(t.ten || '').trim().slice(0, 40), "'" + chu]);
-    else tab_(k).appendRow([ma, new Date(), "'" + chu, bc.length ? "'" + bc.join('\n') : '', '']);
+    if (t.yk) tab_(k).appendRow([ma, String(t.yk), new Date(), "'" + String(t.ten || '').trim().slice(0, 40), "'" + chu, kieu]);
+    else tab_(k).appendRow([ma, new Date(), "'" + chu, bc.length ? "'" + bc.join('\n') : '', '', kieu]);
     SpreadsheetApp.flush();
   });
   return ds();
@@ -116,12 +121,14 @@ function biMat_() {
 const hex_ = a => a.map(b => (b + 256).toString(16).slice(-2)).join('');
 const bam_ = (may, ma, bi) => hex_(Utilities.computeHmacSha256Signature(may + '|' + ma, bi)).slice(0, 32);
 
-// Ghi toàn bộ lựa chọn hiện tại của một máy cho một ý kiến: cx là các emoji đang thả, bc là số thứ tự lựa chọn (0 là không bầu).
-// Gửi lại nhiều lần vẫn ra cùng kết quả. Trả về số mới nhất của riêng ý kiến đó
+// Ghi toàn bộ lựa chọn hiện tại của một máy cho một ý kiến hoặc bình luận: cx là các emoji đang thả, bc là số thứ tự lựa chọn (0 là không bầu).
+// Gửi lại nhiều lần vẫn ra cùng kết quả. Trả về số mới nhất của riêng mục đó
 function luuChon(ma, may, cx, bc) {
   if (!/^[a-f0-9]{24}$/.test(may) || !Array.isArray(cx) || cx.some(c => CAM_XUC.indexOf(c) < 0)) throw new Error('Bạn hãy mở lại app rồi thử lại.');
   return khoa_(() => {
-    const y = conMo_(ma), ai = bam_(may, y.ma, biMat_());
+    const b = bl_().find(x => x.ma === String(ma));
+    if (b) conMo_(b.yk);
+    const y = b ? { ma: b.ma, bc: [] } : conMo_(ma), ai = bam_(may, y.ma, biMat_());
     if (!(Number.isInteger(bc) && bc >= 0 && bc <= y.bc.length)) throw new Error('Bạn hãy mở lại app rồi thử lại.');
     dem_('c', CHON_MOI_PHUT);
     const ghi = (k, muon) => {
@@ -136,7 +143,7 @@ function luuChon(ma, may, cx, bc) {
       con.forEach(v => { s.appendRow([y.ma, ai, v]); rows.push([y.ma, ai, v]); });
       return rows.slice(1).filter(r => r[0] === y.ma);
     };
-    const kq = tinh_(y, ghi('cx', [...new Set(cx)]), ghi('bc', bc ? [bc] : []), ai);
+    const kq = tinh_(y, ghi('cx', [...new Set(cx)]), y.bc.length ? ghi('bc', bc ? [bc] : []) : [], ai);
     SpreadsheetApp.flush();
     return kq;
   });
@@ -172,9 +179,10 @@ function dong(ma, co, the) {
 function xoa(ma, the) {
   khoa_(() => {
     laChu_(the);
-    [['yk', 0], ['bl', 1], ['cx', 0], ['bc', 0]].forEach(([k, cot]) => {
+    const bo = bl_().filter(b => b.yk === String(ma)).map(b => b.ma).concat(String(ma));
+    [['yk', 0], ['bl', 0], ['cx', 0], ['bc', 0]].forEach(([k, cot]) => {
       const s = tab_(k), rows = s.getDataRange().getValues();
-      for (let i = rows.length - 1; i > 0; i--) if (rows[i][cot] === String(ma)) s.deleteRow(i + 1);
+      for (let i = rows.length - 1; i > 0; i--) if (bo.indexOf(rows[i][cot]) >= 0) s.deleteRow(i + 1);
     });
     SpreadsheetApp.flush();
   });
