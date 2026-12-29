@@ -18,7 +18,7 @@ window.APPS = [
     ten: "Chưng cầu dân ý",
     mota: "Góp ý ẩn danh và bình luận",
     icon: "ykien",
-    link: "__LINK__",
+    link: "https://script.google.com/macros/s/AKfycbwLy-RHh1fgL9zuMBqnB00N5aoeWn-lZrNVUY5MGu0v-axQOoFJlcTAAsq_f-cqk4Z63Q/exec",
     gopy: true // app này báo khi có ý kiến hoặc bình luận mới
   }
 ];
