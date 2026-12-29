@@ -42,6 +42,10 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #ca button{border:0;border-radius:11px;padding:11px 6px;font:inherit;font-weight:600;color:inherit;background:none;cursor:pointer}
 #ca button[aria-pressed=true]{background:var(--nau);color:#fff7ea}
 #ca button:disabled{opacity:.6}
+#ca label:not([hidden]){display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #eadcc6;cursor:pointer}
+#ca input{flex:none;width:22px;height:22px;accent-color:var(--nau)}
+#vtchu:empty{display:none}
+#vtchu{margin-top:8px;opacity:.75;font-size:13px}
 #chuong{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:rgba(59,34,23,.75)}
 #chuong.on{display:grid}
 #chuong>div{width:100%;max-width:380px;background:#fffdf9;border-radius:24px;padding:26px 20px 20px;text-align:center;border:4px solid #e00000}
@@ -68,7 +72,8 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 </div></header>
 <main class="wrap">
   <div id="tb"><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
-  <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p></div>
+  <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
+    <label id="vtnhan"><input type="checkbox" id="vt"><span>📍 Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p></div>
   <div class="grid" id="grid"></div>
   <details><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
@@ -123,7 +128,9 @@ async function tbDangKy(ca){ // ca: true/false khi bấm chọn, bỏ trống kh
   $('tb').classList.remove('on');
   caHien(r.ca!==false);
 }
+let caDang;
 function caHien(co){
+  caDang=co;
   $('ca').classList.add('on');
   $('caco').setAttribute('aria-pressed',co);$('cakhong').setAttribute('aria-pressed',!co);
   $('cachu').textContent=co?'🔔 Máy này đang nhận chuông báo NVL sắp hết hạn.':'🌙 Máy này đang tắt thông báo. Vào ca thì bấm "Có ca".';
@@ -135,6 +142,37 @@ async function caChon(co){
 }
 $('caco').onclick=()=>caChon(true);
 $('cakhong').onclick=()=>caChon(false);
+
+// Tự chuyển ca theo vị trí, kiểm tra mỗi khi app được mở. Vị trí chỉ so sánh ngay trên máy, không gửi hay lưu đi đâu.
+// Mỗi lần tới hoặc rời đi chỉ tự chuyển một lần, nên lựa chọn bấm tay sau đó vẫn được giữ.
+const CH=window.CUA_HANG,nho=localStorage;
+const layViTri=()=>new Promise((ok,loi)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),loi,{enableHighAccuracy:true,timeout:15000,maximumAge:60000}));
+const cach=c=>{const k=Math.PI/180,x=(c.longitude-CH.lng)*k*Math.cos(CH.lat*k),y=(c.latitude-CH.lat)*k;return Math.hypot(x,y)*6371000};
+async function xemViTri(){
+  if(!$('vt').checked||caDang===undefined||document.hidden)return;
+  try{
+    const c=await layViTri(),d=cach(c);
+    const ngoai=d-c.accuracy>CH.banKinh;
+    if(!ngoai&&(c.accuracy>300||d>CH.banKinh)){$('vtchu').textContent='Chưa định vị được chính xác. Hãy bật GPS hoặc tự bấm chọn ca.';return}
+    $('vtchu').textContent=ngoai?'Máy đang ở ngoài cửa hàng.':'Máy đang ở cửa hàng '+CH.ten+'.';
+    const noi=(ngoai?'ngoai ':'trong ')+new Date().toDateString();
+    if(nho.getItem('noi')===noi)return;
+    if(caDang===ngoai)await caChon(!ngoai);
+    if(caDang!==ngoai)nho.setItem('noi',noi);
+  }catch(e){
+    if(e.code===1){$('vt').checked=false;nho.removeItem('tuca');$('vtchu').textContent='App chưa được phép xem vị trí. Hãy cho phép trong cài đặt của điện thoại rồi chọn lại.'}
+    else $('vtchu').textContent='Chưa lấy được vị trí. Hãy bật GPS hoặc tự bấm chọn ca.';
+  }
+}
+if(CH&&navigator.geolocation){
+  $('vt').checked=nho.getItem('tuca')==='1';
+  $('vt').onchange=()=>{
+    nho.removeItem('noi');$('vtchu').textContent='';
+    if($('vt').checked){nho.setItem('tuca','1');$('vtchu').textContent='Đang xem vị trí…';xemViTri()}else nho.removeItem('tuca');
+  };
+  document.addEventListener('visibilitychange',xemViTri);
+  setInterval(xemViTri,3e5);
+}else $('vtnhan').hidden=true;
 if(TB){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const caiRoi=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -144,7 +182,7 @@ if(TB){
   else if('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window){
     if(Notification.permission==='denied')tbHien(chan);
     else if(Notification.permission==='default')tbHien(moi,true);
-    else tbDangKy().catch(()=>tbHien('🔔 Máy này chưa đăng ký được thông báo.',true)); // mỗi lần mở app thì xác nhận lại
+    else tbDangKy().then(xemViTri,()=>tbHien('🔔 Máy này chưa đăng ký được thông báo.',true)); // mỗi lần mở app thì xác nhận lại
   }
   $('tbnut').onclick=async()=>{
     $('tbnut').disabled=true;

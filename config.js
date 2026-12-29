@@ -14,3 +14,5 @@ window.APPS = [
     link: "https://script.google.com/macros/s/AKfycbxMfvA0T0uz8sX5jOHMZHSxOoIuwE8xkQtp6bjHkzv8QPkEazUjEZJxMJ7PQvULLdl0/exec"
   }
 ];
+// VỊ TRÍ CỬA HÀNG — máy ở trong bán kính này (mét) thì app tự chọn "Có ca", ra ngoài thì "Không có ca"
+window.CUA_HANG = { ten: "2 Núi Trúc", lat: 21.0315238, lng: 105.8212364, banKinh: 500 };
