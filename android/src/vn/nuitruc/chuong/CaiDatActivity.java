@@ -127,7 +127,7 @@ public class CaiDatActivity extends Activity {
         }
 
         LinearLayout k = the();
-        dong(k, "Cài đặt để chuông luôn kêu", 17, true);
+        dong(k, "Việc cần làm một lần", 17, true);
         List<String> thieu = thieu(this);
         for (String t : thieu) viec(k, t, () -> sua(t));
         if (thieu.isEmpty()) dong(k, "✅ Đã đủ, không cần làm gì thêm.", 15, false);
@@ -157,6 +157,7 @@ public class CaiDatActivity extends Activity {
     static final String TB = "Cho phép thông báo", NEN = "Cho phép chạy nền, không để máy tự ngủ app",
         MH = "Cho phép hiện màn hình chuông khi khoá máy", TO = "Tăng âm lượng báo thức, đang ở mức thấp nhất",
         KLP = "Không làm phiền đang chặn cả báo thức", VT = "Cho phép xem vị trí chính xác",
+        CN = "Cho phép app tự cập nhật (cài ứng dụng từ nguồn này)",
         VTN = "Vị trí: chọn \"Luôn cho phép\" để tự chuyển ca khi app đóng";
 
     /** Những việc còn thiếu để chuông chắc chắn kêu. */
@@ -169,6 +170,7 @@ public class CaiDatActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 34 && !n.canUseFullScreenIntent()) k.add(MH);
         if (a.getStreamVolume(AudioManager.STREAM_ALARM) <= (Build.VERSION.SDK_INT >= 28 ? a.getStreamMinVolume(AudioManager.STREAM_ALARM) : 0)) k.add(TO);
         if (n.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_NONE) k.add(KLP);
+        if (!c.getPackageManager().canRequestPackageInstalls()) k.add(CN);
         if (Kho.tuCa(c)) {
             if (!ViTri.quyen(c, Manifest.permission.ACCESS_FINE_LOCATION)) k.add(VT);
             else if (Build.VERSION.SDK_INT >= 29 && !ViTri.quyen(c, Manifest.permission.ACCESS_BACKGROUND_LOCATION)) k.add(VTN);
@@ -180,6 +182,7 @@ public class CaiDatActivity extends Activity {
         if (t.equals(TB)) mo(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
         else if (t.equals(NEN)) mo(goi(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS));
         else if (t.equals(MH)) mo(goi(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT));
+        else if (t.equals(CN)) mo(goi(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES));
         else if (t.equals(VT)) mo(goi(Settings.ACTION_APPLICATION_DETAILS_SETTINGS));
         else if (t.equals(VTN)) requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, 3);
         else mo(new Intent(Settings.ACTION_SOUND_SETTINGS));

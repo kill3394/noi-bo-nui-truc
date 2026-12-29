@@ -8,6 +8,7 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Looper;
+import android.os.SystemClock;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -49,8 +50,10 @@ final class ViTri {
         final CountDownLatch xong = new CountDownLatch(1);
         LocationListener nghe = new LocationListener() {
             @Override public void onLocationChanged(Location l) {
-                if (tot[0] == null || l.getAccuracy() < tot[0].getAccuracy()) tot[0] = l;
-                if (l.getAccuracy() <= 150) xong.countDown();
+                // Lúc app đóng, Android có thể trả vị trí cũ trước; vị trí quá 5 phút thì đợi thêm
+                boolean moi = SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos() < 300000000000L;
+                if (tot[0] == null || moi && l.getAccuracy() < tot[0].getAccuracy()) tot[0] = l;
+                if (moi && l.getAccuracy() <= 150) xong.countDown();
             }
             @Override public void onProviderEnabled(String p) {}
             @Override public void onProviderDisabled(String p) {}

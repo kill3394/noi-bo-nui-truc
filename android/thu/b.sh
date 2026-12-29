@@ -1,10 +1,13 @@
 #!/bin/bash
 # App tổng trong app Android, một nút chọn ca, tự chuyển ca khi app đóng, tự cập nhật, bản thật
 source "$(dirname "$0")/chung.sh"
-co() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull -q /sdcard/u.xml "$R/u.xml" >/dev/null; grep -q "$1" "$R/u.xml" && echo co || echo khong; }
+# Lần đầu đọc màn hình, trang web cần vài giây mới lộ chữ ra nên thử lại vài lần
+co() { for _ in 1 2 3 4 5 6; do timeout 25 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml "$R/u.xml" >/dev/null; grep -q "$1" "$R/u.xml" && { echo co; return; }; sleep 2; done; echo khong; }
 nho() { adb shell cat /data/data/$P/shared_prefs/chuong.xml; }
 ban() { adb shell dumpsys package $P | grep -m1 -o 'versionCode=[0-9]*' | tr -d '\r'; }
 adb shell settings put secure location_mode 3
+adb shell settings put global location_background_throttle_interval_ms 1000
+adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
 lich "$(tem a 'Kem sữa' 3600)"
 adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 12; chup b1-trang-chinh
@@ -16,9 +19,9 @@ adb emu geo fix 105.8212364 21.0315238 >/dev/null
 adb shell am start -W -n $P/.CaiDatActivity >/dev/null; sleep 4
 bam 'Tự chuyển ca khi tới hoặc rời 2 Núi Trúc (500 m)'; for i in 1 2 3 4 5 6; do adb emu geo fix 105.8212364 21.0315238 >/dev/null; sleep 3; done; chup b2-cai-dat
 xet "ở cửa hàng: Có ca" "$(nho | grep -q 'Máy đang ở cửa hàng' && nho | grep -q 'name="ca" value="false"' && echo khong || echo co)" co
-adb emu geo fix 105.8542 21.0285 >/dev/null; dong
+echo "Vị trí: $(nho | grep vitri)"; adb emu geo fix 105.8542 21.0285 >/dev/null; dong
 adb shell am broadcast -n $P/.Hen -a $P.LAY >/dev/null; for i in 1 2 3 4 5 6 7; do adb emu geo fix 105.8542 21.0285 >/dev/null; sleep 3; done
-xet "rời cửa hàng khi app đóng: Không có ca" "$(nho | grep -c 'name="ca" value="false"' | tr -d '\r')" 1
+echo "Vị trí: $(nho | grep vitri)"; xet "rời cửa hàng khi app đóng: Không có ca" "$(nho | grep -c 'name="ca" value="false"' | tr -d '\r')" 1
 
 # Bản mới sai chữ ký, sai mã băm, rồi bản đúng
 CU=$(ban); mkdir -p "$O/app"
