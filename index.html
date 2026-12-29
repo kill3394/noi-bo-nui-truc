@@ -133,7 +133,7 @@ if(MAY){
     if(document.hidden)return;
     if(Date.now()-mo>18e5&&!$('view').classList.contains('on'))return location.reload(); // mở lại sau lâu thì lấy trang mới
     const t=JSON.parse(MAY.trangThai());
-    $('maychu').textContent=(t.ca?'🔔 Có ca.'+(t.ke?' Chuông NVL kế tiếp lúc '+t.ke+'.':' Chuông NVL đang bật.'):'🌙 Không có ca. Chuông NVL đang tắt.')+(t.thieu?' ⚠️ Còn '+t.thieu+' mục cần cài đặt để chuông luôn kêu.':'');
+    $('maychu').textContent=(t.ca?'🔔 Có ca.'+(t.ke?' Chuông NVL kế tiếp lúc '+t.ke+'.':' Chuông NVL đang bật.'):'🌙 Không có ca. Chuông NVL đang tắt.')+(t.thieu?' ⚠️ Còn '+t.thieu+' mục cần cài đặt.':'');
   };
   xem();document.addEventListener('visibilitychange',xem);setInterval(xem,3e4);
   const tem=()=>{if(TB&&location.hash==='#thongbao'){history.replaceState(null,'','./');open_(TB)}};
