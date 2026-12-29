@@ -41,6 +41,18 @@ main{padding:20px 16px 32px}
 .card{position:relative}
 .card em{position:absolute;top:12px;right:12px;background:#c4160c;color:#fff;border-radius:99px;padding:3px 10px;font-style:normal;font-weight:700;font-size:13px}
 .card em[hidden]{display:none}
+/* Chưng cầu dân ý: thẻ rộng 2 ô, icon rung nhẹ, bong bóng nói bên cạnh icon */
+.card.noi{grid-column:span 2}
+.card.noi span{transform-origin:50% 85%;animation:rungnhe 3.6s ease-in-out infinite}
+.card.noi.moi span{animation-duration:1.8s}
+.card.noi em{top:8px;right:auto;left:66px;min-width:26px;padding:3px 7px;text-align:center;border:2px solid #fffdf9}
+.bong{position:absolute;left:104px;right:16px;top:16px;height:68px;display:flex;align-items:center}
+.bong i{position:relative;background:#ece6ff;color:#3b2a78;border-radius:18px;padding:10px 14px;font-style:normal;font-weight:600;font-size:15px;line-height:1.35;transform-origin:0 50%;animation:bongra .35s cubic-bezier(.3,1.5,.5,1)}
+.bong i:before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right:8px solid #ece6ff}
+.card.moi .bong i{background:#ffe3df;color:#8f130b}
+.card.moi .bong i:before{border-right-color:#ffe3df}
+@keyframes rungnhe{0%,24%,100%{transform:none}4%,12%,20%{transform:rotate(-5deg)}8%,16%{transform:rotate(5deg)}}
+@keyframes bongra{from{transform:scale(.7);opacity:0}}
 details{margin-top:0;background:#fffdf9;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.6}
 #tb{display:none;align-items:center;gap:12px;background:#fffdf9;border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(74,44,29,.12)}
 #tb.on{display:flex}
@@ -67,7 +79,7 @@ details{margin-top:0;background:#fffdf9;border-radius:18px;padding:14px 16px;fon
 #chuong>div{width:100%;max-width:380px;background:#fffdf9;border-radius:24px;padding:26px 20px 20px;text-align:center;border:4px solid #e00000}
 #chuong i{display:block;width:60px;height:60px;margin:auto;color:#e00000;animation:lac .25s infinite alternate}
 @keyframes lac{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-@media(prefers-reduced-motion:reduce){#chuong i{animation:none}}
+@media(prefers-reduced-motion:reduce){#chuong i,.card.noi span,.bong i{animation:none}}
 #chuong h2{font-size:20px;margin:10px 0 8px}
 #chuong p{white-space:pre-line;line-height:1.55;font-size:15px;max-height:40dvh;overflow:auto}
 #chuong button{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;cursor:pointer;background:#f3e3cc;color:var(--nau)}
@@ -202,7 +214,7 @@ APPS.forEach(a=>{
   if($('app-'+a.icon)){ // icon vẽ sẵn; còn lại hiện emoji
     const v='http://www.w3.org/2000/svg',g=document.createElementNS(v,'svg'),u=document.createElementNS(v,'use');
     u.setAttribute('href','#app-'+a.icon);g.append(u);g.setAttribute('aria-hidden','true');b.firstChild.replaceChildren(g)}
-  if(a.gopy){const e=document.createElement('em');e.id='ykso';e.hidden=true;b.append(e)}
+  if(a.gopy){const e=document.createElement('em');e.id='ykso';e.hidden=true;b.append(e);b.classList.add('noi');const g=document.createElement('div');g.className='bong';g.id='ykbong';b.append(g)}
   b.onclick=()=>a.link?open_(a):alert('App này chưa được gắn link.');
   $('grid').append(b);
 });
@@ -249,12 +261,24 @@ if(NS){
 
 // Ý kiến và bình luận mới: số trên thẻ app và thông báo điện thoại
 function ykGoi(o){return fetch(YK.link,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(r=>{if(!r.ok)throw Error('Máy chủ từ chối');return r})}
+// Bong bóng cạnh icon: có tin mới thì báo, không thì nói một câu ngẫu nhiên. Thêm, bớt câu ở đây, mỗi câu dưới 40 chữ cái
+const YKCAU=['Có gì hot không, kể nghe với?','Ca nay chill hay cháy?','Pin tâm trạng còn mấy phần trăm?','Nói đi, không ai mách sếp đâu!','Khách dễ thương hay khách dễ sợ?','Tâm sự mỏng thôi cũng được','Đang vui hay đang cười trừ đấy?','Im lặng là vàng, góp ý là kim cương','Cần chữa lành hay cần tăng ca?','Ẩn danh mà, ngại gì nữa?','Overthinking một mình làm gì, gõ ra đây','Ý tưởng xịn đừng giữ một mình','Hôm nay bạn slay hay bạn say?','Khó ở chỗ nào, gãi chỗ đó','Drama hay deep talk, chỗ này nhận hết','Muốn đổi gì ở quán? Nói nhỏ thôi','Hôm nay ai làm bạn cười, kể với?','Bạn ổn không? Ổn thật hay ổn lạnh?'];
+let ykCau='',ykTin='';
+function ykNoi(r){ // r: có tin mới; null: hết tin mới; bỏ trống: chỉ đổi câu
+  if(r!==undefined)ykTin=r?[r.yKien&&r.yKien+' bài mới',r.binhLuan&&r.binhLuan+' bình luận mới'].filter(Boolean).join(', ')+'. Vào hóng đi!':'';
+  const cu=$('ykbong').textContent;
+  if(ykTin?cu===ykTin:r!==undefined&&cu&&cu===ykCau)return;
+  if(!ykTin){const l=YKCAU.filter(c=>c!==ykCau);ykCau=l[Math.floor(Math.random()*l.length)]}
+  const i=document.createElement('i');i.textContent=ykTin||ykCau;
+  $('ykbong').ariaHidden=ykTin?null:'true';$('ykbong').replaceChildren(i);
+  $('ykbong').parentNode.classList.toggle('moi',!!ykTin);
+}
 async function ykXem(da){ // da: người dùng vừa xem xong, xoá số
   da=da===true||($('view').classList.contains('on')&&$('ext').href===YK.link);
   try{
     const r=await ykGoi({type:'moi',tu:Number(localStorage.getItem('ykxem'))||0}),n=da?0:r.yKien+r.binhLuan;
     if(da){localStorage.setItem('ykxem',r.luc);if(window.NuiTruc&&NuiTruc.daXemYKien)NuiTruc.daXemYKien(String(r.luc))}
-    $('ykso').hidden=!n;$('ykso').textContent=n+' mới';
+    $('ykso').hidden=!n;$('ykso').textContent=n>99?'99+':n;ykNoi(n?r:null);
   }catch(e){} // mất mạng thì để lần sau
 }
 function ykMo(){if($('view').classList.contains('on')){$('title').textContent=YK.ten;di($('ext').href=YK.link)}else open_(YK)}
@@ -273,6 +297,7 @@ async function ykDangKy(){ // dùng service worker riêng để không đụng t
   localStorage.setItem('ykmay',s.endpoint);
 }
 if(YK){
+  ykNoi();setInterval(()=>{if(!document.hidden&&!$('view').classList.contains('on'))ykNoi()},9e3);
   ykXem();ykDangKy().catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ykXem()});
   setInterval(()=>{if(!document.hidden)ykXem()},12e4);
