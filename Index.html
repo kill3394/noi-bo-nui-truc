@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--nau:#4a2c1d;--sua:#f8f0e3;--caramel:#c98a4b;--mo:#7b5f4e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;background:var(--sua);color:var(--nau)}
+header{background:linear-gradient(180deg,#4a2c1d,#7a4a2e);color:#fff7ea;padding:18px 16px 20px}
+header>div,main{max-width:640px;margin:auto}
+h1{font-size:22px;line-height:1.25}header p{color:#ecd3b4;font-size:14px;margin-top:4px}
+main{padding:16px 14px 40px}
+.the{background:#fffdf9;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(74,44,29,.12)}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #d9c5a8;border-radius:12px;padding:11px 12px}
+textarea{resize:vertical;min-height:92px;display:block}.bl textarea{min-height:60px}
+::placeholder{color:#8a7060}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:#f3e3cc;color:var(--nau);cursor:pointer}
+button.chinh{background:var(--nau);color:#fff7ea}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+.hang{display:flex;align-items:center;gap:12px;margin-top:10px}.hang p{flex:1;font-size:13px;color:var(--mo)}
+.hang button{flex:none}
+.ai{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:var(--mo)}.ai b{color:var(--nau)}
+.chu{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.the>.chu{font-size:16px}
+.the>.mo{margin-top:12px;padding:8px 14px}
+.bl{margin-top:12px;border-top:1px solid #eadcc6}
+.bl li{list-style:none;padding:12px 0;border-bottom:1px solid #eadcc6}.bl ul{padding:0}
+.bl form{padding-top:12px}
+.chon{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:0;padding:4px;background:#f3e3cc;border-radius:14px;margin:10px 0}
+.chon label{display:block;cursor:pointer}.chon input{position:absolute;opacity:0}
+.chon span{display:grid;place-items:center;min-height:40px;border-radius:11px;font-weight:600;font-size:14px}
+.chon :checked+span{background:var(--nau);color:#fff7ea}.chon :focus-visible+span{outline:3px solid var(--caramel);outline-offset:2px}
+.loi{color:#b3261e;font-weight:600;font-size:14px}.loi:not(:empty){margin-top:8px}
+#trang{text-align:center;color:var(--mo);padding:24px 12px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div><h1>Chưng cầu dân ý</h1><p>Nói điều bạn nghĩ để quán tốt hơn</p></div></header>
+<main>
+  <form class="the" id="viet">
+    <textarea id="chu" maxlength="2000" aria-label="Ý kiến của bạn" placeholder="Bạn muốn góp ý điều gì?"></textarea>
+    <div class="hang"><p>Ý kiến luôn ẩn danh. App không lưu tên, email hay máy của bạn.</p><button class="chinh">Gửi ý kiến</button></div>
+    <p class="loi" role="alert"></p>
+  </form>
+  <p id="trang" role="status">Đang tải ý kiến…</p>
+  <div id="ds"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const goi=(ham,...a)=>new Promise((ok,hong)=>google.script.run.withSuccessHandler(ok).withFailureHandler(hong)[ham](...a));
+const tao=(the,lop,chu)=>{const e=document.createElement(the);if(lop)e.className=lop;if(chu!=null)e.textContent=chu;return e};
+const maMoi=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+const nho={lay(){try{return localStorage.getItem('ten')||''}catch(e){return''}},ghi(t){try{localStorage.setItem('ten',t)}catch(e){}}};
+function luc(t){
+  const p=Math.floor((Date.now()-t)/6e4);
+  return p<1?'Vừa xong':p<60?p+' phút trước':p<1440?Math.floor(p/60)+' giờ trước':new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+const dau=(ten,t)=>{const d=tao('div','ai');d.append(tao('b','',ten||'Ẩn danh'),tao('span','',luc(t)));return d};
+
+// Gửi một biểu mẫu; mã giữ nguyên khi gửi lại nên mạng chậm không tạo hai bản
+function noiForm(f,o,them){
+  const loi=f.querySelector('.loi'),nut=f.querySelector('.chinh');let ma=maMoi();
+  f.onsubmit=async e=>{
+    e.preventDefault();loi.textContent='';
+    const chu=o.value.trim();
+    if(!chu){loi.textContent='Bạn chưa viết nội dung.';return o.focus()}
+    let t;try{t=Object.assign({ma,chu},them())}catch(x){return loi.textContent=x.message}
+    nut.disabled=o.readOnly=true;const cu=nut.textContent;nut.textContent='Đang gửi…';
+    try{
+      const ds=await goi('gui',t);
+      o.value='';ma=maMoi();ve(ds);
+      goi('bao').catch(()=>{});
+    }catch(x){loi.textContent=/^(Error: |Exception: )?(Bạn|Nội|Ý|Đang)/.test(x.message||'')?x.message.replace(/^\w+: /,''):'Chưa gửi được. Kiểm tra mạng rồi bấm gửi lại.'}
+    nut.disabled=o.readOnly=false;nut.textContent=cu;
+  };
+}
+noiForm($('viet'),$('chu'),()=>({}));
+
+const the=new Map(); // giữ nguyên thẻ đang mở và chữ đang gõ khi danh sách làm mới
+function taoThe(y){
+  const e=tao('article','the'),dauY=tao('div'),mo=tao('button','mo'),hop=tao('div','bl'),ul=tao('ul'),f=tao('form');
+  hop.hidden=true;mo.type='button';mo.setAttribute('aria-expanded','false');
+  mo.onclick=()=>{hop.hidden=!hop.hidden;mo.setAttribute('aria-expanded',!hop.hidden)};
+  const o=tao('textarea');o.maxLength=2000;o.placeholder='Viết bình luận…';o.setAttribute('aria-label','Bình luận');
+  const chon=tao('fieldset','chon');chon.setAttribute('aria-label','Hiển thị người bình luận');
+  const nutChon=['Ẩn danh','Hiện tên'].map((c,i)=>{const l=tao('label'),r=tao('input');r.type='radio';r.name='ai-'+y.ma;r.checked=!i;l.append(r,tao('span','',c));chon.append(l);return r});
+  const ten=tao('input');ten.type='text';ten.maxLength=40;ten.placeholder='Tên của bạn';ten.setAttribute('aria-label','Tên của bạn');ten.hidden=true;
+  chon.onchange=()=>{ten.hidden=!nutChon[1].checked;if(!ten.hidden&&!ten.value)ten.value=nho.lay()};
+  const hang=tao('div','hang');hang.append(tao('p'),tao('button','chinh','Gửi bình luận'));
+  const loi=tao('p','loi');loi.setAttribute('role','alert');
+  f.append(o,chon,ten,hang,loi);
+  noiForm(f,o,()=>{
+    if(!nutChon[1].checked)return{yk:y.ma,ten:''};
+    const t=ten.value.trim();if(!t){ten.focus();throw Error('Bạn chưa nhập tên. Muốn giấu tên thì chọn Ẩn danh.')}
+    nho.ghi(t);return{yk:y.ma,ten:t};
+  });
+  hop.append(ul,f);e.append(dauY,tao('p','chu',y.chu),mo,hop);
+  return{e,cap(y){
+    dauY.replaceChildren(dau('',y.luc));
+    mo.textContent=y.bl.length?y.bl.length+' bình luận':'Bình luận';
+    ul.replaceChildren(...y.bl.map(b=>{const l=tao('li');l.append(dau(b.ten,b.luc),tao('p','chu',b.chu));return l}));
+  }};
+}
+function ve(ds){
+  $('trang').hidden=ds.length>0;$('trang').textContent='Chưa có ý kiến nào. Hãy là người đầu tiên góp ý.';
+  const con=new Set(ds.map(y=>y.ma));
+  for(const[ma,t]of the)if(!con.has(ma)){t.e.remove();the.delete(ma)}
+  ds.forEach((y,i)=>{
+    if(!the.has(y.ma))the.set(y.ma,taoThe(y));
+    const t=the.get(y.ma);t.cap(y);
+    if($('ds').children[i]!==t.e)$('ds').insertBefore(t.e,$('ds').children[i]||null);
+  });
+}
+const tai=()=>goi('ds').then(ve,()=>{if(!the.size)$('trang').textContent='Chưa tải được ý kiến. Kiểm tra mạng rồi mở lại.'});
+tai();
+setInterval(()=>{if(!document.hidden)tai()},6e4);
+</script></body></html>
