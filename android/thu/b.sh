@@ -19,7 +19,7 @@ adb emu geo fix 105.8212364 21.0315238 >/dev/null
 adb shell am start -W -n $P/.CaiDatActivity >/dev/null; sleep 4
 bam 'Tự chuyển ca khi tới hoặc rời 2 Núi Trúc (500 m)'; for i in 1 2 3 4 5 6; do adb emu geo fix 105.8212364 21.0315238 >/dev/null; sleep 3; done; chup b2-cai-dat
 xet "ở cửa hàng: Có ca" "$(nho | grep -q 'Máy đang ở cửa hàng' && nho | grep -q 'name="ca" value="false"' && echo khong || echo co)" co
-echo "Vị trí: $(nho | grep vitri)"; adb emu geo fix 105.8542 21.0285 >/dev/null; dong
+echo "Vị trí: $(nho | grep vitri)"; adb emu geo fix 105.8542 21.0285 >/dev/null; dong; sleep 60
 adb shell am broadcast -n $P/.Hen -a $P.LAY >/dev/null; for i in 1 2 3 4 5 6 7; do adb emu geo fix 105.8542 21.0285 >/dev/null; sleep 3; done
 echo "Vị trí: $(nho | grep vitri)"; xet "rời cửa hàng khi app đóng: Không có ca" "$(nho | grep -c 'name="ca" value="false"' | tr -d '\r')" 1
 
@@ -39,6 +39,7 @@ adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb she
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 15
 SO=$(nho | grep -o '&quot;han&quot;' | wc -l); echo "Lịch thật: $SO tem"; xet "bản thật lấy được lịch HSD" "$([ "$SO" -gt 0 ] && echo co)" co
 xet "bản thật mở app tổng" "$(co 'Có ca. Chuông NVL')" co
-tat; adb shell am start -W -n $P/.MainActivity -a $P.TEM >/dev/null; sleep 25; co x >/dev/null
-CHU=$(grep -o 'text="[^"]\{2,\}"' "$R/u.xml" | wc -l); echo "Kiểm soát HSD hiện $CHU dòng chữ"; xet "Kiểm soát HSD mở được trong app" "$([ "$CHU" -gt 12 ] && echo co)" co; rm -f "$R/u.xml"
+tat; adb shell am start -W -n $P/.MainActivity -a $P.TEM >/dev/null; sleep 15
+for _ in 1 2 3 4 5 6 7 8; do co . >/dev/null; CHU=$(grep -o 'text="[^"]\{2,\}"' "$R/u.xml" | wc -l); [ "$CHU" -gt 12 ] && break; sleep 4; done
+adb shell dumpsys package com.google.android.webview | grep -m1 versionName; echo "Kiểm soát HSD hiện $CHU dòng chữ"; xet "Kiểm soát HSD mở được trong app" "$([ "$CHU" -gt 12 ] && echo co)" co; rm -f "$R/u.xml"
 exit $HONG

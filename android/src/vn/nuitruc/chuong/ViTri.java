@@ -50,8 +50,8 @@ final class ViTri {
         final CountDownLatch xong = new CountDownLatch(1);
         LocationListener nghe = new LocationListener() {
             @Override public void onLocationChanged(Location l) {
-                // Lúc app đóng, Android có thể trả vị trí cũ trước; vị trí quá 5 phút thì đợi thêm
-                boolean moi = SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos() < 300000000000L;
+                // Lúc app đóng, Android có thể trả vị trí cũ trước; vị trí quá 1 phút thì đợi thêm
+                boolean moi = SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos() < 60000000000L;
                 if (tot[0] == null || moi && l.getAccuracy() < tot[0].getAccuracy()) tot[0] = l;
                 if (moi && l.getAccuracy() <= 150) xong.countDown();
             }
