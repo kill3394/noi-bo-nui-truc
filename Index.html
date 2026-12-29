@@ -67,6 +67,9 @@ button.ic{display:inline-flex;align-items:center;justify-content:center;gap:5px;
 .cx button.ic{min-width:40px;min-height:32px}.cx .ic svg{width:19px;height:19px}
 .ic[aria-busy=true] svg{animation:gui .7s ease-in-out infinite alternate}@keyframes gui{to{transform:translate(4px,-4px);opacity:.4}}
 .nut2 .chinh,.hang .chinh{margin-left:auto;min-width:60px}.ic.co{box-shadow:inset 0 0 0 2px var(--nau)}
+#viet .chu .emo,.chu .emo{display:inline-block;width:1.35em;height:1.35em;font-size:1em;line-height:1.35em;vertical-align:-.3em;margin:0 .06em}
+.bemo{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:8px;padding:6px;background:#f7ecd9;border-radius:14px}.bemo[hidden]{display:none}
+.bemo button{display:grid;place-items:center;padding:4px;min-height:44px;background:none}.bemo button:active{background:#fffdf9}.bemo .emo{width:32px;height:32px;font-size:26px;line-height:32px}
 #lc{display:grid;gap:8px;margin-top:10px}#lc+.hang{margin-top:8px}
 .nut2{margin-top:8px}
 .loi{color:#b3261e;font-weight:600;font-size:16px}.loi:not(:empty){margin-top:8px}
@@ -110,7 +113,7 @@ const $=id=>document.getElementById(id);
 const goi=(ham,...a)=>new Promise((ok,hong)=>google.script.run.withSuccessHandler(ok).withFailureHandler(hong)[ham](...a));
 const tao=(the,lop,chu)=>{const e=document.createElement(the);if(lop)e.className=lop;if(chu!=null)e.textContent=chu;return e};
 // Nút chỉ có hình; tên nút nằm ở aria-label và chú thích khi rê chuột
-const IC={kieu:'M4 7V5h16v2M12 5v14M9 19h6',phieu:'M5 20v-8M12 20V4M19 20v-5',bo:'M6 6l12 12M18 6 6 18',them:'M12 5v14M5 12h14',gui:'M21 3 10 14M21 3l-7 18-4-7-7-4Z',cam:'M20.9 11A9 9 0 1 1 13 3.100M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01M19 2v6M16 5h6',bl:'M21 12a8 8 0 0 1-8 8H4l1.800-3.200A8 8 0 1 1 21 12Z',khoa:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',mo:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 6.800-1.200',xoa:'M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5'};
+const IC={kieu:'M4 7V5h16v2M12 5v14M9 19h6',phieu:'M5 20v-8M12 20V4M19 20v-5',bo:'M6 6l12 12M18 6 6 18',them:'M12 5v14M5 12h14',emoji:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01',gui:'M21 3 10 14M21 3l-7 18-4-7-7-4Z',cam:'M20.9 11A9 9 0 1 1 13 3.100M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01M19 2v6M16 5h6',bl:'M21 12a8 8 0 0 1-8 8H4l1.800-3.200A8 8 0 1 1 21 12Z',khoa:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',mo:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 6.800-1.200',xoa:'M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5'};
 const icon=(b,ic,ten,chu)=>{b.classList.add('ic');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[ic]+'"/></svg>';if(chu)b.append(chu);b.setAttribute('aria-label',ten);b.title=ten;return b};
 const maMoi=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
 // Tên đã chọn ở app tổng, chỉ gửi đi khi người bình luận chọn Hiện tên. Ý kiến không bao giờ kèm tên này
@@ -154,6 +157,9 @@ const CX=[['👍','1f44d','Đồng ý'],['❤️','2764_fe0f','Thích quá'],['�
   ['🙄','1f644','Biết rồi, khổ lắm'],['😏','1f60f','Ghê ta'],['🙃','1f643','Ổn mà'],['🤡','1f921','Tấu hài'],['💀','1f480','Cạn lời'],['🤨','1f928','Thật không?'],['🥱','1f971','Chán ghê'],['🫠','1fae0','Bất lực'],['🤥','1f925','Điêu quá']];
 const ANH='https://so2nuitruc.github.io/noi-bo-nui-truc/emoji/',IT_DONG=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hinh=([c,f])=>{if(IT_DONG)return tao('span','emo',c);const i=tao('img','emo');i.alt='';i.draggable=false;i.onerror=()=>i.replaceWith(tao('span','emo',c));i.src=ANH+f+'.webp';return i};
+// Chữ có lẫn emoji: emoji trong bộ thì thay bằng hình động, emoji khác giữ nguyên
+const COEMO=new RegExp('('+CX.map(e=>e[0]).join('|')+'|❤)','u'),laEmo=c=>CX.find(e=>e[0]===c||c==='❤'&&e[0]==='❤️');
+const chuEmo=(o,s)=>{for(const x of s.split(COEMO)){const e=x&&laEmo(x);if(e){const h=hinh(e);if(h.tagName==='IMG')h.alt=e[0];o.append(h)}else if(x)o.append(x)}return o};
 // Emoji bay lên từ chỗ vừa bấm
 function bay(nut,e){
   if(navigator.vibrate)navigator.vibrate(15);
@@ -171,7 +177,7 @@ const tach=s=>typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('
 const nhin=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('nghi',!x.isIntersecting)));
 function veKieu(the,lop,chu,kieu){
   const p=tao(the,lop);
-  if(!KIEU.some(k=>k[0]&&k[0]===kieu)){p.textContent=chu;return p}
+  if(!KIEU.some(k=>k[0]&&k[0]===kieu))return chuEmo(p,chu);
   p.classList.add('kieu','k-'+kieu);
   const dai=chu.length>160,dong=tao('span');let i=0,n=0;dong.setAttribute('aria-hidden','true');
   for(const doan of chu.split(/(\s+)/)){
@@ -179,7 +185,7 @@ function veKieu(the,lop,chu,kieu){
     if(/^\s/.test(doan)){dong.append(doan);continue}
     // Mỉa mai: chữ hoa chữ thường xen kẽ
     const w=tao('span','tu'),ky=tach(doan).map(c=>kieu==='mia'?(n++%2?c.toLocaleUpperCase('vi'):c.toLocaleLowerCase('vi')):c);
-    for(const c of dai?[ky.join('')]:ky){const u=tao('span','u',c);u.style.setProperty('--i',i++%300);w.append(u)}
+    for(const c of dai?[ky.join('')]:ky){const u=chuEmo(tao('span','u'),c);u.style.setProperty('--i',i++%300);w.append(u)}
     dong.append(w);
   }
   p.append(tao('span','doc',chu),dong);nhin.observe(p);
@@ -189,15 +195,20 @@ function veKieu(the,lop,chu,kieu){
 function chonKieu(cho,o,hang=cho){
   let k='',hen,nut=[];const mo=icon(tao('button','phu'),'kieu','Kiểu chữ'),d=tao('div','dskieu'),xem=tao('div');
   mo.type='button';mo.setAttribute('aria-expanded','false');d.hidden=true;d.setAttribute('role','group');d.setAttribute('aria-label','Kiểu chữ');
-  const veXem=()=>{const s=o.value.trim();xem.replaceChildren(...k&&s?[veKieu('p','chu xem',s,k)]:[])};
+  const veXem=()=>{const s=o.value.trim();xem.replaceChildren(...s&&(k||COEMO.test(s))?[veKieu('p','chu xem',s,k)]:[])};
   const lai=()=>{nut.forEach(n=>n.b.setAttribute('aria-pressed',n.k===k));mo.classList.toggle('co',!!k);mo.title=k?'Kiểu chữ: '+KIEU.find(x=>x[0]===k)[1]:'Kiểu chữ';mo.setAttribute('aria-label',mo.title);veXem()};
   mo.onclick=()=>{
-    if(!nut.length){nut=KIEU.map(([k2,ten])=>{const b=tao('button');b.type='button';b.setAttribute('aria-label',ten);b.title=ten;b.append(veKieu('span','','Aa',k2));b.onclick=()=>{k=k2;lai()};d.append(b);return{b,k:k2}});lai()}
+    if(!nut.length){nut=KIEU.map(([k2,ten])=>{const b=tao('button');b.type='button';b.append(veKieu('span','',ten,k2));b.onclick=()=>{k=k2;lai()};d.append(b);return{b,k:k2}});lai()}
     d.hidden=!d.hidden;mo.setAttribute('aria-expanded',!d.hidden);
   };
   o.addEventListener('input',()=>{clearTimeout(hen);hen=setTimeout(veXem,250)});
-  hang.prepend(mo);cho.append(d,xem);
-  return{lay:()=>k,bo(){k='';d.hidden=true;mo.setAttribute('aria-expanded','false');lai()}};
+  const ne=icon(tao('button','phu'),'emoji','Chèn emoji'),be=tao('div','bemo');ne.type='button';ne.setAttribute('aria-expanded','false');be.hidden=true;be.setAttribute('role','group');be.setAttribute('aria-label','Emoji');
+  ne.onclick=()=>{
+    if(!be.children.length)for(const e of CX){const b=tao('button');b.type='button';b.title=e[2];b.setAttribute('aria-label',e[2]);b.append(hinh(e));b.onclick=()=>{if(o.readOnly||o.value.length+e[0].length>o.maxLength)return;o.setRangeText(e[0],o.selectionStart,o.selectionEnd,'end');veXem()};be.append(b)}
+    be.hidden=!be.hidden;ne.setAttribute('aria-expanded',!be.hidden);
+  };
+  hang.prepend(mo,ne);cho.append(be,d,xem);
+  return{lay:()=>k,bo(){k='';d.hidden=be.hidden=true;ne.setAttribute('aria-expanded','false');mo.setAttribute('aria-expanded','false');lai()}};
 }
 // Bình chọn khi viết ý kiến
 const themO=()=>{const i=tao('input');i.type='text';i.maxLength=80;i.placeholder='Lựa chọn '+($('lc').children.length+1);i.setAttribute('aria-label',i.placeholder);$('lc').append(i);$('themlc').hidden=$('lc').children.length>5;return i};
