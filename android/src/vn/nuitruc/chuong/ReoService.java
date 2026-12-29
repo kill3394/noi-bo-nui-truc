@@ -100,7 +100,8 @@ public class ReoService extends Service {
         Uri chuong = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM);
         if (chuong == null || !phat(chuong)) phat(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.chuong));
         Vibrator v = getSystemService(Vibrator.class);
-        if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 600, 400}, 0), KENH);
+        if (v != null && v.hasVibrator()) // rung mạnh nhất máy cho phép, nhịp dài, lặp tới khi tắt
+            v.vibrate(VibrationEffect.createWaveform(new long[]{0, 1000, 200, 1000, 500}, new int[]{0, 255, 0, 255, 0}, 0), KENH);
     }
 
     private boolean phat(Uri u) {

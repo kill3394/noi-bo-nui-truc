@@ -35,6 +35,8 @@ mo; chup 1-man-chinh
 dong; xet "chưa tới giờ thì im" "$(dang)" khong
 echo "Tiến trình app sau khi đóng: [$(adb shell pidof $P)]"
 sleep 38; xet "app đóng, khoá máy, im lặng: chuông vẫn kêu" "$(dang)" co; chup 2-khoa-may
+adb shell dumpsys vibrator_manager > "$R/rung.txt"
+xet "rung mạnh khi máy im lặng" "$(grep -A40 -i 'current *vibration' "$R/rung.txt" | grep -qi 'usage.*ALARM' && echo co)" co
 adb shell dumpsys audio | grep -A25 "players:" > "$R/am-thanh.txt"
 bam "Tắt chuông"; xet "bấm Tắt chuông thì im" "$(dang)" khong
 
