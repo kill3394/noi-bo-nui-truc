@@ -70,10 +70,11 @@ const goi=(ham,...a)=>new Promise((ok,hong)=>google.script.run.withSuccessHandle
 const tao=(the,lop,chu)=>{const e=document.createElement(the);if(lop)e.className=lop;if(chu!=null)e.textContent=chu;return e};
 const maMoi=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
 // Tên, mã máy ngẫu nhiên và thẻ chủ trang: nhờ app tổng giữ hộ vì iPhone hay xoá bộ nhớ của khung nhúng; mở riêng thì tự giữ
-let luu={},trongApp=false;
-const ghi=o=>{Object.assign(luu,o);if(trongApp)top.postMessage({yk:'ghi',luu},'*');else try{localStorage.setItem('luu',JSON.stringify(luu))}catch(e){}};
+let luu={},trongApp='';
+const APP=['https://so2nuitruc.github.io','https://kill3394.github.io'];
+const ghi=o=>{Object.assign(luu,o);if(trongApp)top.postMessage({yk:'ghi',luu},trongApp);else try{localStorage.setItem('luu',JSON.stringify(luu))}catch(e){}};
 const sanSang=new Promise(ok=>{
-  addEventListener('message',e=>{if(e.source===top&&e.data&&e.data.yk==='luu'){trongApp=true;luu=e.data.luu||{};ok()}});
+  addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.yk==='luu'){trongApp=e.origin;luu=e.data.luu||{};ok()}});
   top.postMessage({yk:'lay'},'*');
   setTimeout(()=>{if(!trongApp)try{luu=JSON.parse(localStorage.getItem('luu'))||{}}catch(e){}ok()},1500);
 }).then(()=>{if(!/^[a-f0-9]{24}$/.test(luu.may))ghi({may:maMoi()});veChu()});
