@@ -8,7 +8,7 @@ adb install -r -g "$1" || exit 1
 adb shell dumpsys deviceidle whitelist +$P
 adb shell settings put secure location_mode 0
 adb shell cmd audio set-ringer-mode SILENT 2>/dev/null || true
-adb shell settings put global zen_mode 1
+adb shell cmd notification set_dnd priority
 adb shell locksettings set-pin 1111
 now() { adb shell date +%s | tr -d '\r'; }
 lich() { echo "{\"ok\":true,\"tem\":[$1]}" > "$R/lich.json"; }
@@ -29,7 +29,7 @@ for m in re.finditer(r'<node[^>]*?>', open(sys.argv[1],encoding='utf8').read()):
 PY
   sleep 2; }
 
-echo "Chế độ chuông: $(adb shell dumpsys audio | grep -m1 -i 'ringer mode' ) | zen $(adb shell settings get global zen_mode)"
+echo "Chế độ chuông: $(adb shell dumpsys audio | grep -A4 -i 'ringer mode' | tr '\n' ' ') | không làm phiền: $(adb shell settings get global zen_mode)"
 lich "$(tem a 'Kem sữa' 40),$(tem b 'Trà ô long' 40)"
 mo; chup 1-man-chinh
 dong; xet "chưa tới giờ thì im" "$(dang)" khong
@@ -56,4 +56,8 @@ adb root; sleep 4; adb wait-for-device
 for i in $(seq 60); do keu && break; sleep 3; done
 xet "khởi động lại máy vẫn kêu" "$(dang)" co
 adb logcat -d | grep -E "ChuongNVL|AndroidRuntime|ForegroundService" | tail -60 > "$R/log.txt"
+# Bản thật lấy lịch từ link HSD đang chạy, chỉ đếm số tem, không ghi tên ra ngoài
+adb uninstall $P >/dev/null; adb install -g "$2" >/dev/null; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 15
+SO=$(adb shell cat /data/data/$P/shared_prefs/chuong.xml | grep -o '&quot;han&quot;' | wc -l); echo "Lịch thật: $SO tem"
+xet "bản thật lấy được lịch HSD" "$([ "$SO" -gt 0 ] && echo co)" co
 exit $HONG
