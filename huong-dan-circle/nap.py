@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Nạp một tài liệu vào app: python3 nap.py tai-lieu/<mã>  (link app lấy từ link.txt)
-python3 nap.py file-goc nạp mọi mục trong tai-lieu/file-goc.json (mục chỉ mở file gốc)
+python3 nap.py tai-lieu/file-goc.json nạp mọi mục trong file .json (mục chỉ mở file gốc)
 Mã hình = <mã tài liệu>/<8 ký tự băm>, nên đổi hình là điện thoại tự lấy hình mới."""
 import base64,hashlib,json,pathlib,subprocess,sys,tempfile
 G=pathlib.Path(__file__).parent
@@ -26,7 +26,7 @@ if __name__=='__main__':
             json.dump({**o,'khoa':khoa},f); f.flush()
             r=subprocess.run(['curl','-sSL','--data-binary','@'+f.name,'-H','Content-Type: text/plain',link],capture_output=True,text=True).stdout
         if '"ok":true' not in r: sys.exit('Lỗi nạp: '+r[:300])
-    if sys.argv[1]=='file-goc': bai=[(t,{}) for t in json.loads((G/'tai-lieu/file-goc.json').read_text())]
+    if sys.argv[1].endswith('.json'): bai=[(t,{}) for t in json.loads(pathlib.Path(sys.argv[1]).read_text())]
     else: bai=[dong_goi(pathlib.Path(sys.argv[1]))]
     for t,h in bai:
       for m,x in h.items(): gui({'type':'naphinh','ma':m,'tl':t['ma'],**x}); print('hình',m,x['loai'])
