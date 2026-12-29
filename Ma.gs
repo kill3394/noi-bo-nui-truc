@@ -2,8 +2,8 @@
 // CHƯNG CẦU DÂN Ý: ý kiến luôn ẩn danh; người bình luận tự chọn ẩn danh hoặc hiện tên.
 // Không ghi tên, email hay mã máy của người viết ý kiến. Vote và cảm xúc chỉ lưu mã băm riêng cho từng ý kiến, không dò ra máy nào.
 // Chủ trang: đặt mã ở ô B1 của tab "Chủ trang" trong Sheet; đổi mã là mọi máy đang đăng nhập phải nhập lại.
-const DAI_TOI_DA = 2000, HIEN_TOI_DA = 200, MOI_PHUT = 20, CHON_MOI_PHUT = 200;
-const CAM_XUC = ['👍', '❤️', '😂', '😮', '😢', '👏'];
+const DAI_TOI_DA = 2000, HIEN_TOI_DA = 200, MOI_PHUT = 20, CHON_MOI_PHUT = 300;
+const CAM_XUC = ['👍', '❤️', '😂', '🤩', '👏', '🔥', '😮', '🤯', '😢', '😭', '😡', '🙄', '😏', '🙃', '🤡', '💀', '🤨', '🥱', '🫠', '🤥'];
 const MA_NGAN_NHAT = 6, SAI_TOI_DA = 10; // sai 10 lần thì khoá nhập mã 15 phút
 const TAB = {
   yk: ['Ý kiến', ['Mã', 'Lúc', 'Nội dung', 'Bình chọn', 'Đóng']],
@@ -57,20 +57,22 @@ const bl_ = () => dong_('bl').map(r => ({ ma: String(r[0]), yk: String(r[1]), lu
 
 // Danh sách cho giao diện, mới nhất trước
 function ds(may) {
-  const theo = {}, cx = {}, bc = {}, bi = may ? biMat_() : '';
-  dong_('cx').forEach(r => (cx[r[0]] = cx[r[0]] || []).push(r));
-  dong_('bc').forEach(r => (bc[r[0]] = bc[r[0]] || []).push(r));
+  const theo = {}, bi = may ? biMat_() : '', cx = nhom_('cx'), bc = nhom_('bc');
   bl_().forEach(b => (theo[b.yk] = theo[b.yk] || []).push({ ma: b.ma, luc: b.luc, ten: b.ten, chu: b.chu }));
-  return yk_().sort((a, b) => b.luc - a.luc).slice(0, HIEN_TOI_DA).map(y => {
-    const c = cx[y.ma] || [], b = bc[y.ma] || [], so = {};
-    c.forEach(r => { so[r[2]] = (so[r[2]] || 0) + 1; });
-    Object.assign(y, { bl: theo[y.ma] || [], cx: so, bc: y.bc.map((chu, i) => ({ chu: chu, so: b.filter(r => Number(r[2]) === i + 1).length })) });
-    if (may) { // lựa chọn của chính máy đang xem
-      const ai = bam_(may, y.ma, bi), tim = l => (l.find(r => r[1] === ai) || [])[2];
-      y.toiCx = tim(c) || ''; y.toiBc = Number(tim(b)) || 0;
-    }
-    return y;
-  });
+  return yk_().sort((a, b) => b.luc - a.luc).slice(0, HIEN_TOI_DA)
+    .map(y => Object.assign(y, { bl: theo[y.ma] || [] }, tinh_(y, cx[y.ma] || [], bc[y.ma] || [], may && bam_(may, y.ma, bi))));
+}
+const nhom_ = k => dong_(k).reduce((o, r) => { (o[r[0]] = o[r[0]] || []).push(r); return o; }, {});
+// Số cảm xúc, số phiếu của một ý kiến; có ai thì kèm lựa chọn của chính máy đó
+function tinh_(y, cx, bc, ai) {
+  const so = {};
+  cx.forEach(r => { so[r[2]] = (so[r[2]] || 0) + 1; });
+  const kq = { cx: so, bc: y.bc.map((x, i) => ({ chu: x.chu || x, so: bc.filter(r => Number(r[2]) === i + 1).length })) };
+  if (ai) {
+    kq.toiCx = cx.filter(r => r[1] === ai).map(r => r[2]);
+    kq.toiBc = Number((bc.find(r => r[1] === ai) || [])[2]) || 0;
+  }
+  return kq;
 }
 
 // t: { ma, chu, bc } là ý kiến, bc là các lựa chọn bình chọn nếu có; { ma, chu, yk, ten } là bình luận (ten trống là ẩn danh)
@@ -114,21 +116,30 @@ function biMat_() {
 const hex_ = a => a.map(b => (b + 256).toString(16).slice(-2)).join('');
 const bam_ = (may, ma, bi) => hex_(Utilities.computeHmacSha256Signature(may + '|' + ma, bi)).slice(0, 32);
 
-// loai 'cx': thả cảm xúc, gt là emoji. loai 'bc': bỏ phiếu, gt là số thứ tự lựa chọn. gt trống là bỏ chọn. Mỗi máy một lượt cho mỗi ý kiến
-function chon(loai, ma, may, gt) {
-  if (!/^[a-f0-9]{24}$/.test(may) || (loai !== 'cx' && loai !== 'bc')) throw new Error('Bạn hãy mở lại app rồi thử lại.');
-  khoa_(() => {
-    const y = conMo_(ma);
-    if (gt && (loai === 'cx' ? CAM_XUC.indexOf(gt) < 0 : !(Number.isInteger(gt) && gt >= 1 && gt <= y.bc.length))) throw new Error('Bạn hãy mở lại app rồi thử lại.');
+// Ghi toàn bộ lựa chọn hiện tại của một máy cho một ý kiến: cx là các emoji đang thả, bc là số thứ tự lựa chọn (0 là không bầu).
+// Gửi lại nhiều lần vẫn ra cùng kết quả. Trả về số mới nhất của riêng ý kiến đó
+function luuChon(ma, may, cx, bc) {
+  if (!/^[a-f0-9]{24}$/.test(may) || !Array.isArray(cx) || cx.some(c => CAM_XUC.indexOf(c) < 0)) throw new Error('Bạn hãy mở lại app rồi thử lại.');
+  return khoa_(() => {
+    const y = conMo_(ma), ai = bam_(may, y.ma, biMat_());
+    if (!(Number.isInteger(bc) && bc >= 0 && bc <= y.bc.length)) throw new Error('Bạn hãy mở lại app rồi thử lại.');
     dem_('c', CHON_MOI_PHUT);
-    const s = tab_(loai), ai = bam_(may, y.ma, biMat_());
-    const i = s.getDataRange().getValues().findIndex(r => r[0] === y.ma && r[1] === ai);
-    if (i > 0 && gt) s.getRange(i + 1, 3).setValue(gt);
-    else if (i > 0) s.deleteRow(i + 1);
-    else if (gt) s.appendRow([y.ma, ai, gt]);
+    const ghi = (k, muon) => {
+      const s = tab_(k), rows = s.getDataRange().getValues(), con = muon.slice();
+      const thua = [];
+      rows.forEach((r, i) => {
+        if (!i || r[0] !== y.ma || r[1] !== ai) return;
+        const j = con.indexOf(r[2]);
+        if (j < 0) thua.push(i); else con.splice(j, 1);
+      });
+      thua.reverse().forEach(i => { s.deleteRow(i + 1); rows.splice(i, 1); });
+      con.forEach(v => { s.appendRow([y.ma, ai, v]); rows.push([y.ma, ai, v]); });
+      return rows.slice(1).filter(r => r[0] === y.ma);
+    };
+    const kq = tinh_(y, ghi('cx', [...new Set(cx)]), ghi('bc', bc ? [bc] : []), ai);
     SpreadsheetApp.flush();
+    return kq;
   });
-  return ds(may);
 }
 
 // ---- Chủ trang: mã nằm trong Sheet, chỉ người có quyền mở Sheet thấy. Máy đăng nhập đúng giữ một thẻ, không giữ mã ----

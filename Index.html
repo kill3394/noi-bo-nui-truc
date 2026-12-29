@@ -31,8 +31,15 @@ button.chinh{background:var(--nau);color:#fff7ea}button:disabled{opacity:.55}
 #dau{display:flex;gap:12px;align-items:center;justify-content:space-between}
 #dau button{flex:none;background:rgba(255,255,255,.15);color:inherit;font-size:13px;padding:8px 12px}
 .cx{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.cx button{padding:4px 9px;min-width:44px;font-size:17px;border:2px solid transparent;border-radius:99px;background:#f7ecd9}
-.cx span{font-size:13px;margin-left:4px}
+.emo{width:28px;height:28px;font-size:23px;line-height:28px;text-align:center;display:block;flex:none}
+.cx button{display:flex;align-items:center;gap:5px;padding:5px 11px;font-size:14px;border:2px solid transparent;border-radius:99px;background:#f7ecd9;user-select:none}
+.bang{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px;margin-top:10px;padding:10px 6px;background:#f7ecd9;border-radius:16px}
+.bang button{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 2px;font-weight:400;font-size:12px;line-height:1.3;background:none;border:2px solid transparent;user-select:none}
+.bang .emo{width:40px;height:40px;font-size:33px;line-height:40px;transition:transform .15s}
+.bang button:active .emo{transform:scale(1.35)}
+.bang p{grid-column:1/-1;font-size:11px;color:var(--mo);padding:2px 6px}
+.bay{position:fixed;z-index:9;width:32px;height:32px;pointer-events:none}
+.bang [aria-pressed=true]{background:#fffdf9;border-color:var(--nau)}
 .cx [aria-pressed=true],.phieu [aria-pressed=true]{border-color:var(--nau)}
 .phieu{display:grid;gap:8px;margin-top:12px}
 .phieu button{position:relative;display:flex;justify-content:space-between;gap:12px;text-align:left;overflow:hidden;border:2px solid transparent;background:#f7ecd9;overflow-wrap:anywhere}
@@ -102,7 +109,21 @@ function noiForm(f,o,them,xong){
     nut.disabled=o.readOnly=false;nut.textContent=cu;
   };
 }
-const CX=['👍','❤️','😂','😮','😢','👏'];
+// Bộ cảm xúc động: hình nằm cạnh app tổng, không tải được thì hiện emoji thường
+const CX=[['👍','1f44d','Đồng ý'],['❤️','2764_fe0f','Thích quá'],['😂','1f602','Cười xỉu'],['🤩','1f929','Đỉnh'],['👏','1f44f','Hoan hô'],['🔥','1f525','Cháy'],['😮','1f62e','Bất ngờ'],['🤯','1f92f','Nổ não'],['😢','1f622','Buồn'],['😭','1f62d','Khóc ròng'],['😡','1f621','Bực'],
+  ['🙄','1f644','Biết rồi, khổ lắm'],['😏','1f60f','Ghê ta'],['🙃','1f643','Ổn mà'],['🤡','1f921','Tấu hài'],['💀','1f480','Cạn lời'],['🤨','1f928','Thật không?'],['🥱','1f971','Chán ghê'],['🫠','1fae0','Bất lực'],['🤥','1f925','Điêu quá']];
+const ANH='https://so2nuitruc.github.io/noi-bo-nui-truc/emoji/',IT_DONG=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hinh=([c,f])=>{if(IT_DONG)return tao('span','emo',c);const i=tao('img','emo');i.alt='';i.draggable=false;i.onerror=()=>i.replaceWith(tao('span','emo',c));i.src=ANH+f+'.webp';return i};
+// Emoji bay lên từ chỗ vừa bấm
+function bay(nut,e){
+  if(navigator.vibrate)navigator.vibrate(15);
+  if(IT_DONG)return;
+  const r=nut.getBoundingClientRect();
+  for(let i=0;i<7;i++){
+    const h=hinh(e);h.classList.add('bay');h.style.left=r.left+r.width/2-16+'px';h.style.top=r.top+'px';document.body.append(h);
+    h.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{opacity:1,offset:.6},{transform:`translate(${(Math.random()-.5)*150}px,${-90-Math.random()*130}px) rotate(${(Math.random()-.5)*70}deg) scale(${1+Math.random()*.9})`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>h.remove();
+  }
+}
 // Bình chọn khi viết ý kiến
 const themO=()=>{const i=tao('input');i.type='text';i.maxLength=80;i.placeholder='Lựa chọn '+($('lc').children.length+1);i.setAttribute('aria-label',i.placeholder);$('lc').append(i);$('themlc').hidden=$('lc').children.length>5;return i};
 const boLc=()=>{$('lc').replaceChildren();$('lc').hidden=$('bolc').hidden=true;$('themlc').hidden=false;$('themlc').textContent='Thêm bình chọn'};
@@ -150,20 +171,40 @@ function taoThe(y){
     const t=ten.value.trim();if(!t){ten.focus();throw Error('Bạn chưa nhập tên. Muốn giấu tên thì chọn Ẩn danh.')}
     ghi({ten:t});return{yk:y.ma,ten:t};
   });
-  const phieu=tao('div','phieu'),cx=tao('div','cx'),khoa=tao('p','dong','Chủ đề đã đóng, không nhận thêm bình luận, cảm xúc hay phiếu bầu.'),chu=tao('div','chu-trang'),loiThe=tao('p','loi');
-  loiThe.setAttribute('role','alert');cx.setAttribute('role','group');cx.setAttribute('aria-label','Cảm xúc');
+  const phieu=tao('div','phieu'),cx=tao('div','cx'),bang=tao('div','bang'),khoa=tao('p','dong','Chủ đề đã đóng, không nhận thêm bình luận, cảm xúc hay phiếu bầu.'),chu=tao('div','chu-trang'),loiThe=tao('p','loi');
+  loiThe.setAttribute('role','alert');cx.setAttribute('role','group');cx.setAttribute('aria-label','Cảm xúc');bang.hidden=true;
   let nay=y;
   const lam=async(...a)=>{loiThe.textContent='';try{ve(await goi(...a));return true}catch(x){loiThe.textContent=loiChu(x);if(/đăng nhập lại/.test(loiThe.textContent)){ghi({chu:''});veChu()}tai()}};
-  // Hiện lựa chọn ngay rồi mới gửi
-  const bam=async(loai,gt)=>{
-    await sanSang;const cu=loai==='cx'?nay.toiCx:nay.toiBc,moi=cu===gt?'':gt;
-    if(loai==='cx'){const so={...nay.cx};if(cu)so[cu]--;if(moi)so[moi]=(so[moi]||0)+1;t.cap({...nay,cx:so,toiCx:moi})}
-    else t.cap({...nay,toiBc:moi||0,bc:nay.bc.map((b,i)=>({...b,so:b.so-(i+1===cu)+(i+1===moi)}))});
-    lam('chon',loai,y.ma,luu.may,moi);
+  // Hiện lựa chọn ngay. Mỗi lúc chỉ một lượt gửi; bấm tiếp thì đợi lượt trước xong rồi gửi trạng thái cuối, nên bấm nhanh không bị đè
+  let muon=null,dangGui=false;
+  const gop=y=>{ // số từ máy chủ, thay phần của máy này bằng lựa chọn đang chờ lưu
+    if(!muon)return y;
+    const so={...y.cx};for(const c of y.toiCx)so[c]--;for(const c of muon.cx)so[c]=(so[c]||0)+1;
+    return{...y,cx:so,toiCx:muon.cx,toiBc:muon.bc,bc:y.bc.map((b,i)=>({...b,so:b.so-(i+1===y.toiBc)+(i+1===muon.bc)}))};
+  };
+  const gui1=async()=>{
+    if(dangGui)return;dangGui=true;
+    await sanSang;
+    try{while(muon){const g=muon;doi++;const kq=await goi('luuChon',y.ma,luu.may,g.cx,g.bc);doi++;nay={...nay,...kq};if(muon===g)muon=null}}
+    catch(x){doi++;muon=null;loiThe.textContent=loiChu(x);tai()}
+    dangGui=false;t.lai();
+  };
+  const bam=(loai,gt,nut)=>{
+    if(nay.dong)return;loiThe.textContent='';
+    const cu=muon||{cx:nay.toiCx,bc:nay.toiBc};
+    if(loai==='bc')muon={...cu,bc:cu.bc===gt?0:gt};
+    else{const co=cu.cx.includes(gt[0]);muon={...cu,cx:co?cu.cx.filter(c=>c!==gt[0]):[...cu.cx,gt[0]]};if(!co)bay(nut,gt)}
+    t.lai();gui1();
   };
   const nutPhieu=y.bc.map((b,i)=>{const n=tao('button'),v=tao('i'),so=tao('span');n.type='button';n.append(v,tao('span','',b.chu),so);n.onclick=()=>bam('bc',i+1);phieu.append(n);return{n,v,so}}),tong=tao('p');
   if(y.bc.length)phieu.append(tong);
-  const nutCx=CX.map(c=>{const n=tao('button','',c),so=tao('span');n.type='button';n.append(so);n.setAttribute('aria-label',c);n.onclick=()=>bam('cx',c);cx.append(n);return{n,so,c}});
+  const lamNut=(e,chu)=>{const n=tao('button'),so=tao('span','',chu);n.type='button';n.append(hinh(e),so);n.setAttribute('aria-label',e[2]);n.onclick=()=>bam('cx',e,n);return{n,so,c:e[0]}};
+  let nutBang=[];const nutCx=CX.map(e=>{const x=lamNut(e,'');x.n.hidden=true;cx.append(x.n);return x});
+  const nMo=tao('button','','+ Cảm xúc');nMo.type='button';nMo.setAttribute('aria-expanded','false');cx.append(nMo);
+  nMo.onclick=()=>{
+    if(!nutBang.length){nutBang=CX.map(e=>{const x=lamNut(e,e[2]);bang.append(x.n);return x});bang.append(tao('p','','Hình: Noto Emoji của Google, giấy phép CC BY 4.0'));t.lai()}
+    bang.hidden=!bang.hidden;nMo.setAttribute('aria-expanded',!bang.hidden);
+  };
   const nDong=tao('button'),nXoa=tao('button','xoa','Xoá ý kiến');nDong.type=nXoa.type='button';let hen;
   nDong.onclick=async()=>{nDong.disabled=true;await lam('dong',y.ma,!nay.dong,luu.chu);nDong.disabled=false};
   nXoa.onclick=async()=>{ // bấm hai lần mới xoá
@@ -172,14 +213,17 @@ function taoThe(y){
     await lam('xoa',y.ma,luu.chu);nXoa.disabled=false;nXoa.classList.remove('chac');nXoa.textContent='Xoá ý kiến';
   };
   chu.append(nDong,nXoa);
-  hop.append(ul,f);e.append(dauY,tao('p','chu',y.chu),phieu,cx,khoa,loiThe,mo,hop,chu);
+  hop.append(ul,f);e.append(dauY,tao('p','chu',y.chu),phieu,cx,bang,khoa,loiThe,mo,hop,chu);
   const t={e,lai(){t.cap(nay)},cap(y){
+    if(!Array.isArray(nay.toiCx))nay={...nay,toiCx:[],toiBc:0};
     // Danh sách trả về sau khi gửi bài không kèm lựa chọn của máy này, nên giữ cái đang có
     nay=y={...y,toiCx:y.toiCx??nay.toiCx,toiBc:y.toiBc??nay.toiBc};
+    y=gop(y);
     const tongSo=y.bc.reduce((a,b)=>a+b.so,0);
     phieu.hidden=!y.bc.length;tong.textContent=tongSo+' phiếu'+(y.dong?'':'. Bấm để chọn, bấm lại để bỏ.');
     nutPhieu.forEach(({n,v,so},i)=>{const p=tongSo?Math.round(y.bc[i].so*100/tongSo):0;v.style.width=p+'%';so.textContent=p+'% ('+y.bc[i].so+')';n.setAttribute('aria-pressed',y.toiBc===i+1);n.disabled=y.dong});
-    nutCx.forEach(({n,so,c})=>{so.textContent=y.cx[c]||'';n.setAttribute('aria-pressed',y.toiCx===c);n.disabled=y.dong});
+    nutCx.forEach(({n,so,c})=>{const s=y.cx[c]||0;n.hidden=!s;so.textContent=s;n.setAttribute('aria-pressed',y.toiCx.includes(c));n.disabled=y.dong});
+    nutBang.forEach(({n,c})=>n.setAttribute('aria-pressed',y.toiCx.includes(c)));nMo.hidden=y.dong;if(y.dong)bang.hidden=true;
     khoa.hidden=!y.dong;f.hidden=y.dong;chu.hidden=!luu.chu;nDong.textContent=y.dong?'Mở lại chủ đề':'Đóng chủ đề';
     dauY.replaceChildren(dau('',y.luc));
     mo.textContent=y.bl.length?y.bl.length+' bình luận':'Bình luận';
@@ -198,7 +242,8 @@ function ve(ds){
     if($('ds').children[i]!==t.e)$('ds').insertBefore(t.e,$('ds').children[i]||null);
   });
 }
-const tai=()=>sanSang.then(()=>goi('ds',luu.may)).then(ve,()=>{if(!the.size)$('trang').textContent='Chưa tải được ý kiến. Kiểm tra mạng rồi mở lại.'});
+let doi=0; // tăng mỗi khi có lượt lưu, để bỏ danh sách cũ về muộn
+const tai=()=>sanSang.then(()=>{const luc=doi;return goi('ds',luu.may).then(d=>{if(luc===doi)ve(d);else if(!the.size)tai()})}).catch(()=>{if(!the.size)$('trang').textContent='Chưa tải được ý kiến. Kiểm tra mạng rồi mở lại.'});
 tai();
 setInterval(()=>{if(!document.hidden)tai()},6e4);
 </script></body></html>
