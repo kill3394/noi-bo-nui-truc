@@ -271,6 +271,10 @@ async function nhanAnh(f){
 }
 for(const[n,f]of[['chup','f1'],['anh','f2']]){$(n).onclick=()=>{moMay().catch(()=>{});$(f).click()};$(f).onchange=()=>{const x=$(f).files[0];nhanAnh(x);$(f).value=''}}
 
+// Trên máy tính: kéo thả ảnh vào trang cũng được
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();nhanAnh([...e.dataTransfer.files].find(f=>f.type.startsWith('image/')))});
+
 $('luu').onclick=async()=>{
   if(ca.luc){ca=caMoi();nho();tin('');ve();scrollTo(0,0);return}
   const{chua,ngo}=tinh();
