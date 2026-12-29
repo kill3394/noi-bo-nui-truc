@@ -47,8 +47,8 @@ function tinh(){
   $('tp').textContent=so(P);$('td').textContent=so(T);$('tc').textContent=dau(C);$('tb').textContent=B;
   const co=P||T,nhap=hang().some(t=>(ca.d[t]||{}).t!=null);$('kqn').textContent=!nhap?'Tiền dư trong ca':C>0?'Ca đang dư':C<0?'Ca đang thiếu':'Ca khớp';
   led(nhap?dau(C):'0');$('lcd').classList.toggle('am',C<0);$('kqc').textContent=ca.ca||'Chưa chọn ca';
-  $('nhac').textContent=ca.luc?'Đã lưu lúc '+gio(ca.luc)+'. Sửa số rồi lưu lại sẽ thay bản cũ.':!co?'Chụp màn hình POS để lấy cột POS và số bill.':chua.length?`Chưa tính ${chua.length} dòng chưa nhập Điện thoại. Không có tiền thì nhập 0.`:'';
-  for(const b of document.querySelectorAll('[data-ca]'))b.setAttribute('aria-pressed',b.dataset.ca===ca.ca);canh();hienBp();if(ca.ca)document.querySelector('.ca').classList.remove('can');
+  $('nhac').textContent=ca.luc?'Đã lưu lúc '+gio(ca.luc)+'. Sửa số rồi lưu lại sẽ thay bản cũ.':!co?!ca.ca?'Chọn giờ chốt ca trước, rồi chụp màn hình POS.':'Chụp màn hình POS để lấy cột POS và số bill.':chua.length?`Chưa tính ${chua.length} dòng chưa nhập Điện thoại. Không có tiền thì nhập 0.`:'';
+  for(const b of document.querySelectorAll('[data-ca]'))b.setAttribute('aria-pressed',b.dataset.ca===ca.ca);for(const i of['chup','anh'])$(i).classList.toggle('khoa',!ca.ca);if(ca.ca&&nhacCa){nhacCa=false;tin('')}canh();hienBp();if(ca.ca)document.querySelector('.ca').classList.remove('can');
   $('luu').textContent=ca.luc?'Bắt đầu ca mới':'Lưu kết ca';$('luu').disabled=!co;
   return{chua,ngo,hong,co};
 }
@@ -89,8 +89,11 @@ const moMay=()=>may=may||(async()=>{
 })().catch(e=>{may=null;throw e});
 const tienDo=(t,p)=>{$('tien').hidden=t==null;if(t!=null){$('tien').firstChild.textContent=t;$('tien').querySelector('i').style.width=p*100+'%'}};
 let ban=false;
+// Phải chọn ca rồi mới được chụp hoặc chọn ảnh
+let nhacCa=false;
+const daChon=()=>{if(ca.ca)return true;const c=document.querySelector('.ca');c.classList.remove('can');void c.offsetWidth;c.classList.add('can');am('loi');nhacCa=true;tin('Chọn giờ chốt ca trước rồi mới chụp: 12h, 15h, 18h hoặc 23h.','loi');c.scrollIntoView({block:'center'});return false};
 async function nhanAnh(f){
-  if(!f||ban)return;ban=true;$('chup').disabled=$('anh').disabled=true;tin('');tienDo('Đang mở bộ đọc số, lần đầu hơi lâu…',.03);
+  if(!f||ban||!daChon())return;ban=true;$('chup').disabled=$('anh').disabled=true;tin('');tienDo('Đang mở bộ đọc số, lần đầu hơi lâu…',.03);
   try{
     let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){throw Error('anh')}
     const k=Math.min(1,3200/Math.max(bm.width,bm.height));if(k<1){const c=h('canvas',{width:Math.round(bm.width*k),height:Math.round(bm.height*k)}),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bm,0,0,c.width,c.height);bm.close();bm=c}
@@ -101,7 +104,7 @@ async function nhanAnh(f){
     tin(e.message==='mang'?'Không tải được bộ đọc số. Kiểm tra mạng rồi chụp lại, nếu vẫn lỗi thì báo Bù nhìn.':e.message==='anh'?'Không mở được ảnh này. Hãy chọn ảnh khác.':'Không thấy bảng Phương thức thanh toán trong ảnh. Chụp thẳng, gần hơn, thấy đủ tên và số tiền rồi thử lại.','loi');
   }finally{ban=false;$('chup').disabled=$('anh').disabled=false;tienDo(null)}
 }
-for(const[n,f]of[['chup','f1'],['anh','f2']]){$(n).onclick=()=>{moMay().catch(()=>{});$(f).click()};$(f).onchange=()=>{const x=$(f).files[0];nhanAnh(x);$(f).value=''}}
+for(const[n,f]of[['chup','f1'],['anh','f2']]){$(n).onclick=()=>{if(!daChon())return;moMay().catch(()=>{});$(f).click()};$(f).onchange=()=>{const x=$(f).files[0];nhanAnh(x);$(f).value=''}}
 
 // Trên máy tính: kéo thả ảnh vào trang cũng được
 addEventListener('dragover',e=>e.preventDefault());
