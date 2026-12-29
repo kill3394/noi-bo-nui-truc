@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--nau:#4a2c1d;--caramel:#c98a4b;--mo:#6f5545;--the:#fffdf9;--phu:#f3e3cc;--ke:#eadcc6;--kem:#ffe9b8;--tot:#3f6b2a;--sai:#b3261e;--ngo:#ffd45e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{font:17px/1.5 "Be Vietnam Pro",system-ui,sans-serif;background:#f8f0e3;color:var(--nau);padding-bottom:190px}
+button,input,select{font:inherit;color:inherit}button{border:0;padding:0;cursor:pointer;background:none}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:-2px}
+.w{max-width:680px;margin:auto;padding:0 6px}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dau{background:linear-gradient(180deg,#4a2c1d,#7a4a2e);color:#fff7ea;padding:16px 0 18px}
+.dau .w{padding:0 14px}.dau h1{font-size:24px;line-height:1.25}.dau p{color:#f0dabd;font-size:16px}
+.nut{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 16px;border-radius:14px;font-weight:600;background:var(--phu);color:var(--nau);line-height:1.25}
+.nut.chinh{background:var(--nau);color:#fff7ea}.nut:active{transform:scale(.98)}.nut:disabled{opacity:.55}
+.chup{display:flex;gap:8px;margin-top:14px}.chup .nut{flex:1}.chup .chinh{flex:2;background:#ffd45e;color:var(--nau)}
+.tien{margin:12px 8px 0;font-weight:600}.tien div{height:10px;border-radius:9px;background:#e3d0b4;overflow:hidden;margin-top:6px}.tien i{display:block;height:100%;width:0;background:var(--tot);transition:width .3s}
+.tin{margin:12px 6px 0;padding:12px 14px;border-radius:14px;background:var(--kem);font-weight:600;font-size:16px}.tin.loi{background:#fbe3df;color:#8c1d17}.tin.tot{background:#e3efd8;color:#28481a}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px;background:var(--the);border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(74,44,29,.14)}
+th{font-size:13px;line-height:1.2;padding:8px 1px;background:var(--phu);font-weight:600}
+td,.ten{border-top:1px solid var(--ke)}td{padding:0;height:50px}
+tbody .ten{background:none;font-weight:600;font-size:13px;line-height:1.2;padding:4px 0 4px 8px;text-align:left;overflow-wrap:anywhere}
+tbody+tbody:not(:empty){border-top:3px solid var(--caramel)}
+.ten select{display:block;width:100%;margin-top:4px;font-size:16px;height:32px;border:1px solid #a98a72;border-radius:8px;background:#fff}
+td input{width:100%;height:42px;border:1px solid transparent;background:transparent;text-align:right;padding:0 3px;font-size:16px;letter-spacing:-.05em;font-variant-numeric:tabular-nums;border-radius:10px}
+td input.dai{font-size:14px;letter-spacing:-.06em}td.b input{text-align:center;padding:0}td.dt input{background:#fff;border-color:#d9c3a5}
+td.can input{border:2px solid var(--caramel)}td.ngo input{background:var(--ngo)}
+.cl{text-align:right;padding:0 4px;font-size:14px;font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.du{color:var(--tot)}.am{color:var(--sai)}
+.soi td{background:#fff6d6;padding:8px;height:auto}.soi img{display:block;max-width:100%;max-height:44px;border-radius:6px}.soi div{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;line-height:1.3}.soi span{flex:1}.soi .nut{min-height:44px;padding:4px 14px;background:#fff;border:1px solid var(--caramel)}
+tfoot td{font-weight:700;font-size:14px;text-align:right;padding:0 4px;letter-spacing:-.045em;background:var(--phu);font-variant-numeric:tabular-nums}tfoot td:first-child{text-align:left;letter-spacing:0;padding-left:10px}tfoot td:last-child{text-align:center;padding:0}
+.duoi{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--the);box-shadow:0 -6px 20px rgba(74,44,29,.18);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.duoi .w{padding:0 14px}.kq{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.kq span{font-weight:600}.kq output{font-size:29px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.duoi p{font-size:15px;line-height:1.35;color:var(--mo)}.duoi .nut{width:100%;margin-top:8px}
+.bn{display:flex;margin:14px 6px 0}.bn .nut{flex:1}
+details{background:var(--the);border-radius:16px;margin:10px 6px;padding:0 12px}summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;min-height:56px;cursor:pointer;line-height:1.3}summary small{display:block;color:var(--mo);font-size:15px}summary b{white-space:nowrap}
+details table{margin:0 -6px 12px;width:calc(100% + 12px);box-shadow:none;background:none;border-radius:0}details td{height:36px;font-size:14px;text-align:right;padding:0 4px;letter-spacing:-.04em}details .ten{text-align:left}
+</style></head><body>
+<header class="dau"><div class="w"><h1>Báo cáo kết ca</h1><p id="ai"></p>
+<div class="chup"><button class="nut chinh" id="chup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg>Chụp POS</button><button class="nut" id="anh">Chọn ảnh</button></div></div></header>
+<input type="file" id="f1" accept="image/*" capture="environment" hidden><input type="file" id="f2" accept="image/*" hidden>
+<main class="w">
+<div class="tien" id="tien" hidden role="status"><span></span><div><i></i></div></div>
+<p class="tin" id="tin" hidden role="status"></p>
+<table><colgroup><col style="width:21%"><col style="width:25%"><col style="width:25%"><col style="width:20%"><col style="width:9%"></colgroup>
+<thead><tr><th scope="col"></th><th scope="col">POS</th><th scope="col">Điện thoại</th><th scope="col">Chênh lệch</th><th scope="col">Số bill</th></tr></thead>
+<tbody id="b0"></tbody><tbody id="b1" class="giao"></tbody><tbody id="b2" class="khac"></tbody>
+<tfoot><tr><td>Tổng</td><td id="tp"></td><td id="td"></td><td id="tc"></td><td id="tb"></td></tr></tfoot></table>
+<div class="bn" id="bn" hidden><button class="nut" id="ls">Xem các ca đã lưu</button></div><div id="lsds"></div>
+</main>
+<div class="duoi"><div class="w"><div class="kq"><span id="kqn"></span><output id="kq"></output></div><p id="nhac"></p><button class="nut chinh" id="luu">Lưu kết ca</button></div></div>
+<script>
+// ===== ĐỌC ẢNH POS (chạy ngay trên máy, ảnh không gửi đi đâu) =====
+const DONG=[ // thứ tự và tên đúng như bảng mẫu; nhan: các tên có thể gặp trên POS
+  {ma:'ATM',nhan:['ATM']},{ma:'Tiền mặt',nhan:['TIENMAT']},{ma:'Momo và Chuyển khoản',nhan:['MOMOVACHUYENKHOAN']},
+  {ma:'MOMO_OD_ONLINE',nhan:['MOMOODONLINE']},{ma:'MOMO SCAN V2',nhan:['MOMOSCANV2','MOMOSCAN']},{ma:'ZaloPay QR',nhan:['ZALOPAYQR','ZALOPAY']},
+  {ma:'Chuyển khoản(vnpay)',nhan:['CHUYENKHOANVNPAY','VNPAY']},
+  {ma:'AHA',nhan:['AHA','AHAONLINE','AHAMOVE'],giao:1},{ma:'SHOPEE',nhan:['SHOPEEPAY','SHOPEE','SHOPEEONLINE','SHOPEEFOOD'],giao:1},{ma:'GRAB',nhan:['GRABONLINE','GRAB','GRABFOOD','GRABPAY'],giao:1},
+  {ma:'BEE FOOD',nhan:['BEEFOOD','BEFOOD','BEEONLINE','BEONLINE','BEE'],giao:1},{ma:'XANHNGON',nhan:['XANHNGON','XANHNGONONLINE','XANHSMNGON'],giao:1}];
+const khongDau=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function lech(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+function timDong(ten){ // trả {ma, d}: d là độ lệch 0..1
+  const k=khongDau(ten);let tot={ma:null,d:1};if(k.length<2)return tot;
+  for(const x of DONG)for(const n of x.nhan){const d=lech(k,n)/Math.max(k.length,n.length);if(d<tot.d)tot={ma:x.ma,d}}
+  return tot.d<=(k.length<6?.2:.36)?tot:{ma:null,d:tot.d};
+}
+const giua=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+
+// Xám, rồi chia cho độ sáng xung quanh để bớt lóa và nền xanh đậm nhạt
+function lamPhang(bm,rong,xoay=0){
+  const tl=rong/bm.width,W=Math.round(rong),H=Math.round(bm.height*tl),c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  if(xoay){g.translate(W/2,H/2);g.rotate(xoay);g.translate(-W/2,-H/2)}
+  g.drawImage(bm,0,0,W,H);
+  const im=g.getImageData(0,0,W,H),d=im.data,n=W*H,x=new Uint8Array(n),S=new Uint32Array((W+1)*(H+1));
+  for(let i=0;i<n;i++)x[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
+  for(let y=0;y<H;y++){let t=0;for(let i=0;i<W;i++){t+=x[y*W+i];S[(y+1)*(W+1)+i+1]=S[y*(W+1)+i+1]+t}}
+  const R=Math.max(12,Math.round(W/70));
+  for(let y=0;y<H;y++){const a=Math.max(0,y-R),b=Math.min(H,y+R+1);for(let i=0;i<W;i++){const l=Math.max(0,i-R),r=Math.min(W,i+R+1);
+    const tb=(S[b*(W+1)+r]-S[a*(W+1)+r]-S[b*(W+1)+l]+S[a*(W+1)+l])/((b-a)*(r-l)),v=Math.max(0,Math.min(255,(x[y*W+i]/(tb+1)-.45)*400)),p=(y*W+i)*4;
+    d[p]=d[p+1]=d[p+2]=v}}
+  g.setTransform(1,0,0,1,0,0);g.putImageData(im,0,0);return c;
+}
+
+
+const tuCua=d=>(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words.map(w=>({t:w.text,c:w.confidence,x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1})))));
+const dongCua=d=>(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
+const soTien=t=>{const m=t.replace(/\s/g,'').match(/^[^\d]*(\d{1,3}(?:[.,]\d{3})+|0)(?:[^\d.,].*)?[.,]?$/);return m?+m[1].replace(/\D/g,''):null};
+const soBill=t=>{const m=t.replace(/\s/g,'').replace(/[Ss](?=\d*[)\]}]?\W*$)/g,'5').match(/[(\[{](\d{1,4})[)\]}]?\W*$/);return m?+m[1]:null};
+
+function nghieng(d){ // độ nghiêng của chữ (radian), lấy trung vị theo các dòng dài
+  const a=dongCua(d).filter(l=>l.confidence>55&&l.baseline&&l.bbox.x1-l.bbox.x0>5*(l.bbox.y1-l.bbox.y0)*.8&&/[^\W_]{3}/.test(l.text))
+    .map(l=>[(l.baseline.y1-l.baseline.y0)/(l.baseline.x1-l.baseline.x0),l.bbox.x1-l.bbox.x0]).filter(x=>Math.abs(x[0])<.3).sort((x,y)=>x[0]-y[0]);
+  let n=a.reduce((s,x)=>s+x[1],0)/2;for(const x of a)if((n-=x[1])<=0)return Math.atan(x[0]);return 0;
+}
+// Tìm bảng "Phương thức thanh toán": mỗi hàng có tên (số bill) bên trái và số tiền bên phải
+function timBang(tu){
+  tu=tu.filter(w=>/[\p{L}\d]/u.test(w.t)&&w.c>5);
+  const cao=giua(tu.filter(w=>w.c>70&&/[\p{L}\d]{3}/u.test(w.t)).map(w=>w.y1-w.y0))||22;
+  tu=tu.filter(w=>w.y1-w.y0<cao*2.6&&w.y1-w.y0>cao*.3);
+  const hang=[];
+  for(const w of [...tu].sort((a,b)=>a.x0-b.x0)){const y=(w.y0+w.y1)/2;
+    const s=hang.filter(s=>Math.abs(s.y-y)<cao*.6&&w.x0-s.x1<cao*1.5&&w.x0-s.x1>-cao).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0];
+    if(s){s.t+=' '+w.t;s.x1=Math.max(s.x1,w.x1);s.y=(s.y*s.n+y)/++s.n;s.c=Math.min(s.c,w.c)}else hang.push({t:w.t,x0:w.x0,x1:w.x1,y,n:1,c:w.c})}
+  hang.sort((a,b)=>a.y-b.y);
+  const dau=hang.find(s=>{const k=khongDau(s.t);return lech(k,'PHUONGTHUCTHANHTOAN')<=6});
+  let trai=hang.map(s=>{const m=s.t.match(/^(.*\S)\s*[(\[{][^()\[\]{}]*[)\]}]?\W*$/),ten=(m?m[1]:s.t).replace(/^[\W_]+/,'');return{...s,ten,ngoac:!!m,...timDong(ten),so:soBill(s.t)}}).filter(s=>soTien(s.t)===null&&(s.ma||s.ngoac));
+  let X;if(dau)X=dau.x0;else{let nh=0;for(const s of trai.filter(s=>s.ma)){const k=new Set(trai.filter(q=>q.ma&&Math.abs(q.x0-s.x0)<cao*1.6).map(q=>q.ma)).size;if(k>nh){nh=k;X=s.x0}}if(nh<2)return null}
+  trai=trai.filter(s=>Math.abs(s.x0-X)<cao*1.8&&(!dau||s.y>dau.y+cao*.6));
+  const tien=hang.filter(s=>s.x0>X+cao*6&&/\d[\d.,\s]{3,}|^\W*0\s*\D?$/.test(s.t)&&(!dau||s.y>dau.y));
+  if(!trai.length)return null;
+  // Cột tiền: mép phải của số tiền gần nhất bên phải mỗi tên
+  const gan=trai.map(t=>tien.filter(s=>Math.abs(s.y-t.y)<cao*1.1&&s.x0>t.x1).sort((a,b)=>a.x0-b.x0)[0]).filter(Boolean);
+  const X1=giua(gan.map(s=>s.x1)),X2=Math.min(...gan.filter(s=>Math.abs(s.x1-X1)<cao*3).map(s=>s.x0));
+  const cot=tien.filter(s=>Math.abs(s.x1-X1)<cao*3);
+  const du=giua(gan.filter(s=>cot.includes(s)).map(s=>s.y-trai.filter(t=>Math.abs(t.y-s.y)<cao*1.1).sort((a,b)=>Math.abs(a.y-s.y)-Math.abs(b.y-s.y))[0].y));
+  const dung=new Set,ds=trai.map(t=>{const s=cot.filter(s=>!dung.has(s)&&Math.abs(s.y-t.y-du)<cao*.9).sort((a,b)=>Math.abs(a.y-t.y-du)-Math.abs(b.y-t.y-du))[0];if(s)dung.add(s);return{t,s}});
+  const y0=dau?dau.y:Math.min(...trai.map(t=>t.y));
+  for(const s of cot)if(!dung.has(s)&&s.y-du>y0-cao*.5)ds.push({t:null,s});
+  ds.sort((a,b)=>(a.t?a.t.y:a.s.y-du)-(b.t?b.t.y:b.s.y-du));
+  const ys=ds.map(d=>d.t?d.t.y:d.s.y-du),buoc=giua(ys.slice(1).map((y,i)=>y-ys[i]));
+  let cuoi=ds.length;for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]>buoc*2.4){cuoi=i;break}
+  return{cao,X,X1,X2,du,ds:ds.slice(0,cuoi).map((d,i)=>({y:ys[i],t:d.t,s:d.s})),dau:!!dau};
+}
+const LUOT=[[2,42],[0,30],[2,58],[1,30],[1,42],[0,42],[2,30],[1,58]];
+const phieu=()=>({m:new Map,n:0,nhat(k){return this.m.size===1&&this.n>=k},them(v,k=1){if(v===null||v===undefined||isNaN(v))return;this.m.set(v,(this.m.get(v)||0)+k);this.n+=k},
+  kq(){let v=null,k=0;for(const[a,b]of this.m)if(b>k){v=a;k=b}return{v,chac:k>=4&&k/this.n>=.75}}});
+
+// bm: ImageBitmap; doc(canvas, kiểu trang, 'chu'|'so') trả dữ liệu tesseract; bao(0..1) tiến độ
+async function docPOS(bm,doc,bao=()=>{}){
+  let tot=null,buoc=0;
+  for(const rong of [1600,2200,1200]){
+    let g=0,c=lamPhang(bm,rong),d=await doc(c,'11');bao(.12+.12*buoc);
+    g=nghieng(d);if(Math.abs(g)>.004){c=lamPhang(bm,rong,-g);d=await doc(c,'11')}bao(.2+.12*buoc++);
+    const b=timBang(tuCua(d));if(!b)continue;
+    b.diem=b.ds.filter(r=>r.t&&r.s).length-b.ds.filter(r=>!r.t||!r.s).length*.5;
+    if(!tot||b.diem>tot.diem)tot={...b,g,rong};
+    if(b.dau&&b.ds.length>=4&&b.ds.every(r=>r.t&&r.s&&soTien(r.s.t)!==null))break;
+  }
+  if(!tot||!tot.ds.some(r=>r.s))return null;
+  const {cao,g,rong,du}=tot,ra=[];
+  // Đọc lại từng ô ở nhiều cỡ rồi bỏ phiếu
+  const nen=[1,1.45,1.9].map(k=>lamPhang(bm,Math.round(Math.min(rong*k,Math.sqrt(9e6*bm.width/bm.height))),-g));
+  const cat=(c,x0,x1,y,h,tang)=>{const k=c.width/rong,l=Math.max(0,x0*k),w=Math.min(c.width,x1*k)-l,H=h*k,o=document.createElement('canvas'),v=tang/(cao*k);o.width=Math.round(w*v+24);o.height=Math.round(H*v+24);
+    const q=o.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,o.width,o.height);q.imageSmoothingQuality='high';q.drawImage(c,l,y*k-H/2,w,H,12,12,w*v,H*v);return o};
+  let i=0;
+  for(const r of tot.ds){
+    const P=phieu(),B=phieu(),yt=r.s?r.s.y:r.y+du;let ten=r.t?r.t.ten:'',ma=r.t?r.t.ma:null,lechTen=r.t&&ma?r.t.d:1;
+    if(r.s)P.them(soTien(r.s.t));
+    // Ô số đọc bằng bộ chữ số riêng ('so'); dừng sớm khi 4 lượt đầu đều giống nhau
+    for(const [k,tang] of LUOT){if(P.nhat(4))break;P.them(soTien((await doc(cat(nen[k],tot.X2-cao*2,tot.X1+cao*.7,yt,cao*1.75,tang),'7','so')).text))}
+    if(r.t)for(const [k,tang] of LUOT){if(B.nhat(4))break;B.them(soBill((await doc(cat(nen[k],r.t.x1-cao*3.2,r.t.x1+cao*.5,r.y,cao*1.75,tang),'7','so')).text))}
+    if(r.t&&!B.n)for(const [k,tang] of LUOT){if(B.nhat(4))break;B.them(soBill((await doc(cat(nen[k],r.t.x1-cao*1.2,r.t.x1+cao*4.5,r.y,cao*1.75,tang),'7','so')).text))}
+    if(!r.t||!ma)for(const tang of [30,42]){const z=await doc(cat(nen[1],tot.X-cao*.6,tot.X2-cao*2,r.y,cao*1.75,tang),'7');const m=z.text.match(/^(.*\S)\s*[(\[{](\d+)[)\]}]/);
+      const n=(m?m[1]:z.text).replace(/^[\W_]+/,'').trim();if(m)B.them(+m[2]);const k=timDong(n);if(k.ma){ma=k.ma;lechTen=k.d;ten=n;break}if(!ten)ten=n}
+    const p=P.kq(),b=B.kq();
+    ra.push({ma,ten,tenChac:!!ma&&lechTen<=.2,tien:p.v,tienChac:p.chac,bill:b.v,billChac:b.chac,_p:[...P.m],_b:[...B.m],hinh:hinhHang(r,yt)});
+    bao(.5+.5*++i/tot.ds.length);
+  }
+  // Màn hình POS xếp số tiền giảm dần: số nào phá thứ tự thì phải xem lại
+  for(let k=1;k<ra.length;k++)if(ra[k].tien!==null&&ra[k-1].tien!==null&&ra[k].tien>ra[k-1].tien)ra[k].tienChac=ra[k-1].tienChac=false;
+  const kc=giua(tot.ds.slice(1).map((r,k)=>r.y-tot.ds[k].y));ra.sot=tot.ds.some((r,k)=>k&&r.y-tot.ds[k-1].y>kc*1.6); // khoảng trống lớn: có thể sót một dòng
+  return ra;
+  function hinhHang(r,yt){ // ảnh thật của tên và số tiền, để đối chiếu
+    const k=bm.width/rong,h=cao*2.1*k,o=document.createElement('canvas'),q=o.getContext('2d'),w1=((r.t?r.t.x1+(r.t.ngoac?0:cao*4):tot.X+cao*14)-tot.X+cao)*k,w2=(tot.X1-tot.X2+cao*2)*k,v=44/h;
+    o.width=(w1+w2)*v;o.height=44;const H=bm.height;
+    const ve=(sx,sy,w,dx)=>{q.save();q.beginPath();q.rect(dx,0,w*v,44);q.clip();q.translate(dx,0);q.scale(v,v);q.translate(-sx,-(sy-h/2));q.translate(bm.width/2,H/2);q.rotate(-g);q.translate(-bm.width/2,-H/2);q.drawImage(bm,0,0);q.restore()};
+    ve((tot.X-cao*.5)*k,r.y*k,w1,0);ve((tot.X2-cao)*k,yt*k,w2,w1*v);return o.toDataURL('image/jpeg',.8);
+  }
+}
+// ===== GIAO DIỆN =====
+const HOST=['https://so2nuitruc.github.io','https://kill3394.github.io'],$=i=>document.getElementById(i);
+const goi=(ham,...a)=>new Promise((ok,hong)=>google.script.run.withSuccessHandler(ok).withFailureHandler(hong)[ham](...a));
+const h=(t,o,...con)=>{const[the,...lop]=t.split('.'),e=document.createElement(the);if(lop.length)e.className=lop.join(' ');for(const k in o||{}){const v=o[k];if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...con.flat().filter(x=>x!=null&&x!==false));return e};
+const so=n=>n==null?'':String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g,'.'),dau=n=>(n<0?'-':'')+so(n);
+const maMoi=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).toString(36)).join('');
+// Bảng đang làm được nhớ trên máy, lỡ thoát app không mất. ca.d[tên]={p:POS,t:điện thoại,b:số bill,anh:lấy từ ảnh,ngo:{p,b,ten},h:[ảnh cắt]}
+const caMoi=()=>({ma:maMoi(),d:{},luc:0});
+let ca=caMoi(),ten='',bn='';
+try{const c=JSON.parse(localStorage.getItem('ketca'));if(c&&c.ma&&c.d)ca=c}catch(e){}
+const nho=()=>{try{localStorage.setItem('ketca',JSON.stringify(ca))}catch(e){}};
+const laDong=t=>DONG.some(x=>x.ma===t),o=t=>ca.d[t]=ca.d[t]||{};
+// Cho tên dài xuống dòng ở chỗ hợp lý
+const ngat=t=>t.split(/(?<=_)|(?=\()|(?<=^XANH)/).flatMap((x,i)=>i?[h('wbr'),x]:[x]);
+const hang=()=>[...DONG.map(x=>x.ma),...Object.keys(ca.d).filter(t=>!laDong(t))];
+const thieu=t=>{const x=ca.d[t]||{};return x.p>0&&x.t==null},conNgo=t=>{const g=(ca.d[t]||{}).ngo;return!!g&&(g.p||g.b||g.ten)};
+const tin=(t,lop='')=>{$('tin').hidden=!t;$('tin').textContent=t;$('tin').className='tin '+lop};
+
+function oSo(t,k,nhan){
+  const x=ca.d[t]||{},e=h('input',{inputmode:'numeric',autocomplete:'off',enterkeyhint:'next','aria-label':nhan+' '+t,placeholder:k==='t'?'':'0'});e.value=so(x[k]);const co=()=>e.classList.toggle('dai',e.value.length>9);co();
+  e.addEventListener('input',()=>{const c=e.value.replace(/\D/g,'').slice(0,k==='b'?5:10),sau=e.value.slice(e.selectionStart).replace(/\D/g,'').length;
+    e.value=c?so(+c):'';co();let i=e.value.length;for(let n=sau;n>0&&i>0;)if(/\d/.test(e.value[--i]))n--;e.setSelectionRange(i,i);
+    const y=o(t);y[k]=c?+c:null;if(y.ngo&&k!=='t')y.ngo[k]=false;ca.luc=0;nho();tinh()});
+  e.addEventListener('keydown',v=>{if(v.key==='Enter'){const a=[...document.querySelectorAll('td.'+(k==='t'?'dt':k)+' input')],n=a[a.indexOf(e)+1];n?n.focus():e.blur()}});
+  return e;
+}
+function ve(){
+  const than=[$('b0'),$('b1'),$('b2')];than.forEach(b=>b.replaceChildren());
+  for(const t of hang()){
+    const m=DONG.find(x=>x.ma===t),x=ca.d[t]||{},b=than[m?(m.giao?1:0):2];
+    const chon=!m&&h('select',{'aria-label':'Xếp '+t+' vào dòng',onchange(e){gop(t,e.target.value)}},h('option',{value:''},'Dòng riêng'),DONG.map(q=>h('option',{value:q.ma},q.ma)));
+    b.append(h('tr',{'data-t':t},h('th.ten',{scope:'row'},ngat(t),chon),h('td.p',{},oSo(t,'p','POS')),h('td.dt',{},oSo(t,'t','Điện thoại')),h('td.cl'),h('td.b',{},oSo(t,'b','Số bill'))));
+    if(conNgo(t)&&(x.h||[]).length)b.append(h('tr.soi',{'data-s':t},h('td',{colspan:5},x.h.map(u=>h('img',{src:u,alt:'Ảnh chụp dòng '+t})),h('div',{},h('span',{},x.ngo.ten?'App chưa chắc đây là dòng nào. So tên và số với ảnh.':'So ô vàng với ảnh, sai thì sửa trên bảng.'),h('button.nut',{onclick(){x.ngo=null;x.h=null;nho();ve()}},'Đã đúng')))));
+  }
+  tinh();
+}
+function tinh(){
+  let P=0,T=0,C=0,B=0;const chua=[],ngo=[];
+  for(const t of hang()){
+    const x=ca.d[t]||{},r=document.querySelector(`tr[data-t="${CSS.escape(t)}"]`),c=(x.t||0)-(x.p||0),tr=thieu(t),g=x.ngo||{};
+    if(tr)chua.push(t);if(conNgo(t))ngo.push(t);else{const s=document.querySelector(`tr[data-s="${CSS.escape(t)}"]`);if(s)s.remove()}
+    P+=x.p||0;T+=x.t||0;B+=x.b||0;if(!tr)C+=c;
+    const q=r.querySelector('.cl');q.textContent=tr?'':dau(c);q.className='cl'+(tr||!c?'':c>0?' du':' am');
+    r.querySelector('.p').classList.toggle('ngo',!!g.p);r.querySelector('.b').classList.toggle('ngo',!!g.b);r.querySelector('.dt').classList.toggle('can',tr);
+  }
+  $('tp').textContent=so(P);$('td').textContent=so(T);$('tc').textContent=dau(C);$('tb').textContent=B;
+  const co=P||T,nhap=hang().some(t=>(ca.d[t]||{}).t!=null);$('kqn').textContent=!nhap?'Tiền dư trong ca':C>0?'Ca đang dư':C<0?'Ca đang thiếu':'Ca khớp';
+  $('kq').textContent=nhap?so(C)+' đ':'–';$('kq').className=C>0?'du':C<0?'am':'';
+  $('nhac').textContent=ca.luc?'Đã lưu lúc '+gio(ca.luc)+'. Sửa số rồi lưu lại sẽ thay bản cũ.':ngo.length?`Còn ${ngo.length} dòng cần so lại với ảnh.`:chua.length?`Chưa tính ${chua.length} dòng chưa nhập Điện thoại. Không có tiền thì nhập 0.`:'';
+  $('luu').textContent=ca.luc?'Bắt đầu ca mới':'Lưu kết ca';$('luu').disabled=!co;
+  return{chua,ngo};
+}
+const gio=n=>new Date(n).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+// Chuyển một dòng lạ vào dòng có sẵn trong bảng, cộng dồn nếu dòng đó đã có số
+function gop(t,vao){
+  if(!vao)return;const a=ca.d[t],b=o(vao);for(const k of['p','t','b'])if(a[k]!=null)b[k]=(b[k]||0)+a[k];
+  b.anh=b.anh||a.anh;const g=a.ngo||{},q=b.ngo||{};b.ngo={p:g.p||q.p,b:g.b||q.b};b.h=[...(b.h||[]),...(a.h||[])];delete ca.d[t];ca.luc=0;nho();ve();
+}
+
+// Đưa kết quả đọc ảnh vào bảng
+function dien(ds){
+  const ten1=r=>r.ma||(r.ten||'').replace(/\s+/g,' ').trim().slice(0,40)||'Chưa rõ tên';
+  // Chụp lại đúng màn hình cũ thì thay hết số cũ; ảnh chụp phần còn lại của danh sách thì thêm vào
+  if(ds.some(r=>(ca.d[ten1(r)]||{}).anh))for(const t of Object.keys(ca.d)){const x=ca.d[t];if(!x.anh)continue;if(laDong(t))ca.d[t]={t:x.t};else delete ca.d[t]}
+  const lan={};
+  for(const r of ds){
+    let t=ten1(r);if(!r.ma)for(let i=2;lan[t];i++)t=ten1(r)+' '+i;
+    const x=o(t),trung=lan[t];
+    x.p=trung?(x.p||0)+(r.tien||0):r.tien;x.b=trung?(x.b||0)+(r.bill||0):r.bill;x.anh=1;
+    const g=trung&&x.ngo||{};x.ngo={p:!!(g.p||trung||!r.tienChac),b:!!(g.b||trung||!r.billChac),ten:!!(g.ten||!r.tenChac)};
+    x.h=[...(trung&&x.h||[]),r.hinh];lan[t]=1;
+  }
+  for(const t in lan)if(!conNgo(t)){ca.d[t].h=null;ca.d[t].ngo=null}
+  ca.luc=0;nho();ve();
+  const n=Object.keys(lan).filter(conNgo).length,la=Object.keys(lan).filter(t=>!laDong(t));
+  tin(`Đã điền ${ds.length} phương thức từ ảnh, nhớ đếm lại cho đủ như trên POS.`+(ds.sot?' Có thể sót một dòng ở giữa.':'')+(n?` ${n} dòng tô vàng cần so lại với ảnh.`:'')+(la.length?` Không có sẵn trong bảng: ${la.join(', ')}. Dòng này nằm cuối bảng và vẫn được cộng.`:''),n||la.length||ds.sot?'':'tot');
+}
+
+// Bộ đọc chữ: tải một lần từ trang app Núi Trúc rồi trình duyệt cất lại
+let may;
+const moMay=()=>may=may||(async()=>{
+  let goc;for(const u of HOST)try{const r=await fetch(u+'/noi-bo-nui-truc/docso/worker.min.js');if(r.ok){goc=u+'/noi-bo-nui-truc/docso';break}}catch(e){}
+  if(!goc)throw Error('mang');
+  await new Promise((ok,hong)=>document.head.append(h('script',{src:goc+'/tesseract.min.js',onload:ok,onerror:()=>hong(Error('mang'))})));
+  const tao=l=>Tesseract.createWorker(l,1,{workerPath:goc+'/worker.min.js',corePath:goc,langPath:goc}),[chu,so]=await Promise.all([tao('vie'),tao('eng')]),m={chu,so},kieu={};
+  return async(c,psm,b='chu')=>{if(kieu[b]!==psm){await m[b].setParameters({tessedit_pageseg_mode:psm});kieu[b]=psm}return(await m[b].recognize(c,{},{blocks:true,text:true})).data};
+})().catch(e=>{may=null;throw e});
+const tienDo=(t,p)=>{$('tien').hidden=t==null;if(t!=null){$('tien').firstChild.textContent=t;$('tien').querySelector('i').style.width=p*100+'%'}};
+let ban=false;
+async function nhanAnh(f){
+  if(!f||ban)return;ban=true;$('chup').disabled=$('anh').disabled=true;tin('');tienDo('Đang mở bộ đọc số, lần đầu hơi lâu…',.03);
+  try{
+    let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){throw Error('anh')}
+    const k=Math.min(1,3200/Math.max(bm.width,bm.height));if(k<1){const c=h('canvas',{width:Math.round(bm.width*k),height:Math.round(bm.height*k)}),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bm,0,0,c.width,c.height);bm.close();bm=c}
+    const doc=await moMay();tienDo('Đang đọc ảnh…',.08);
+    const ds=await docPOS(bm,doc,p=>tienDo('Đang đọc ảnh… '+Math.round(p*100)+'%',p));
+    if(!ds||!ds.length)throw Error('bang');dien(ds);
+  }catch(e){console.error(e);
+    tin(e.message==='mang'?'Không tải được bộ đọc số. Kiểm tra mạng rồi chụp lại, hoặc nhập tay cột POS.':e.message==='anh'?'Không mở được ảnh này. Hãy chọn ảnh khác.':'Không thấy bảng Phương thức thanh toán trong ảnh. Chụp thẳng, gần hơn, thấy đủ tên và số tiền rồi thử lại.','loi');
+  }finally{ban=false;$('chup').disabled=$('anh').disabled=false;tienDo(null)}
+}
+for(const[n,f]of[['chup','f1'],['anh','f2']]){$(n).onclick=()=>{moMay().catch(()=>{});$(f).click()};$(f).onchange=()=>{const x=$(f).files[0];nhanAnh(x);$(f).value=''}}
+
+$('luu').onclick=async()=>{
+  if(ca.luc){ca=caMoi();nho();tin('');ve();scrollTo(0,0);return}
+  const{chua,ngo}=tinh();
+  if(ngo.length){tin('Chưa lưu. So lại các dòng tô vàng với ảnh rồi bấm "Đã đúng" trước đã.','loi');const s=document.querySelector('tr.soi')||document.querySelector('.ngo');s&&s.scrollIntoView({block:'center'});return}
+  if(chua.length){tin('Chưa lưu. Nhập cột Điện thoại cho: '+chua.join(', ')+'.','loi');const e=document.querySelector('td.can input');e.focus();e.scrollIntoView({block:'center'});return}
+  $('luu').disabled=true;$('luu').textContent='Đang lưu…';document.querySelector('table').inert=true;
+  try{const r=await goi('luu',{ma:ca.ma,nguoi:bn?'Bù nhìn':ten,dong:hang().map(t=>{const x=ca.d[t]||{};return{ten:t,pos:x.p||0,dt:x.t||0,bill:x.b||0}})});
+    ca.luc=r.luc;nho();tin('Đã lưu kết ca vào Google Sheet.','tot')}
+  catch(e){console.error(e);tin('Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lại, số vẫn còn trên máy.','loi')}
+  document.querySelector('table').inert=false;tinh();
+};
+// Các ca đã lưu: chỉ Bù nhìn xem được, máy chủ kiểm tra lại
+$('ls').onclick=async()=>{
+  $('ls').disabled=true;$('ls').textContent='Đang tải…';
+  try{const r=await goi('lichSu',bn);
+    $('lsds').replaceChildren(...!r.ok?[h('p.tin.loi',{},'Mật khẩu Bù nhìn đã đổi. Hãy chọn lại Bù nhìn ở trang chủ.')]:!r.ds.length?[h('p.tin',{},'Chưa có ca nào được lưu.')]:r.ds.map(c=>h('details',{},
+      h('summary',{},h('span',{},gio(c.luc),h('small',{},c.nguoi)),h('b'+(c.chenh>0?'.du':c.chenh<0?'.am':''),{},(c.chenh>0?'Dư ':c.chenh<0?'Thiếu ':'Khớp ')+so(c.chenh)+' đ')),
+      h('table',{},document.querySelector('colgroup').cloneNode(true),h('tbody',{},c.dong.filter(x=>x.pos||x.dt||x.bill).map(x=>h('tr',{},h('th.ten',{scope:'row'},ngat(x.ten)),h('td',{},so(x.pos)),h('td',{},so(x.dt)),h('td'+(x.dt>x.pos?'.du':x.dt<x.pos?'.am':''),{},dau(x.dt-x.pos)),h('td',{},x.bill))))))));
+  }catch(e){$('lsds').replaceChildren(h('p.tin.loi',{},'Không tải được. Kiểm tra mạng rồi thử lại.'))}
+  $('ls').disabled=false;$('ls').textContent='Tải lại các ca đã lưu';
+};
+// Tên người kết ca lấy từ app tổng
+const hienAi=()=>{$('ai').textContent=bn||ten?'Người kết ca: '+(bn?'Bù nhìn':ten):'Mở từ app Núi Trúc để ghi tên người kết ca.';$('bn').hidden=!bn};
+addEventListener('message',e=>{if(HOST.includes(e.origin)&&e.data&&e.data.nt==='ai'){ten=String(e.data.ten||'');bn=String(e.data.bn||'');hienAi()}});
+try{top.postMessage({nt:'ai'},'*')}catch(e){}
+hienAi();ve();
+</script></body></html>
