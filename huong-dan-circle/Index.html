@@ -265,7 +265,7 @@ function veCanh(k){const b=h('button.canh-ve.cv',{'aria-label':'Hoạt ảnh min
 function manHinh(t,i){
   const M=h('div.manh'),lop=h('div.lop'),cham=h('div.cham'),tai=h('div.dangtai',null,'Đang mở trang…');let W=0,H=0,z=1,x=0,y=0,xoay=false;const ngon=new Map;let cu=null,cham1=0,di=0;
   const f=h('iframe',{title:`${t.ten}, trang ${i+1}`,src:t.link.replace(/preview.*/,'embed?rm=minimal&slide=id.')+t.trangs[i],loading:'eager',onload(){setTimeout(()=>{f.classList.add('hien');tai.remove()},350)}});
-  lop.append(f);M.append(tai,lop,cham);
+  lop.append(f);M.append(tai,lop,cham);setTimeout(()=>f.classList.add('hien'),2e3); // hiện dần, không đợi Google tải xong mọi hình
   const dat=()=>{z=Math.min(5,Math.max(1,z));x=Math.min(0,Math.max(W-W*z,x));y=Math.min(0,Math.max(H-H*z,y));lop.style.transform=`translate(${x}px,${y}px)`;f.style.transform=`scale(${W*z/1280})`;M.classList.toggle('phong-to',z>1.01)};
   const vt=e=>{const r=M.getBoundingClientRect();return xoay?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]};
   const phong=(k,px,py)=>{const m=Math.min(5,Math.max(1,z*k));x=px-(px-x)*m/z;y=py-(py-y)*m/z;z=m;dat()};
