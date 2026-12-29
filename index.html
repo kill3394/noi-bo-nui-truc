@@ -88,6 +88,15 @@ details p{margin-top:10px}
 #bar .i{width:20px;height:20px}
 #bar button,#bar a{background:rgba(255,255,255,.15);color:inherit;border:0;border-radius:12px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;text-decoration:none}
 #title{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toi{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,255,255,.15);color:inherit;border:0;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+#toi[hidden],#ai[hidden],#ai [hidden]{display:none}
+#ai{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--sua);padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+#ai h2{font-size:26px;line-height:1.2;margin-bottom:8px}
+#ai p{line-height:1.5;color:#6b4c3b;margin-bottom:16px}
+#aids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+#ai button{border:0;border-radius:14px;padding:13px 14px;min-height:50px;font:inherit;font-weight:600;color:inherit;background:#fffdf9;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(74,44,29,.12)}
+#ai button[aria-pressed=true]{background:var(--nau);color:#fff7ea}
+#ai .phu{width:100%;margin-bottom:10px;background:#f3e3cc;font-weight:400;text-align:center;box-shadow:none}
 iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
@@ -119,7 +128,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 <path d="M18 21h23M18 29.5h14" stroke="#b9a9ea" stroke-width="3.4" stroke-linecap="round"/></symbol>
 </svg>
 <header><div class="wrap brand">
-  <div><h1>Nội bộ Núi Trúc</h1><p id="today"></p></div>
+  <div><h1>Nội bộ Núi Trúc</h1><p id="today"></p><button id="toi" hidden></button></div>
   <img src="quan.svg" alt="" width="440" height="266">
 </div></header>
 <main class="wrap">
@@ -144,6 +153,16 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   </div>
   <iframe id="frame" title="Ứng dụng"></iframe>
 </section>
+<section id="ai" role="dialog" aria-modal="true" aria-labelledby="aiten" hidden><div class="wrap">
+  <h2 id="aiten">Bạn là ai?</h2>
+  <p>Chọn tên của bạn một lần, app nhớ trên máy này. Tên được dùng khi bạn làm checklist vệ sinh và khi bạn chọn Hiện tên lúc bình luận. Ý kiến trong Chưng cầu dân ý vẫn luôn ẩn danh.</p>
+  <p id="aichu" role="status"></p>
+  <div id="aids"></div>
+  <button class="phu" id="ailai" hidden>Tải lại danh sách</button>
+  <button class="phu" id="aitam" hidden>Vào tạm, chọn tên sau</button>
+  <button class="phu" id="aiql">Tôi là quản lý hoặc giám sát</button>
+  <button class="phu" id="aidong" hidden>Quay lại</button>
+</div></section>
 <section id="chuong" role="alertdialog" aria-modal="true" aria-labelledby="chten" aria-describedby="chbody"><div>
   <i aria-hidden="true"><svg class="i" style="width:100%;height:100%" aria-hidden="true"><use href="#i-baothuc"/></svg></i><h2 id="chten"></h2><p id="chbody"></p>
   <button id="chtat">Tắt chuông</button><button id="chxem">Xem tem</button>
@@ -166,6 +185,33 @@ APPS.forEach(a=>{
   b.onclick=()=>a.link?open_(a):alert('App này chưa được gắn link.');
   $('grid').append(b);
 });
+
+// Bạn là ai: bắt buộc chọn một lần, tên lấy từ file Lịch làm qua app có nhansu: true, lưu trên máy và đưa cho các app con
+const NS=APPS.find(a=>a.nhansu&&a.link);
+if(NS){
+  const doc=()=>{try{return JSON.parse(localStorage.getItem('toi'))}catch(e){}};
+  let la=doc();
+  const nen=co=>{for(const e of[document.querySelector('header'),document.querySelector('main'),$('view')])e.inert=co};
+  const dua=(w,o)=>w.postMessage({nt:'ai',ten:la&&la.ten||''},o);
+  const hien=()=>{$('toi').hidden=!la;if(la)$('toi').textContent=(la.ten||'Quản lý, giám sát')+' · Đổi'};
+  const dong=()=>{$('ai').hidden=true;nen(false)};
+  const chon=o=>{la=o;localStorage.setItem('toi',JSON.stringify(o));hien();dong();if($('view').classList.contains('on'))$('frame').src=$('ext').href};
+  const tai=async()=>{
+    $('aids').replaceChildren();$('ailai').hidden=$('aitam').hidden=true;$('aichu').hidden=false;$('aichu').textContent='Đang tải danh sách nhân sự…';
+    try{
+      const r=await fetch(NS.link,{method:'POST',body:JSON.stringify({type:'nhansu'}),signal:AbortSignal.timeout?AbortSignal.timeout(25e3):undefined}).then(r=>r.json());
+      if(!r.ok||!r.ten.length)throw 0;
+      $('aichu').hidden=true;
+      $('aids').replaceChildren(...r.ten.map(ten=>{const b=document.createElement('button');b.textContent=ten;b.setAttribute('aria-pressed',!!la&&la.ten===ten);b.onclick=()=>chon({ten});return b}));
+    }catch(e){$('aichu').textContent='Chưa tải được danh sách. Kiểm tra mạng rồi bấm Tải lại.';$('ailai').hidden=false;$('aitam').hidden=!!la}
+  };
+  const mo=()=>{$('aidong').hidden=!la;$('ai').hidden=false;nen(true);$('ai').scrollTop=0;tai()};
+  $('toi').onclick=mo;$('ailai').onclick=tai;$('aitam').onclick=$('aidong').onclick=dong;$('aiql').onclick=()=>chon({ten:''});
+  hien();if(!la)mo();
+  addEventListener('message',e=>{ // chỉ trả lời app con đang mở trong chính trang này
+    if(/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)&&e.source&&e.source.top===window&&e.data&&e.data.nt==='ai')dua(e.source,e.origin);
+  });
+}
 
 // Ý kiến và bình luận mới: số trên thẻ app và thông báo điện thoại
 function ykGoi(o){return fetch(YK.link,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(r=>{if(!r.ok)throw Error('Máy chủ từ chối');return r})}

@@ -12,7 +12,8 @@ window.APPS = [
     ten: "Checklist vệ sinh",
     mota: "Phân công và đánh dấu vệ sinh",
     icon: "vesinh",
-    link: "https://script.google.com/macros/s/AKfycbxMfvA0T0uz8sX5jOHMZHSxOoIuwE8xkQtp6bjHkzv8QPkEazUjEZJxMJ7PQvULLdl0/exec"
+    link: "https://script.google.com/macros/s/AKfycbxMfvA0T0uz8sX5jOHMZHSxOoIuwE8xkQtp6bjHkzv8QPkEazUjEZJxMJ7PQvULLdl0/exec",
+    nhansu: true // app này đọc file Lịch làm, trả danh sách tên cho màn hình "Bạn là ai"
   },
   {
     ten: "Chưng cầu dân ý",
