@@ -17,7 +17,9 @@ for m in re.finditer(r'<node[^>]*?>', open(sys.argv[1],encoding='utf8').read()):
         x,y,a,b=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0]).groups()); print((x+a)//2,(y+b)//2); break
 PY
   sleep 4; }
-nut 'NEXT|While using|Allow|Got it'; nut 'NEXT|While using|Allow|Got it'; nut 'shutter'; sleep 3; chup c3-da-chup; nut 'done_button|btn_done|Done|OK'; sleep 5; chup c4-ve-trang
+ke() { grep -oE '(text|content-desc|resource-id)="[^"]+"' "$R/u.xml" | sort -u | tr '\n' ' ' | cut -c1-900; echo; }
+nut 'NEXT|permission_allow|NO THANKS|While using|Got it'; ke; nut 'NEXT|permission_allow|NO THANKS|While using|Got it'; ke
+nut 'shutter_button'; sleep 6; chup c3-da-chup; nut 'done_button'; ke; sleep 6; chup c4-ve-trang; echo "Sau khi xác nhận: $(truoc)"; adb shell "ls -l /data/data/$P/cache/chup.jpg"
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml "$R/u.xml"; grep -oE '(NHAN ANH|LOI|CHUA CO ANH)[^"]*' "$R/u.xml" | head -1
 xet "ảnh chụp về tới trang" "$(grep -c 'NHAN ANH true' "$R/u.xml")" 1
 cham 540 1900; T=$(truoc); echo "Sau khi bấm Chọn: $T"; chup c5-chon
