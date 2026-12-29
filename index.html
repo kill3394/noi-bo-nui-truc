@@ -83,7 +83,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <details><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
     <p><b>Android:</b> mở bằng Chrome → ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính.</p>
-    <p><b>Chuông báo thức trên Android:</b> nhấn giữ biểu tượng app → Thông tin ứng dụng → Thông báo → Âm thanh → chọn nhạc báo thức.</p>
+    <p><b>Chuông báo thức trên Android:</b> khi có thông báo của app trên thanh trạng thái, nhấn giữ vào nó → ⚙️ Cài đặt → chọn loại có chuông (không chọn Im lặng) → Âm thanh → chọn nhạc báo thức. Tăng âm lượng Thông báo/Nhạc chuông.</p>
   </details>
 </main>
 <section id="view">
@@ -252,7 +252,7 @@ if(TB){
     try{
       const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();
       const r=await fetch(TB.link,{method:'POST',body:JSON.stringify({type:'thu',endpoint:s.endpoint})}).then(r=>r.json());
-      $('thuchu').textContent=r.ok?'Đã gửi. Nếu không nghe thấy: tăng âm lượng chuông và âm lượng media, tắt chế độ im lặng và Không làm phiền.':'Chưa gửi được'+(r.ma?' (mã '+r.ma+')':'')+'. Đợi 20 giây, mở lại app rồi thử lại.';
+      $('thuchu').textContent=r.ok?'Đã gửi. Có thông báo mà không kêu: tăng âm lượng Thông báo/Nhạc chuông, tắt Im lặng và Không làm phiền, rồi xem mục Chuông báo thức ở cuối trang.':'Chưa gửi được'+(r.ma?' (mã '+r.ma+')':'')+'. Đợi 20 giây, mở lại app rồi thử lại.';
     }catch(e){$('thuchu').textContent='Chưa gửi được. Kiểm tra mạng rồi bấm lại.'}
     $('thu').disabled=false;
   };
