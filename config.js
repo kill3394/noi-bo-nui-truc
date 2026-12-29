@@ -1,5 +1,5 @@
 // DANH SÁCH APP CON — thêm app mới: sao chép 1 khối { ... } rồi sửa tên và link /exec
-// icon: "hsd", "vesinh", "ykien" (icon vẽ sẵn trong index.html) hoặc một emoji
+// icon: "hsd", "vesinh", "ykien", "huongdan" (icon vẽ sẵn trong index.html) hoặc một emoji
 window.APPS = [
   {
     ten: "Kiểm soát HSD",
@@ -21,6 +21,12 @@ window.APPS = [
     icon: "ykien",
     link: "https://script.google.com/macros/s/AKfycbwLy-RHh1fgL9zuMBqnB00N5aoeWn-lZrNVUY5MGu0v-axQOoFJlcTAAsq_f-cqk4Z63Q/exec",
     gopy: true // app này báo khi có ý kiến hoặc bình luận mới
+  },
+  {
+    ten: "Hướng dẫn Circle",
+    mota: "Quy trình từng bước, có hình",
+    icon: "huongdan",
+    link: "https://script.google.com/macros/s/AKfycbw1XEqb2VdW9hAg6AwH9jAlTpMj0g7Zd0avF41b3LKVoYIAZCLcqUPDjZ8hfcv6pOMk8Q/exec"
   }
 ];
 // VỊ TRÍ CỬA HÀNG — máy ở trong bán kính này (mét) thì app tự chọn "Có ca", ra ngoài thì "Không có ca"
