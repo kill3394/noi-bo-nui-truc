@@ -1,0 +1,1 @@
+Hình trong thư mục này: Noto Emoji Animation của Google (https://googlefonts.github.io/noto-emoji-animation/), giấy phép CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Đã thu nhỏ còn 96 px và giảm số khung hình.
