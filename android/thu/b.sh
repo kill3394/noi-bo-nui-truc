@@ -37,7 +37,7 @@ adb shell cmd statusbar expand-notifications; sleep 2; chup b3-y-kien; adb shell
 yk '{"ok":true,"luc":2000,"yKien":1,"binhLuan":0,"tieuDe":"Co y kien moi","noiDung":"Khong duoc bao lai"}'
 xet "tin cũ không báo lại" "$(bao 'Khong duoc bao lai')" khong
 adb shell am start -W -n $P/.MainActivity -a $P.MO_YKIEN >/dev/null; sleep 12; chup b4-mo-y-kien
-xet "bấm thông báo mở Chưng cầu dân ý" "$(co 'text="Chưng cầu dân ý"')$(co 'Kiểm soát HSD')" cokhong; adb shell input keyevent HOME
+xet "bấm thông báo mở Chưng cầu dân ý" "$(co 'Thêm bình chọn')" co; adb shell input keyevent HOME
 
 # Bản mới sai chữ ký, sai mã băm, rồi bản đúng
 CU=$(ban); mkdir -p "$O/app"
