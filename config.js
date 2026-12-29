@@ -1,4 +1,5 @@
 // DANH SÁCH APP CON — thêm app mới: sao chép 1 khối { ... } rồi sửa tên và link /exec
+// App con có dữ liệu chưa lưu: gửi top.postMessage({nt:'chualuu',co:true},'*'), app tổng sẽ hỏi app con ({nt:'thoat'}) trước khi rời; xem hàm roi() trong index.html
 // icon: "hsd", "vesinh", "ykien", "huongdan", "ketca" (icon vẽ sẵn trong index.html) hoặc một emoji
 window.APPS = [
   {
