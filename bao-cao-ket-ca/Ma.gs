@@ -2,8 +2,8 @@
 // Ảnh được đọc ngay trên máy người dùng, không gửi về đây. Sheet này chỉ nhận các con số khi bấm Lưu.
 // Tab "Kết ca": mỗi ca một dòng tổng. Tab "Chi tiết": mỗi phương thức thanh toán một dòng.
 const TAB = {
-  ca: ['Kết ca', ['Mã ca', 'Lưu lúc', 'Người kết ca', 'Tổng POS', 'Tổng điện thoại', 'Chênh lệch ca', 'Tổng số bill']],
-  ct: ['Chi tiết', ['Mã ca', 'Lưu lúc', 'Người kết ca', 'Phương thức', 'POS', 'Điện thoại', 'Chênh lệch', 'Số bill']]
+  ca: ['Kết ca', ['Mã ca', 'Lưu lúc', 'Người kết ca', 'Tổng POS', 'Tổng điện thoại', 'Chênh lệch ca', 'Tổng số bill', 'Ca', 'Tổng kết']],
+  ct: ['Chi tiết', ['Mã ca', 'Lưu lúc', 'Người kết ca', 'Phương thức', 'POS', 'Điện thoại', 'Chênh lệch', 'Số bill', 'Ca', 'Ghi chú']]
 };
 
 // Chạy một lần trong trình soạn thảo để cấp quyền và tạo các tab
@@ -25,6 +25,8 @@ function tab_(k) {
     s.getRange(2, 1, n, 1).setNumberFormat('@'); s.getRange(2, 2, n, 1).setNumberFormat('dd/MM/yyyy HH:mm'); s.getRange(2, 3, n, k === 'ct' ? 2 : 1).setNumberFormat('@');
     s.getRange(2, k === 'ct' ? 5 : 4, n, 3).setNumberFormat('#,##0 "đ"');
   }
+  // Thêm tên các cột mới vào Sheet đã có từ trước, không đụng tới dữ liệu cũ
+  if (s.getLastColumn() < cot.length) s.getRange(1, 1, 1, cot.length).setValues([cot]).setFontWeight('bold').setBackground('#f3e3cc');
   return s;
 }
 
@@ -35,12 +37,16 @@ function so_(v, max) {
   return n;
 }
 
-// o: { ma, nguoi, dong: [{ ten, pos, dt, bill }] }. Lưu lại cùng mã ca thì ghi đè bản cũ. Máy chủ tự tính lại chênh lệch
+const CA = ['Ca sáng', 'Ca tối'];
+// o: { ma, ca, nguoi, dong: [{ ten, pos, dt, bill, ngo }] }; ngo: app đọc ảnh chưa chắc số này. Lưu lại cùng mã ca thì ghi đè bản cũ. Máy chủ tự tính lại chênh lệch
 function luu(o) {
   if (!/^[a-z0-9]{16}$/.test(String(o && o.ma))) throw new Error('Thiếu mã ca');
   if (!Array.isArray(o.dong) || !o.dong.length || o.dong.length > 40) throw new Error('Bảng không hợp lệ');
-  const nguoi = chu_(o.nguoi, 60) || 'Chưa chọn tên', luc = new Date();
-  const d = o.dong.map(x => { const p = so_(x.pos, 1e10), t = so_(x.dt, 1e10); return [o.ma, luc, nguoi, chu_(x.ten, 60) || 'Không rõ', p, t, t - p, so_(x.bill, 99999)]; });
+  if (CA.indexOf(o.ca) < 0) throw new Error('Chưa chọn ca');
+  const nguoi = chu_(o.nguoi, 60), luc = new Date();
+  if (!nguoi) throw new Error('Chưa chọn tên người kết ca');
+  const d = o.dong.map(x => { const p = so_(x.pos, 1e10), t = so_(x.dt, 1e10); return [o.ma, luc, nguoi, chu_(x.ten, 60) || 'Không rõ', p, t, t - p, so_(x.bill, 99999), o.ca, x.ngo ? 'Số POS đọc từ ảnh chưa chắc' : '']; });
+  const lech = d.filter(r => r[6]).map(r => r[3] + ' ' + (r[6] > 0 ? '+' : '-') + String(Math.abs(r[6])).replace(/\B(?=(\d{3})+$)/g, '.')).join('; ');
   const tong = i => d.reduce((s, r) => s + r[i], 0);
   const l = LockService.getScriptLock(); l.waitLock(20000);
   try {
@@ -51,7 +57,7 @@ function luu(o) {
       for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === o.ma) s.deleteRow(i + 2);
     });
     ghi_(ct, d);
-    ghi_(ca, [[o.ma, luc, nguoi, tong(4), tong(5), tong(6), tong(7)]]);
+    ghi_(ca, [[o.ma, luc, nguoi, tong(4), tong(5), tong(6), tong(7), o.ca, lech ? 'Lệch: ' + lech : 'Đủ, không lệch']]);
     SpreadsheetApp.flush();
   } finally { l.releaseLock(); }
   return { ok: true, luc: luc.getTime(), chenh: tong(6) };
@@ -68,5 +74,5 @@ function lichSu(the) {
   const doc = (k, n) => { const s = tab_(k), c = s.getLastRow(), dau = Math.max(2, c - n + 1); return c < 2 ? [] : s.getRange(dau, 1, c - dau + 1, TAB[k][1].length).getValues(); };
   const ct = {};
   doc('ct', 60 * 40).forEach(r => (ct[r[0]] = ct[r[0]] || []).push({ ten: String(r[3]), pos: r[4], dt: r[5], bill: r[7] }));
-  return { ok: true, ds: doc('ca', 60).reverse().map(r => ({ luc: new Date(r[1]).getTime(), nguoi: String(r[2]), chenh: r[5], dong: ct[r[0]] || [] })) };
+  return { ok: true, ds: doc('ca', 60).reverse().map(r => ({ luc: new Date(r[1]).getTime(), nguoi: String(r[2]), ca: String(r[7] || ''), chenh: r[5], dong: ct[r[0]] || [] })) };
 }
