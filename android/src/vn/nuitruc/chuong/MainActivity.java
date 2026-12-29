@@ -3,9 +3,11 @@ package vn.nuitruc.chuong;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.MediaStore;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -13,6 +15,7 @@ import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -32,6 +35,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private LinearLayout mat;
     private boolean loi;
+    private ValueCallback<Uri[]> choAnh; // trang web đang chờ ảnh
+    private static final int CHUP = 11, CHON = 12;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -44,7 +49,14 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-        web.setWebChromeClient(new WebChromeClient()); // để hộp thoại của trang hoạt động
+        web.setWebChromeClient(new WebChromeClient() { // để hộp thoại của trang hoạt động
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                traAnh(null);
+                choAnh = cb;
+                if (!(p.isCaptureEnabled() && chup()) && !chon()) traAnh(null);
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Cau(), "NuiTruc");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -64,6 +76,28 @@ public class MainActivity extends Activity {
         tai(getIntent());
         if (b == null && Build.VERSION.SDK_INT >= 33 && !ViTri.quyen(this, Manifest.permission.POST_NOTIFICATIONS))
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+    }
+
+    /** Mở máy ảnh có sẵn của điện thoại, ảnh ghi vào bộ nhớ tạm của app nên không nằm trong Thư viện. */
+    private boolean chup() {
+        Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, AnhTam.LINK)
+            .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setClipData(ClipData.newRawUri("", AnhTam.LINK));
+        AnhTam.tep(this).delete();
+        return mo(i, CHUP);
+    }
+    private boolean chon() { return mo(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), CHON); }
+    private boolean mo(Intent i, int ma) {
+        try { startActivityForResult(i, ma); return true; } catch (ActivityNotFoundException | SecurityException e) { return false; }
+    }
+    private void traAnh(Uri u) {
+        if (choAnh != null) choAnh.onReceiveValue(u == null ? null : new Uri[]{u});
+        choAnh = null;
+    }
+    @Override protected void onActivityResult(int ma, int kq, Intent d) {
+        super.onActivityResult(ma, kq, d);
+        if (ma == CHUP) traAnh(kq == RESULT_OK && AnhTam.tep(this).length() > 0 ? AnhTam.LINK : null);
+        else if (ma == CHON) traAnh(kq == RESULT_OK && d != null ? d.getData() : null);
     }
 
     private void tai(Intent i) {

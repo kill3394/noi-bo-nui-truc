@@ -1,0 +1,26 @@
+#!/bin/bash
+# Trang web trong app mở được máy ảnh và trình chọn ảnh, ảnh chụp về tới trang
+source "$(dirname "$0")/chung.sh"
+touch "$R/thu-anh"; lich ""
+truoc() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -d '\r'; }
+cham() { adb shell input tap "$1" "$2"; sleep 6; }
+adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 10; chup c1
+cham 540 1200; T=$(truoc); echo "Sau khi bấm Chụp: $T"; chup c2-chup
+xet "nút chụp mở máy ảnh" "$(echo "$T" | grep -qi camera && echo co)" co
+# Bỏ qua màn hình giới thiệu của máy ảnh ảo rồi chụp và xác nhận
+nut() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml "$R/u.xml" >/dev/null
+  python3 - "$R/u.xml" "$1" <<'PY' | xargs -r adb shell input tap
+import re,sys
+for m in re.finditer(r'<node[^>]*?>', open(sys.argv[1],encoding='utf8').read()):
+    if re.search(r'(text|content-desc|resource-id)="[^"]*('+sys.argv[2]+')[^"]*"', m[0], re.I):
+        x,y,a,b=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0]).groups()); print((x+a)//2,(y+b)//2); break
+PY
+  sleep 4; }
+nut 'NEXT|While using|Allow|Got it'; nut 'NEXT|While using|Allow|Got it'; nut 'shutter'; sleep 3; chup c3-da-chup; nut 'done_button|btn_done|Done|OK'; sleep 5; chup c4-ve-trang
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml "$R/u.xml"; grep -oE '(NHAN ANH|LOI|CHUA CO ANH)[^"]*' "$R/u.xml" | head -1
+xet "ảnh chụp về tới trang" "$(grep -c 'NHAN ANH true' "$R/u.xml")" 1
+cham 540 1900; T=$(truoc); echo "Sau khi bấm Chọn: $T"; chup c5-chon
+xet "nút chọn ảnh mở trình chọn" "$(echo "$T" | grep -qiE 'documentsui|picker|photo|media' && echo co)" co
+adb shell input keyevent BACK; sleep 3; cham 540 1900; xet "bấm lùi rồi vẫn chọn lại được" "$(truoc | grep -qiE 'documentsui|picker|photo|media' && echo co)" co
+exit $HONG

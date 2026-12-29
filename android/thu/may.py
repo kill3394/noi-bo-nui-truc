@@ -10,6 +10,12 @@ class H(http.server.SimpleHTTPRequestHandler):
             y = F.replace('lich.json', 'ykien.json')
             b = open(y, 'rb').read() if os.path.exists(y) else b'{"ok":true,"luc":0,"yKien":0,"binhLuan":0}'
             self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
+        if self.path == '/' and os.path.exists(F.replace('lich.json', 'thu-anh')): # trang thử máy ảnh và chọn ảnh
+            b = '''<meta charset=utf-8><meta name=viewport content="width=device-width"><body style="margin:0;font:30px sans-serif">
+<div id=k style="height:30vh">CHUA CO ANH</div><button style="width:100%;height:30vh" onclick="c.click()">CHUP</button><button style="width:100%;height:30vh" onclick="d.click()">CHON</button>
+<input id=c type=file accept="image/*" capture=environment hidden onchange=x(this)><input id=d type=file accept="image/*" hidden onchange=x(this)>
+<script>async function x(e){try{const b=await createImageBitmap(e.files[0]);k.textContent='NHAN ANH '+(b.width>9)}catch(r){k.textContent='LOI '+r}}</script>'''.encode()
+            self.send_response(200); self.send_header('Content-Type', 'text/html'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if self.path != '/kq': return super().do_GET()
         b = open(F, 'rb').read() if os.path.exists(F) else b'{"ok":true,"tem":[]}'
         self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)

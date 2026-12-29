@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.nuitruc.chuong"
-    android:versionCode="6" android:versionName="2.4">
+    android:versionCode="7" android:versionName="2.5">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -35,6 +35,7 @@
             android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true"
             android:screenOrientation="portrait" android:taskAffinity="" />
         <service android:name=".ReoService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <provider android:name=".AnhTam" android:authorities="vn.nuitruc.chuong.anh" android:exported="false" android:grantUriPermissions="true" />
         <receiver android:name=".KetQuaCai" android:exported="false" />
         <receiver android:name=".Hen" android:exported="false">
             <intent-filter>
