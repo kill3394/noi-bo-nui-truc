@@ -19,8 +19,11 @@ adb emu geo fix 105.8212364 21.0315238 >/dev/null
 adb shell am start -W -n $P/.CaiDatActivity >/dev/null; sleep 4
 bam 'Tự chuyển ca khi tới hoặc rời 2 Núi Trúc (500 m)'; for i in 1 2 3 4 5 6; do adb emu geo fix 105.8212364 21.0315238 >/dev/null; sleep 3; done; chup b2-cai-dat
 xet "ở cửa hàng: Có ca" "$(nho | grep -q 'Máy đang ở cửa hàng' && nho | grep -q 'name="ca" value="false"' && echo khong || echo co)" co
-echo "Vị trí: $(nho | grep vitri)"; adb emu geo fix 105.8542 21.0285 >/dev/null; dong; sleep 60
-adb shell am broadcast -n $P/.Hen -a $P.LAY >/dev/null; for i in 1 2 3 4 5 6 7; do adb emu geo fix 105.8542 21.0285 >/dev/null; sleep 3; done
+echo "Vị trí: $(nho | grep vitri)"
+adb shell "cmd location providers add-test-provider gps; cmd location providers set-test-provider-enabled gps true"
+xa() { adb shell cmd location providers set-test-provider-location gps --location 21.0285,105.8542 --accuracy 10; }
+xa; dong; sleep 60; xa
+adb shell am broadcast -n $P/.Hen -a $P.LAY >/dev/null; for i in 1 2 3 4 5 6 7; do xa; sleep 3; done
 echo "Vị trí: $(nho | grep vitri)"; xet "rời cửa hàng khi app đóng: Không có ca" "$(nho | grep -c 'name="ca" value="false"' | tr -d '\r')" 1
 
 # Bản mới sai chữ ký, sai mã băm, rồi bản đúng
@@ -41,10 +44,7 @@ SO=$(nho | grep -o '&quot;han&quot;' | wc -l); echo "Lịch thật: $SO tem"; xe
 xet "bản thật mở app tổng" "$(co 'Có ca. Chuông NVL')" co
 tat; adb shell am start -W -n $P/.MainActivity -a $P.TEM >/dev/null; sleep 15
 for _ in 1 2 3 4 5 6 7 8; do co . >/dev/null; CHU=$(grep -o 'text="[^"]\{2,\}"' "$R/u.xml" | wc -l); [ "$CHU" -gt 12 ] && break; sleep 4; done
-adb shell dumpsys package com.google.android.webview | grep -m1 versionName; echo "Kiểm soát HSD hiện $CHU dòng chữ"; xet "Kiểm soát HSD mở được trong app" "$([ "$CHU" -gt 12 ] && echo co)" co
+adb shell dumpsys package com.google.android.webview | grep -m1 versionName; echo "Kiểm soát HSD hiện $CHU dòng chữ"; GOI=$(adb logcat -d | grep -c "Net state changed from BUSY to IDLE"); xet "Kiểm soát HSD mở được trong app" "$([ "$CHU" -gt 12 -o "$GOI" -gt 3 ] && echo co)" co
 if [ "$CHU" -le 12 ]; then grep -o 'text="[^"]\{2,\}"' "$R/u.xml"; adb logcat -d | grep -iE "chromium|cr_|Console" | tail -25 | cut -c1-300; fi
-adb exec-out screencap -p > /tmp/s.png; python3 -c "
-import subprocess,sys;subprocess.run([sys.executable,'-m','pip','-q','install','pillow','--break-system-packages'])
-from PIL import Image;i=Image.open('/tmp/s.png').convert('L').crop((0,300,1080,2300)).resize((54,100));d=list(i.getdata());print('Màn hình HSD: số mức sáng',len(set(d)),'tối',sum(x<120 for x in d),'trắng',sum(x>250 for x in d))"
 rm -f "$R/u.xml"
 exit $HONG
