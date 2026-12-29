@@ -56,10 +56,11 @@ adb uninstall $P >/dev/null; adb install -g "$O/that-thu.apk" >/dev/null
 adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 15
 # Màn hình Bạn là ai: chọn tên đầu tiên trong danh sách, chỉ lưu trên máy ảo
-co 'Bạn là ai' >/dev/null; python3 - "$R/u.xml" <<'PY' | xargs -r adb shell input tap
+for _ in 1 2 3 4 5 6 7 8; do co 'Bạn là ai' >/dev/null; NUT=$(grep -o '<node[^>]*class="android.widget.Button"' "$R/u.xml" | wc -l); [ "$NUT" -gt 5 ] && break; sleep 3; done
+echo "Màn hình Bạn là ai: $NUT nút"; xet "bản thật hiện danh sách tên" "$([ "$NUT" -gt 5 ] && echo co)" co
+python3 - "$R/u.xml" <<'PY' | xargs -r adb shell input tap
 import re,sys
-s=open(sys.argv[1],encoding='utf8').read()
-for m in re.finditer(r'<node[^>]*?>', s[s.find('Bạn là ai'):] if 'Bạn là ai' in s else ''):
+for m in re.finditer(r'<node[^>]*?>', open(sys.argv[1],encoding='utf8').read()):
     if 'class="android.widget.Button"' in m[0]:
         x,y,a,b=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0]).groups()); print((x+a)//2,(y+b)//2); break
 PY
