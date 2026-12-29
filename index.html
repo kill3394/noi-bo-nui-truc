@@ -47,6 +47,8 @@ details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;
 #vtchu:empty{display:none}
 #ca #vtlai{background:#f3e3cc;margin-top:10px;padding:10px 18px}
 #ca #vtlai[hidden]{display:none}
+#ca #thu{display:block;width:100%;background:#e3ecd9;margin-top:12px}
+#thuchu:not(:empty){margin-top:8px;font-size:13px}
 #vtchu{margin-top:8px;opacity:.75;font-size:13px}
 #chuong{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:rgba(59,34,23,.75)}
 #chuong.on{display:grid}
@@ -75,7 +77,8 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 <main class="wrap">
   <div id="tb"><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
   <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
-    <label id="vtnhan"><input type="checkbox" id="vt"><span>📍 Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button></div>
+    <label id="vtnhan"><input type="checkbox" id="vt"><span>📍 Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button>
+    <button id="thu">🔔 Nghe thử chuông</button><p id="thuchu" role="status"></p></div>
   <div class="grid" id="grid"></div>
   <details><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
@@ -243,6 +246,16 @@ if(TB){
     if($('chuong').classList.contains('on'))navigator.serviceWorker.ready.then(r=>r.getNotifications({tag})).then(l=>l.forEach(n=>n.close())).catch(()=>{});
     $('chuong').classList.remove('on');
   }
+  $('thu').onclick=async()=>{
+    moAm();$('thu').disabled=true;
+    $('thuchu').textContent='Chuông sẽ tới sau khoảng 10 giây. Khoá màn hình ngay để thử lúc app đóng, hoặc để yên để thử lúc app mở.';
+    try{
+      const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();
+      const r=await fetch(TB.link,{method:'POST',body:JSON.stringify({type:'thu',endpoint:s.endpoint})}).then(r=>r.json());
+      $('thuchu').textContent=r.ok?'Đã gửi. Nếu không nghe thấy: tăng âm lượng chuông và âm lượng media, tắt chế độ im lặng và Không làm phiền.':'Chưa gửi được'+(r.ma?' (mã '+r.ma+')':'')+'. Đợi 20 giây, mở lại app rồi thử lại.';
+    }catch(e){$('thuchu').textContent='Chưa gửi được. Kiểm tra mạng rồi bấm lại.'}
+    $('thu').disabled=false;
+  };
   $('chtat').onclick=tatChuong;
   $('chxem').onclick=()=>{tatChuong();moHSD()};
   const moHSD=()=>{if($('view').classList.contains('on')){$('title').textContent=TB.ten;$('ext').href=$('frame').src=TB.link}else open_(TB)};
