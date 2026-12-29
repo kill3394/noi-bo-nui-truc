@@ -4,7 +4,8 @@ window.APPS = [
     ten: "Kiểm soát HSD",
     mota: "Tem hạn sử dụng nguyên liệu",
     icon: "🏷️",
-    link: "https://script.google.com/macros/s/AKfycbzGTxJW3kd-Y_nOGbSeKUs8-e4NmhNjui-AxvyWupctEVTe4g3jQum8uSRzf-2ihQujTw/exec"
+    link: "https://script.google.com/macros/s/AKfycbzGTxJW3kd-Y_nOGbSeKUs8-e4NmhNjui-AxvyWupctEVTe4g3jQum8uSRzf-2ihQujTw/exec",
+    thongbao: true // app này gửi thông báo điện thoại
   },
   {
     ten: "Checklist vệ sinh",

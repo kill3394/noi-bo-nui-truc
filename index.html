@@ -30,6 +30,12 @@ main{padding:16px 16px 32px}
 .card small{display:block;margin-top:4px;opacity:.7;font-size:13px}
 .card.off{opacity:.55}
 details{margin-top:20px;background:#fffdf9;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.6}
+#tb{display:none;align-items:center;gap:12px;background:#fffdf9;border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(74,44,29,.12)}
+#tb.on{display:flex}
+#tb p{flex:1}
+#tb button{flex:none;background:var(--nau);color:#fff7ea;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+#tb button:disabled{opacity:.6}
+#tb button[hidden]{display:none}
 summary{font-weight:600;cursor:pointer}
 #view{position:fixed;inset:0;background:var(--sua);display:none;flex-direction:column}
 #view.on{display:flex}
@@ -45,6 +51,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <div><h1>Nội bộ Núi Trúc</h1><p id="today"></p></div>
 </div></header>
 <main class="wrap">
+  <div id="tb"><p id="tbchu" role="status"></p><button id="tbnut">Bật</button></div>
   <div class="grid" id="grid"></div>
   <details><summary>📲 Cài app lên điện thoại</summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
@@ -77,6 +84,49 @@ $('back').onclick=()=>history.back();
 $('reload').onclick=()=>{$('frame').src=$('ext').href};
 onpopstate=close_;
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Thông báo điện thoại khi NVL sắp hết hạn
+const TB=APPS.find(a=>a.thongbao&&a.link);
+const tbHien=(chu,nut)=>{$('tb').classList.add('on');$('tbchu').textContent=chu;$('tbnut').hidden=!nut};
+const tbGoi=o=>fetch(TB.link,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(r=>{if(!r.ok)throw Error('Máy chủ từ chối');return r});
+async function tbDangKy(){
+  const reg=await navigator.serviceWorker.ready;
+  let s=await reg.pushManager.getSubscription();
+  if(!s){
+    const {khoa}=await tbGoi({type:'khoa'});
+    const b=atob(khoa.replace(/-/g,'+').replace(/_/g,'/'));
+    s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(b,c=>c.charCodeAt(0))});
+  }
+  await tbGoi({type:'dangky',sub:s.toJSON()});
+}
+if(TB){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const caiRoi=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const moi='🔔 Bật thông báo để điện thoại báo trước khi NVL hết hạn 30 phút.';
+  const chan='🔕 Thông báo đang bị chặn. Vào Cài đặt của điện thoại, tìm app Núi Trúc và cho phép thông báo.';
+  if(ios&&!caiRoi)tbHien('🔔 Để nhận thông báo NVL sắp hết hạn, hãy thêm app vào màn hình chính (xem cách cài bên dưới) rồi mở từ đó.');
+  else if('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window){
+    if(Notification.permission==='denied')tbHien(chan);
+    else if(Notification.permission==='default')tbHien(moi,true);
+    else tbDangKy().catch(()=>tbHien('🔔 Máy này chưa đăng ký được thông báo.',true)); // mỗi lần mở app thì xác nhận lại
+  }
+  $('tbnut').onclick=async()=>{
+    $('tbnut').disabled=true;
+    try{
+      const q=await Notification.requestPermission();
+      if(q==='denied')tbHien(chan);
+      else if(q==='granted'){
+        tbHien('Đang bật thông báo…');
+        await tbDangKy();
+        tbHien('✅ Đã bật thông báo trên máy này.');
+      }
+    }catch(e){tbHien('Chưa bật được thông báo. Kiểm tra mạng rồi bấm Bật lại.',true)}
+    $('tbnut').disabled=false;
+  };
+  const moHSD=()=>{if($('view').classList.contains('on')){$('title').textContent=TB.ten;$('ext').href=$('frame').src=TB.link}else open_(TB)};
+  if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='thongbao')moHSD()});
+  if(location.hash==='#thongbao'){history.replaceState(null,'','./');moHSD()}
+}
 </script>
 </body>
 </html>

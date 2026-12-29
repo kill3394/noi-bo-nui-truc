@@ -8,3 +8,16 @@ self.addEventListener('fetch',e=>{
     return res;
   }).catch(()=>caches.match(r)));
 });
+// Thông báo điện thoại
+self.addEventListener('push',e=>{
+  let t={};try{t=e.data.json()}catch(_){}
+  e.waitUntil(self.registration.showNotification(t.title||'⏰ Có NVL sắp hết hạn',{body:t.body||'Mở Kiểm soát HSD để xem.',tag:t.tag,icon:'icon-192.png'}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
+    const c=l.find(x=>x.url.startsWith(self.registration.scope));
+    if(!c)return clients.openWindow('./#thongbao');
+    c.postMessage('thongbao');return c.focus();
+  }));
+});
