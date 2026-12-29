@@ -57,6 +57,19 @@ adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb she
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 15
 # Màn hình Bạn là ai: chọn tên đầu tiên trong danh sách, chỉ lưu trên máy ảo
 for _ in 1 2 3 4 5 6 7 8; do co 'Bạn là ai' >/dev/null; NUT=$(grep -o '<node[^>]*class="android.widget.Button"' "$R/u.xml" | wc -l); [ "$NUT" -gt 5 ] && break; sleep 3; done
+# Ảnh thu nhỏ 24 lần: thấy có hàng nút tên hay không mà không đọc được tên
+adb exec-out screencap > "$R/man.raw"; python3 - "$R" <<'PY'
+import struct,sys
+d=open(sys.argv[1]+'/man.raw','rb').read(); w,h=struct.unpack('<2I',d[:8]); d=d[len(d)-w*h*4:]; k=24
+o=bytearray()
+for y in range(h//k):
+    for x in range(w//k):
+        for c in range(3): o.append(sum(d[((y*k+j)*w+x*k+i)*4+c] for j in range(0,k,3) for i in range(0,k,3))//64)
+open(sys.argv[1]+'/b5-ban-la-ai.ppm','wb').write(b'P6 %d %d 255\n'%(w//k,h//k)+o)
+PY
+rm -f "$R/man.raw" "$R/u.xml"; timeout 25 adb shell uiautomator dump /sdcard/u2.xml 2>&1 | tr -d '\r' | tail -1 | cut -c1-120
+adb pull -q /sdcard/u2.xml "$R/u.xml" >/dev/null 2>&1 && NUT=$(grep -o '<node[^>]*class="android.widget.Button"' "$R/u.xml" | wc -l)
+grep -oE 'Đang tải danh sách|Chưa tải được danh sách|Bạn là ai|Bù nhìn' "$R/u.xml" 2>/dev/null | sort | uniq -c
 echo "Màn hình Bạn là ai: $NUT nút"; xet "bản thật hiện danh sách tên" "$([ "$NUT" -gt 5 ] && echo co)" co
 python3 - "$R/u.xml" <<'PY' | xargs -r adb shell input tap
 import re,sys
