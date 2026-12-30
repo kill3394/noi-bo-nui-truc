@@ -77,11 +77,29 @@ function temKq(x,v){
   var u=anhE(x.u),k=ANH.kiem[x.u],nut='<button type="button" data-kiem="'+u+'" data-ma="'+anhE(v.m)+'">'+(x.c?'Check lại':'Check tem')+'</button>';
   if(k===1)return '<div class="kq">'+temNhan(x)+'</div>';
   var h='<div class="kq">'+(typeof k==='string'?'<p class="bad">Chưa check được: '+anhE(k)+'</p>':'');
-  if(!x.c)return h+nut+'</div>';
-  var d=temCt(x);h+=temNhan(x,v.ex)+(d.ai&&/^(Đúng|Sai)$/.test(x.c)?'<small>'+anhE(d.ai)+' chốt</small>':'');
-  h+='<ul>'+(d.x||[]).map(function(r){var c=r[1]==='ok'||r[1]==='xem'?r[1]:'mat';return '<li class="'+c+'"><i aria-hidden="true">'+TEMI[c]+'</i><b>'+anhE(r[0])+'</b><span>'+anhE(r[2])+'</span></li>'}).join('')+'</ul><p class="ghi">? là dòng máy không đọc chắc, bạn so bằng mắt.</p>';
+  if(!x.c)return h+'<div class="kqb">'+nut+'</div></div>';
+  h+='<ul>'+(temCt(x).x||[]).map(function(r){var c=r[1]==='ok'||r[1]==='xem'?r[1]:'mat';return '<li class="'+c+'"><i aria-hidden="true">'+TEMI[c]+'</i><b>'+anhE(r[0])+'</b><span>'+anhE(r[2])+'</span></li>'}).join('')+'</ul>';
   return h+'<div class="kqb"><button type="button" class="dg" data-chot="1" data-u="'+u+'" aria-pressed="'+(x.c==='Đúng')+'">✓ Tem đúng</button><button type="button" class="sa" data-chot="0" data-u="'+u+'" aria-pressed="'+(x.c==='Sai')+'">✕ Tem sai</button>'+nut+'</div></div>';
 }
+// Mỗi tem có ảnh là một khung vừa một màn hình: tem trong app sát ảnh thật, phần check ngay dưới
+ANH.chon={};
+function hsdThe(v,it,so){
+  var n=v.a.length,i=ANH.chon[v.m];if(!(i>=0&&i<n))i=n-1;
+  var x=v.a[i],o=temCt(x).o,ai=/^(Đúng|Sai)$/.test(x.c)&&temCt(x).ai;
+  return '<article class="the"><div class="thed"><span><b>'+so+'</b> · '+anhE(v.k)+' · dán '+fmt(v.l)+(v.s&&v.s!=='Đang dùng'?' · '+anhE(v.s):'')+'</span>'+temNhan(x,v.ex)+'</div>'+
+    '<div class="thec">'+tem({id:v.m,start:v.st,exp:v.ex,store:v.bq},it)+'<div class="thea" style="--r:'+(o?(o[2]*o[4]/o[3]).toFixed(3):'1.333')+'">'+anhO(v.m,v.t,x,i,1,o)+'<small>Chụp '+anhE(x.g)+(x.n?', '+anhE(x.n):'')+(ai?' · '+anhE(ai)+' chốt':'')+'</small></div></div>'+
+    (n>1?'<div class="then">'+v.a.map(function(y,j){return '<button type="button" data-chon="'+j+'" data-ma="'+anhE(v.m)+'" class="'+(j===i?'on':'')+'" aria-pressed="'+(j===i)+'">Ảnh '+(j+1)+' · '+anhE(y.g)+'</button>'}).join('')+'</div>':'')+temKq(x,v)+'</article>';
+}
+// Chia chiều cao còn lại của màn hình cho tem và ảnh. Chạy ngay sau khi vẽ, trước khi màn hình hiện
+function hsdVua(){
+  var l=[].slice.call(document.querySelectorAll('.the'));if(!l.length)return;
+  var t=$('top'),dau=getComputedStyle(t).position==='sticky'&&t.offsetWidth>innerWidth*.6?t.offsetHeight:0,H=innerHeight-dau-20;
+  document.documentElement.style.setProperty('--dau',dau+'px');
+  l.forEach(function(c){c.style.minHeight='0';c.style.setProperty('--ph','100px')});
+  var d=l.map(function(c){var doc=getComputedStyle(c.querySelector('.thec')).flexDirection==='column'?2:1;return Math.max(doc>1?96:150,Math.min(doc>1?230:330,(H-c.offsetHeight)/doc+100))});
+  l.forEach(function(c,i){c.style.setProperty('--ph',Math.floor(d[i])+'px');c.style.minHeight=H+'px'});
+}
+addEventListener('resize',hsdVua);
 ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};
 var THU=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
 function hsdNgay(ng){var d=ng.split('-');return new Date(+d[0],d[1]-1,+d[2])}
@@ -146,15 +164,15 @@ function anhBCHSD(){
   h+=anhLocBar([['all','Tất cả',o.length],['co','Có ảnh',o.filter(function(v){return v.a.length}).length],['ko','Chưa có ảnh',o.filter(function(v){return !v.a.length}).length],['xem','Tem cần xem',o.filter(can).length]]);
   var chua=0;o.forEach(function(v){v.a.forEach(function(x){if(!x.c&&!ANH.kiem[x.u])chua++})});
   if(chua)h+='<p><button type="button" class="kht" data-kiemhet="1">Check '+chua+' ảnh chưa check</button></p>';
+  var tong=o.filter(function(v){return v.a.length&&qua(v)}).length,thu=0;Promise.resolve().then(hsdVua);
   function nhom(l0,H){return khu.map(function(k){
     var l=l0.filter(function(v){return v.k===k}).sort(function(x,y){return !x.a.length-!y.a.length||x.l-y.l});if(!l.length)return '';
-    return '<'+H+'>📍 '+anhE(k)+' ('+l.length+' tem)</'+H+'><div class="temg">'+l.map(function(v){
+    return '<'+H+'>📍 '+anhE(k)+' ('+l.length+' tem)</'+H+'>'+l.map(function(v,i){
       var it=D.items.filter(function(i){return i.key===v.key})[0]||D.items.filter(function(i){return i.name===v.t})[0]||{hsd:'',note:''};
       it=Object.assign({},it,{name:v.t,area:v.k,key:v.key});ANH.viec[v.m]={ten:v.t,khu:v.k,ngay:''};
-      var n=v.a.length;
-      return '<article>'+tem({id:v.m,start:v.st,exp:v.ex,store:v.bq},it)+'<small class="td">Dán lúc '+fmt(v.l)+(v.s&&v.s!=='Đang dùng'?' · '+anhE(v.s):'')+'</small>'+
-        (n?v.a.map(function(x,i){return '<div class="anhc">'+anhO(v.m,v.t,x,i,n,temCt(x).o)+'<small>Chụp '+anhE(x.g)+(x.n?', '+anhE(x.n):'')+' · bấm để xem cả ảnh</small>'+temKq(x,v)+'</div>'}).join(''):'<p class="chuaa">Chưa có ảnh</p>')+'</article>';
-    }).join('')+'</div>'}).join('')}
+      if(v.a.length)return hsdThe(v,it,++thu+'/'+tong);
+      return (!i||l[i-1].a.length?'<div class="temg">':'')+'<article>'+tem({id:v.m,start:v.st,exp:v.ex,store:v.bq},it)+'<small class="td">Dán lúc '+fmt(v.l)+(v.s&&v.s!=='Đang dùng'?' · '+anhE(v.s):'')+'</small><p class="chuaa">Chưa có ảnh</p></article>'+(i===l.length-1?'</div>':'');
+    }).join('')}).join('')}
   var hien=o.filter(qua);
   if(!thang)h+=nhom(hien,'h3')||'<p class="anhp">Không có tem nào trong nhóm này.</p>';
   else{
@@ -178,10 +196,11 @@ function hsdDoiThang(t){if(/^\d{4}-\d\d$/.test(t)&&t<=anhNay().slice(0,7)){ANH.t
 document.addEventListener('click',function(e){var n=e.target.closest&&e.target.closest('[data-ng]');if(n)ANH.ngay=n.dataset.ng},true);
 document.addEventListener('change',function(e){if(e.target.classList&&e.target.classList.contains('anh-ngay-thang')){var v=e.target.value;e.target.blur();hsdDoiThang(v)}});
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-kieu],[data-thg],[data-ca],[data-mohet],[data-them],[data-taithang]');if(!b||b.disabled)return;
+  var b=e.target.closest&&e.target.closest('[data-kieu],[data-thg],[data-ca],[data-mohet],[data-them],[data-taithang],[data-chon]');if(!b||b.disabled)return;
   var s=b.dataset;
   if(s.kieu){if(s.kieu===ANH.kieu)return;ANH.kieu=s.kieu;ANH.loc=s.kieu==='thang'?'co':'all';ANH.so=40;if(s.kieu==='thang')ANH.thang=(ANH.ngay||anhNay()).slice(0,7)}
   else if(s.thg){var d=ANH.thang.split('-');return hsdDoiThang(s.thg==='0'?anhNay().slice(0,7):anhIso(new Date(+d[0],d[1]-1+ +s.thg,1)).slice(0,7))}
+  else if(s.chon)ANH.chon[s.ma]=+s.chon;
   else if(s.ca)ANH.ca=s.ca;
   else if(s.mohet)ANH.mohet[s.mohet]=!ANH.mohet[s.mohet];
   else if(s.them)ANH.so+=40;
