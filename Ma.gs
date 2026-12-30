@@ -42,6 +42,7 @@ function doPost(e) {
     else if (r.type === 'khoa') out = { ok: true, khoa: b64u_(tbKhoa_().pub) };
     else if (r.type === 'dangky') out = tbDangKy_(r.sub);
     else if (r.type === 'bunhin') out = buNhin_(r);
+    else if (/^tag/.test(r.type)) out = tag_(r); // phần TAG THÀNH VIÊN ở cuối file
   } catch (err) { console.error(err); }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -273,4 +274,59 @@ function bao() {
   if (!tin.tieuDe) return;
   const may = dong_('may');
   if (may.length) tbGui_(may, { title: tin.tieuDe, body: tin.noiDung });
+}
+
+// TAG THÀNH VIÊN, dùng chung cho mọi app con: nút @ ở thanh trên của app tổng gửi vào đây, trang chủ hỏi ở đây để hiện popup cho người được tag.
+// Lưu ở tab "Tag" của Sheet này, tự xoá sau 14 ngày. Tag ẩn tên thì máy chủ không ghi người gửi.
+const TAG_HAN = 14 * 864e5, TAG_DAI = 500, TAG_NGUOI = 60, TAG_TAT = 'Tất cả', TAG_BN = 'Bù nhìn', TAG_AN = 'Ai đó';
+TAB.tag = ['Tag', ['Mã', 'Lúc', 'Người tag', 'Tag ai', 'App', 'Nội dung', 'Đã xem']];
+
+const tagChu_ = (x, n) => String(x == null ? '' : x).normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, n);
+const tagDs_ = x => String(x).split('\n').filter(Boolean);
+// Tên người gọi; Bù nhìn phải có thẻ đúng. Trả '' nếu không hợp lệ
+function tagAi_(r) {
+  if (r.bn) return laBuNhin_(r.bn) ? TAG_BN : '';
+  const t = tagChu_(r.ten, 80);
+  return [TAG_TAT, TAG_BN, TAG_AN].indexOf(t) < 0 ? t : '';
+}
+function tag_(r) {
+  const ai = tagAi_(r);
+  if (!ai) return { ok: false, loi: 'Bạn hãy chọn lại tên ở trang chủ rồi thử lại.' };
+  return r.type === 'taggui' ? tagGui_(r, ai) : r.type === 'tagxem' ? tagXem_(r, ai) : { ok: false };
+}
+// { ma, tat, toi: [tên], app, chu, an }
+function tagGui_(r, ai) {
+  const ma = String(r.ma), app = tagChu_(r.app, 60), chu = String(r.chu || '').trim();
+  const toi = r.tat ? [TAG_TAT] : [...new Set((Array.isArray(r.toi) ? r.toi : []).map(x => tagChu_(x, 80)))].filter(x => x && x !== TAG_TAT && x !== ai);
+  if (!/^[a-z0-9-]{8,40}$/.test(ma) || !app) return { ok: false };
+  if (!toi.length || toi.length > TAG_NGUOI) return { ok: false, loi: 'Bạn chưa chọn người để tag.' };
+  if (chu.length > TAG_DAI) return { ok: false, loi: 'Lời nhắn dài quá ' + TAG_DAI + ' ký tự.' };
+  return khoa_(() => {
+    if (dong_('tag').some(x => x[0] === ma)) return { ok: true }; // gửi lại do mạng chậm
+    const c = CacheService.getScriptCache(), p = 't' + Math.floor(Date.now() / 6e4), n = Number(c.get(p)) || 0;
+    if (n >= MOI_PHUT) return { ok: false, loi: 'Đang có nhiều người gửi. Đợi một phút rồi gửi lại.' };
+    c.put(p, String(n + 1), 120);
+    xoaDong_('tag', (m, x) => new Date(x[1]).getTime() < Date.now() - TAG_HAN);
+    tab_('tag').appendRow([ma, new Date(), "'" + (r.an ? TAG_AN : ai), "'" + toi.join('\n'), "'" + app, "'" + chu, '']);
+    SpreadsheetApp.flush();
+    return { ok: true };
+  });
+}
+// Ghi nhận các tag vừa xem (da: [mã]) rồi trả các tag người này chưa xem, mới nhất trước
+function tagXem_(r, ai) {
+  const cua = x => { const t = tagDs_(x[3]); return t[0] === TAG_TAT ? x[2] !== ai : t.indexOf(ai) >= 0; };
+  const da = Array.isArray(r.da) ? r.da.slice(0, 100).map(String) : [];
+  if (da.length) khoa_(() => {
+    tab_('tag').getDataRange().getValues().forEach((x, i) => {
+      if (!i || da.indexOf(String(x[0])) < 0 || !cua(x)) return;
+      const xem = tagDs_(x[6]);
+      if (xem.indexOf(ai) < 0) tab_('tag').getRange(i + 1, 7).setValue("'" + xem.concat(ai).join('\n'));
+    });
+    SpreadsheetApp.flush();
+  });
+  return {
+    ok: true,
+    tag: dong_('tag').filter(x => cua(x) && tagDs_(x[6]).indexOf(ai) < 0 && !(new Date(x[1]).getTime() < Date.now() - TAG_HAN))
+      .map(x => ({ ma: String(x[0]), luc: new Date(x[1]).getTime(), tu: String(x[2]), tat: String(x[3]) === TAG_TAT, app: String(x[4]), chu: String(x[5]) })).reverse().slice(0, 30)
+  };
 }
