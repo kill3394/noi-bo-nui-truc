@@ -96,7 +96,7 @@ function hsdVua(){
   var t=$('top'),dau=getComputedStyle(t).position==='sticky'&&t.offsetWidth>innerWidth*.6?t.offsetHeight:0,H=innerHeight-dau-20;
   document.documentElement.style.setProperty('--dau',dau+'px');
   l.forEach(function(c){c.style.minHeight='0';c.style.setProperty('--ph','100px')});
-  var d=l.map(function(c){var doc=getComputedStyle(c.querySelector('.thec')).flexDirection==='column'?2:1;return Math.max(doc>1?96:150,Math.min(doc>1?230:330,(H-c.offsetHeight)/doc+100))});
+  var d=l.map(function(c){var doc=getComputedStyle(c.querySelector('.thec')).flexDirection==='column'?2:1;return Math.max(doc>1?96:150,Math.min(doc>1?230:480,(H-c.offsetHeight)/doc+100))});
   l.forEach(function(c,i){c.style.setProperty('--ph',Math.floor(d[i])+'px');c.style.minHeight=H+'px'});
 }
 addEventListener('resize',hsdVua);
