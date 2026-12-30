@@ -17,7 +17,7 @@
   ],
   [
    "(view==='help'?help():view==='ok'",
-   "(view==='help'?help():view==='bc'?anhBaoCao(null,'tem'):view==='ok'",
+   "(view==='help'?help():view==='bc'?anhBCHSD():view==='ok'",
    "tab báo cáo"
   ],
   [
@@ -32,13 +32,38 @@
   ],
   [
    "['🔄 Reset tem'",
-   "['Ảnh đối chiếu','Dưới mỗi tem đã dán có nút Chụp ảnh. Ảnh lưu theo ngày, xem lại ở tab Báo cáo ảnh (hình máy ảnh): chọn ngày để xem tem dán trong ngày có ảnh hay chưa.'],['🔄 Reset tem'",
+   "['Ảnh đối chiếu','Dưới mỗi tem đã dán có nút Chụp ảnh. Chụp gần, đủ sáng, thấy trọn tem. Ảnh lưu theo ngày, xem lại ở tab Báo cáo ảnh (hình máy ảnh), chia theo khu vực. Tem dùng hết hoặc huỷ bỏ thì ảnh đi kèm bị xoá.'],['Check tem','Chụp xong app tự so tem với ảnh: màu, ngày, giờ, tên. Dòng ! là khác với app, dòng ? là máy không đọc chắc, bạn so bằng mắt rồi bấm Tem đúng hoặc Tem sai.'],['🔄 Reset tem'",
    "hướng dẫn"
   ],
   [
    "function use(d){D=d;",
    "function use(d){D=d;setTimeout(function(){anhTaiTem(D.tags.map(function(t){return t.id}))},0);",
    "tải ảnh"
+  ],
+  [
+   "/sanaky/i.test(it.area)",
+   "/sanaky|^\\s*kho\\s*$/i.test(it.area)",
+   "chuyển khu kho"
+  ],
+  [
+   "Ở Tủ lạnh SANAKY, bấm nút",
+   "Ở Tủ lạnh SANAKY và Kho, bấm nút",
+   "hd chuyển"
+  ],
+  [
+   "Tem rời Sanaky và",
+   "Tem rời khu cũ và",
+   "hd chuyển 2"
+  ],
+  [
+   "if(a.type==='close'){D.tags=",
+   "if(a.type==='close'){anhBo(a.id);D.tags=",
+   "đóng tem"
+  ],
+  [
+   "+name+'?</b><div>",
+   "+name+'?'+(ANH.ds[t.id]?'<span class=\"xa\">Ảnh đi kèm cũng bị xoá.</span>':'')+'</b><div>",
+   "hỏi đóng"
   ]
  ],
  "cl": [

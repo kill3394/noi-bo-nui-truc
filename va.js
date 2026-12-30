@@ -13,6 +13,9 @@ window.vaAnh=function(s,app,css,js){
     s=mot(s,"  help:['#5cc8ff'","  bc:['#e0935a','#a4562a','#6b3414','<path d=\"M4 9.5h5.500L11.500 6h9l2 3.500H28a1.500 1.500 0 0 1 1.500 1.500v14A1.500 1.500 0 0 1 28 26.500H4A1.500 1.500 0 0 1 2.500 25V11A1.500 1.500 0 0 1 4 9.500z\"/>','<circle cx=\"16\" cy=\"17.500\" r=\"5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.200\"/>'],\n  help:['#5cc8ff'",'icon');
     s=mot(s,"['🔄 Reset tem'","['Ảnh đối chiếu','Dưới mỗi tem đã dán có nút Chụp ảnh. Chụp gần, đủ sáng, thấy trọn tem. Ảnh lưu theo ngày, xem lại ở tab Báo cáo ảnh (hình máy ảnh), chia theo khu vực. Tem dùng hết hoặc huỷ bỏ thì ảnh đi kèm bị xoá.'],['Check tem','Chụp xong app tự so tem với ảnh: màu, ngày, giờ, tên. Dòng ! là khác với app, dòng ? là máy không đọc chắc, bạn so bằng mắt rồi bấm Tem đúng hoặc Tem sai.'],['🔄 Reset tem'",'hướng dẫn');
     s=mot(s,"function use(d){D=d;","function use(d){D=d;setTimeout(function(){anhTaiTem(D.tags.map(function(t){return t.id}))},0);",'tải ảnh');
+    s=mot(s,"/sanaky/i.test(it.area)","/sanaky|^\\s*kho\\s*$/i.test(it.area)",'chuyển khu kho');
+    s=mot(s,"Ở Tủ lạnh SANAKY, bấm nút","Ở Tủ lạnh SANAKY và Kho, bấm nút",'hd chuyển');
+    s=mot(s,"Tem rời Sanaky và","Tem rời khu cũ và",'hd chuyển 2');
     s=mot(s,"if(a.type==='close'){D.tags=","if(a.type==='close'){anhBo(a.id);D.tags=",'đóng tem');
     s=mot(s,"+name+'?</b><div>","+name+'?'+(ANH.ds[t.id]?'<span class=\"xa\">Ảnh đi kèm cũng bị xoá.</span>':'')+'</b><div>",'hỏi đóng');
   }else{
