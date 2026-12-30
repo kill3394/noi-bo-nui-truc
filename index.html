@@ -282,7 +282,7 @@ addEventListener('message',e=>{
 });
 addEventListener('beforeunload',e=>{if(CHUA)e.preventDefault()});
 // Đổi trang trong khung mà không thêm bước lịch sử, để nút Trang chủ và nút lùi luôn về thẳng trang chủ
-let tagGiau=()=>{},tagXem=()=>{},tagMay=async()=>{}; // phần Tag thành viên bên dưới thay ba hàm này
+let tagDen='',tagGiau=()=>{},tagXem=()=>{},tagMay=async()=>{}; // phần Tag thành viên bên dưới thay ba hàm này
 function di(u){CHUA=sauDo=null;tagGiau();$('frame').contentWindow.location.replace(u)}
 function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('about:blank');tagXem()}
 function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on');history.pushState({app:1},'')}
@@ -355,6 +355,14 @@ if(NS){
       $('tagds').replaceChildren(them(nut('Tất cả mọi người',tat,()=>{tat=!tat;chonAi.clear()},'tat'),()=>tat),
         ...ds.concat('Bù nhìn').filter(t=>t!==laAi()).map(t=>them(nut(t,chonAi.has(t),()=>{tat=false;chonAi.delete(t)||chonAi.add(t)}),()=>chonAi.has(t))));
     };
+    const layDs=async()=>{if(ds.length)return;const r=await hoi(NS.link,{type:'nhansu'});if(!r.ok||!r.ten.length)throw 0;ds=r.ten};
+    // App con cho tag ngay trong bài: hỏi danh sách tên, và nhờ nhớ mã tag máy này vừa gửi để khỏi báo lại chính mình
+    const cuaToi=m=>{localStorage.setItem('tagcuatoi',JSON.stringify(doc_('tagcuatoi',[]).concat(m).slice(-50)));tagBaoMay()};
+    addEventListener('message',async e=>{
+      if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data)return;
+      if(e.data.nt==='tagcuatoi'&&/^[a-z0-9-]{8,40}$/.test(e.data.ma))cuaToi(e.data.ma);
+      else if(e.data.nt==='nhansu'){await layDs().catch(()=>{});e.source.postMessage({nt:'nhansu',ten:ds},e.origin)}
+    });
     $('tagnut').onclick=async()=>{
       if(!la)return mo(); // vào tạm thì phải chọn tên trước
       const a=app();if(!a)return;
@@ -363,7 +371,7 @@ if(NS){
       veDs();bao('');$('tag').hidden=false;nen(true);$('taghuy').focus();
       if(ds.length)return;
       bao('Đang tải danh sách nhân sự…');
-      try{const r=await hoi(NS.link,{type:'nhansu'});if(!r.ok||!r.ten.length)throw 0;ds=r.ten;veDs();bao('')}
+      try{await layDs();veDs();bao('')}
       catch(e){bao('Chưa tải được tên nhân sự. Bạn vẫn tag được tất cả, hoặc đóng rồi mở lại.',true)}
     };
     $('taghuy').onclick=()=>tagGiau();
@@ -373,7 +381,7 @@ if(NS){
       if(!tat&&!chonAi.size)return bao('Bạn chọn người cần tag nhé.',true);
       ma=ma||[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x+256).toString(16).slice(1)).join(''); // gửi lại vì mạng chậm thì giữ mã cũ để không bị tag hai lần
       const g=ma,an=!!a.gopy&&$('tagan').checked;
-      if(an)localStorage.setItem('tagcuatoi',JSON.stringify(doc_('tagcuatoi',[]).concat(g).slice(-50))),tagBaoMay(); // máy chủ không biết ai gửi, nên máy này tự nhớ để không báo lại chính mình
+      if(an)cuaToi(g); // máy chủ không biết ai gửi, nên máy này tự nhớ để không báo lại chính mình
       $('taggui').disabled=true;$('tagds').inert=$('tagchu').disabled=true;bao('Đang gửi…');
       try{
         const r=await hoi(YK.link,toi({type:'taggui',ma:g,tat,toi:[...chonAi],app:a.ten,chu:$('tagchu').value,an}));
@@ -414,7 +422,7 @@ if(NS){
         const li=document.createElement('li'),a=APPS.find(x=>x.link&&x.ten===t.app);
         for(const[k,v]of[['b',t.tu+(t.tat?' đã tag tất cả mọi người':' đã tag bạn')],['small',t.app+' · '+new Date(t.luc).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})],['p',t.chu]]){
           if(!v)continue;const e=document.createElement(k);e.textContent=v;li.append(e)}
-        if(a){const b=document.createElement('button');b.textContent='Mở '+a.ten;b.onclick=()=>{xem([t]);open_(a);hoiTag()};li.append(b)}
+        if(a){const b=document.createElement('button');b.textContent='Mở '+a.ten;b.onclick=()=>{xem([t]);open_(a);tagDen=a.gopy?t.ma:'';hoiTag()};li.append(b)}
         return li}));
       $('tagxong').onclick=()=>{xem(l);tagGiau();hoiTag()};
       if($('tagmoi').hidden){$('tagmoi').hidden=false;nen(true);$('tagxong').focus()}
@@ -491,7 +499,7 @@ if(YK){
   addEventListener('message',e=>{
     if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||$('ext').href!==YK.link)return;
     if(e.data.yk==='ghi')localStorage.setItem('ykluu',JSON.stringify(e.data.luu));
-    else if(e.data.yk==='lay')e.source.postMessage({yk:'luu',luu:JSON.parse(localStorage.getItem('ykluu')||'{}')},e.origin);
+    else if(e.data.yk==='lay')e.source.postMessage({yk:'luu',luu:JSON.parse(localStorage.getItem('ykluu')||'{}'),den:tagDen},e.origin),tagDen='';
   });
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='ykien')ykMo();else if(e.data==='ykmoi')ykXem();else if(e.data==='tag')tagVe();else if(e.data==='tagmoi')tagXem()});
   // Bấm vào thông báo tag thì về trang chủ, popup hiện ở đó
