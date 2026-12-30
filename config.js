@@ -17,7 +17,7 @@ window.APPS = [
     nhansu: true // app này đọc file Lịch làm, trả danh sách tên cho màn hình "Bạn là ai"
   },
   {
-    ten: "Chưng cầu dân ý",
+    ten: "Ném đá giấu tay",
     mota: "Góp ý ẩn danh và bình luận",
     icon: "ykien",
     link: "https://script.google.com/macros/s/AKfycbwLy-RHh1fgL9zuMBqnB00N5aoeWn-lZrNVUY5MGu0v-axQOoFJlcTAAsq_f-cqk4Z63Q/exec",
