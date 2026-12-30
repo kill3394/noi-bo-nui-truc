@@ -66,6 +66,10 @@ function anhLuu(r) {
   anhTab_().appendRow(dong.map((x, i) => i < 2 ? "'" + x : x));
   const cache = CacheService.getScriptCache(), nho = String(r.nho || '');
   cache.put('anhf' + u, f.getId(), 21600);
+  if (ma.indexOf('/') > 0 && typeof bump_ === 'function') { // ảnh của checklist con: báo cho các máy khác tính lại tiến độ
+    const l = LockService.getScriptLock();
+    try { l.waitLock(10000); SpreadsheetApp.flush(); bump_(); } catch (e) { console.error(e); } finally { l.releaseLock(); }
+  }
   if (nho.length < 9e4 && /^\/9j\/[A-Za-z0-9+\/]+=*$/.test(nho)) cache.put('anhn' + u, nho, 21600);
   return anhGon_(dong);
 }

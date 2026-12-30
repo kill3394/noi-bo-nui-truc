@@ -43,6 +43,18 @@ window.vaAnh=function(s,app,css,js){
     s=mot(s,"if(S.mt==='rank')return rankPage();","if(S.mt==='rank')return rankPage()+anhBCCL();",'báo cáo điện thoại');
     s=mot(s,"S.tab==='r'?rankPage():","S.tab==='r'?rankPage()+anhBCCL():",'báo cáo máy tính');
     s=mot(s,"  onlShow();\n  $('sv').innerHTML","  onlShow();setTimeout(anhTaiCL,0);\n  $('sv').innerHTML",'tải ảnh');
+    // Lưu ý đổi thành checklist con (2026-12-30)
+    s=cat(s,"function noteState(k,typed){","  paintNote(k);poll(true);renderSoon();\n}\n",'bỏ lưu ý');
+    s=mot(s,"<div class=\"r\">${why}</div>${noteH(x)}${anhCL(x)}</div>`","<div class=\"r\">${why}</div>${conH(x)}${anhCL(x)}</div>`",'con máy tính');
+    s=mot(s,"</div>${noteH(x)}<div class=\"ms\">","</div>${conH(x)}<div class=\"ms\">",'con điện thoại');
+    s=mot(s,"  return out.sort((x,y)=>x.s.a-y.s.a||","  out.forEach(conTinh);\n  return out.sort((x,y)=>x.s.a-y.s.a||",'tính con');
+    s=mot(s,"  if(D.ns!==undefined){saveNote(D.ns,b.closest('.nbox').querySelector('input').value);return}\n","  if(conBam(b))return;\n",'bấm con');
+    s=cat(s,"$('view').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.n;","saveNote(k,e.target.value)});\n",'bỏ change');
+    s=cat(s,"$('view').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.n;","paintNote(k,e.target.value)}});\n",'bỏ input');
+    s=mot(s,"if(D.k){const x=dayItems(d).find(y=>y.k===D.k);put(","if(D.k){const x=dayItems(d).find(y=>y.k===D.k);if(x&&x.thieu){conBao(x);return}put(",'chặn tick');
+    s=mot(s,"all=its.every(x=>x.ok);its.forEach(x=>put(x.k,{ok:!all,why:all?x.why:''},1));render();return}","all=its.every(x=>x.ok),th=its.filter(x=>x.thieu);its.forEach(x=>{if(!x.thieu)put(x.k,{ok:!all,why:all?x.why:''},1)});if(th.length)msg(th.length+' việc còn ý checklist con chưa có ảnh nên chưa hoàn thành được.');render();return}",'chặn tick cả khu');
+    s=mot(s,"(ngày đã khóa hoặc mất kết nối)","(ngày đã khóa, còn ý checklist con chưa có ảnh hoặc mất kết nối)",'báo lưu');
+    s=mot(s,"{S.notes=nt;renderSoon()}","{S.notes=nt;renderSoon()}\n      const cn={};(st.con||[]).forEach(m=>{cn[m]=1});if(JSON.stringify(cn)!==JSON.stringify(S.con||{})){S.con=cn;renderSoon()}",'nhận ảnh con');
   }
   return s;
 };

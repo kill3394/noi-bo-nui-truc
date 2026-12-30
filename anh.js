@@ -9,17 +9,18 @@ function anhGoi(ten,args,ok,bad){
   var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){bad(e&&e.message?e:new Error(String(e)))});
   r[ten].apply(r,args);
 }
-function anhVe(){if(typeof render==='function')render()}
+function anhVe(){if(typeof renderSoon==='function')renderSoon();else if(typeof render==='function')render()}
 addEventListener('message',function(e){
   if(e.source!==top||['https://so2nuitruc.github.io','https://kill3394.github.io'].indexOf(e.origin)<0||!e.data||e.data.nt!=='ai')return;
   ANH.nguoi=String(e.data.ten||(e.data.bn?'Bù nhìn':''));
 });
 
-function anhNut(ma,ten,khu,ngay,khoa){
+// nhieu: thêm nút chọn nhiều ảnh cùng lúc từ máy
+function anhNut(ma,ten,khu,ngay,khoa,nhieu){
   ANH.viec[ma]={ten:ten,khu:khu,ngay:ngay||''};
   var l=ANH.ds[ma]||[],g=ANH.gui[ma]||[],m=anhE(ma),h='',loi=g.filter(function(x){return x.tt==='loi'}).length,cho=g.length-loi;
   if(l.length)h+='<button type="button" class="co" data-anh="xem" data-ma="'+m+'">'+ANHI+'Xem '+(l.length>1?l.length+' ảnh':'ảnh')+' · '+anhE(l[l.length-1].g)+'</button>';
-  if(!khoa&&l.length+g.length<20)h+='<button type="button" data-anh="chup" data-ma="'+m+'" aria-label="Chụp ảnh '+anhE(ten)+'">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>';
+  if(!khoa&&l.length+g.length<20)h+='<button type="button" data-anh="chup" data-ma="'+m+'" aria-label="Chụp ảnh '+anhE(ten)+'">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>'+(nhieu?'<button type="button" data-anh="chon" data-ma="'+m+'" aria-label="Chọn nhiều ảnh '+anhE(ten)+'">Chọn nhiều ảnh</button>':'');
   if(cho)h+='<span role="status">Đang lưu '+(cho>1?cho+' ảnh':'ảnh')+'…</span>';
   if(loi)h+='<button type="button" class="loi" data-anh="lai" data-ma="'+m+'">'+ANHI+(loi>1?loi+' ảnh':'')+' Chưa lưu được, gửi lại</button>';
   if(typeof anhThem==='function')h+=anhThem(ma,l);
@@ -42,10 +43,18 @@ function anhUrl(b64){
   return URL.createObjectURL(new Blob([a],{type:'image/jpeg'}));
 }
 function anhBao(t){var m=document.getElementById('msg');if(m){m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent=''},7000)}}
-function anhChon(f){
-  var ma=ANH.dang,v=ANH.viec[ma];if(!f||!v)return;
+// Nhiều ảnh một lúc: chỉ nhận ảnh chụp đúng ngày của việc, thu nhỏ lần lượt từng tấm cho nhẹ máy
+function anhChonNhieu(fs){
+  var ma=ANH.dang,v=ANH.viec[ma];fs=[].slice.call(fs||[]);if(!v||!fs.length)return;
+  var ng=v.ngay||anhNay(),dung=fs.filter(function(f){return !f.lastModified||anhIso(new Date(f.lastModified))===ng}),con=20-(ANH.ds[ma]||[]).length-(ANH.gui[ma]||[]).length,bo=fs.length-dung.length;
+  if(bo)anhBao(bo+' ảnh không chụp đúng ngày '+ng.slice(8)+'/'+ng.slice(5,7)+' nên không được nhận.');
+  else if(dung.length>con)anhBao('Mỗi ý tối đa 20 ảnh, chỉ lấy '+Math.max(0,con)+' ảnh đầu.');
+  dung.slice(0,Math.max(0,con)).reduce(function(p,f){return p.then(function(){return anhChon(f,ma)})},Promise.resolve());
+}
+function anhChon(f,ma){
+  ma=ma||ANH.dang;var v=ANH.viec[ma];if(!f||!v)return;
   var g={tt:'mo'};(ANH.gui[ma]=ANH.gui[ma]||[]).push(g);anhVe();
-  anhMo(f).then(function(bm){
+  return anhMo(f).then(function(bm){
     var a=anhThu(bm,1280,.62);if(a.length>6e5)a=anhThu(bm,1024,.5);
     var u='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'0000';
     g.r={u:u,ma:ma,ten:v.ten,khu:v.khu,ngay:v.ngay,nguoi:ANH.nguoi,anh:a,nho:anhThu(bm,400,.55)};
@@ -181,6 +190,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-anh]');if(!b||b.disabled)return;
   var a=b.dataset.anh,ma=b.dataset.ma;
   if(a==='chup'){ANH.dang=ma;var f=document.getElementById('anhf');f.value='';f.click()}
+  else if(a==='chon'){ANH.dang=ma;var fn=document.getElementById('anhfn');if(!fn){fn=document.createElement('input');fn.type='file';fn.id='anhfn';fn.accept='image/*';fn.multiple=true;fn.hidden=true;document.body.appendChild(fn)}fn.value='';fn.click()}
   else if(a==='lai'){(ANH.gui[ma]||[]).forEach(function(x){if(x.tt==='loi')x.tt='cho'});anhGui()}
   else if(a==='xem')anhMoXem(ma);
   else if(a==='xembc')anhMoXem(ma,((ANH.bc[ANH.ngay]||{}).anh||[]).filter(function(x){return x.m===ma}),+b.dataset.i);
@@ -194,6 +204,7 @@ document.addEventListener('click',function(e){
 function anhDoi(n){if(n&&n<=anhNay())ANH.ngay=n;anhVe()}
 document.addEventListener('change',function(e){
   if(e.target.id==='anhf')return anhChon(e.target.files[0]);
+  if(e.target.id==='anhfn')return anhChonNhieu(e.target.files);
   if(e.target.classList&&e.target.classList.contains('anh-ngay')){var v=e.target.value;e.target.blur();anhDoi(v)}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ANH.xem){ANH.xem=null;anhVeXem()}});
