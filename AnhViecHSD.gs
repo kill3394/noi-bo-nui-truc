@@ -53,7 +53,10 @@ function anhKiem(r) {
   const mau = r.mau === 0 || (r.mau > 0 && r.mau < 7) ? Number(r.mau) : -1;
   // chỗ của tem trong ảnh [trái, trên, rộng, cao, tỉ lệ ảnh], để báo cáo phóng đúng vào tem
   const o = Array.isArray(r.o) && r.o.length === 5 && r.o.every(v => typeof v === 'number' && v >= 0 && v < 10) && r.o[2] && r.o[3] && r.o[4] ? r.o.map(v => Math.round(v * 1e4) / 1e4) : null;
-  const kq = temSo_(chu, { ten: String(t[2]), start: new Date(t[4]).getTime(), exp: new Date(t[5]).getTime(), store: String(t[6]), hsd: it.hsd, note: it.note || '' }, mau, items.map(i => i.name));
+  const that = { ten: String(t[2]), start: new Date(t[4]).getTime(), exp: new Date(t[5]).getTime(), store: String(t[6]), hsd: it.hsd, note: it.note || '' }, tens = items.map(i => i.name);
+  let kq = temSo_(chu, that, mau, tens);
+  // Ảnh cắt sát chưa khớp hết thì đọc thêm cả tấm, dòng nào một lần đọc khớp là khớp
+  if (chu !== null && r.tem && kq.c !== 'Khớp') try { kq = temGop_(kq, temSo_(temDoc_(DriveApp.getFileById(dong[8]).getBlob()), that, mau, tens)); } catch (e) { console.error(e); }
   return anhGhiKq_(u, kq.c, Object.assign({ x: kq.x, e: new Date(t[5]).getTime() }, o ? { o: o } : {}));
 }
 // Người xem chốt lại: dung = true (tem đúng) hoặc false (tem sai)
@@ -84,6 +87,11 @@ function temDoc_(blob) {
   } finally { try { Drive.Files.remove(f.id); } catch (e) { console.error(e); } }
 }
 
+function temGop_(a, b) {
+  const x = a.x.map((d, i) => { const e = b.x[i]; return d[1] === 'ok' ? d : e[1] === 'ok' ? e : d[1] === 'xem' ? d : e[1] === 'xem' ? e : d[2].length >= e[2].length ? d : e; });
+  return { c: temChung_(x), x: x };
+}
+const temChung_ = x => x.some(d => d[1] === 'xem') ? 'Cần xem lại' : x.some(d => d[1] === 'mat' && /^(Màu tem|Ngày bắt đầu|Hạn đến)$/.test(d[0])) ? 'Chưa đọc đủ' : 'Khớp';
 const TEM_MAU = ['đỏ', 'xanh da trời', 'xanh lá', 'tím', 'hồng', 'cam', 'vàng'];
 const temThu_ = k => k ? 'Thứ ' + (k + 1) : 'Chủ nhật';
 const temTron_ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
@@ -113,10 +121,11 @@ function temSo_(chu, t, mau, tens) {
   s = s.replace(/\b([012g]?[0-9g]) ?(?:h(?: ?([0-5]\d)(?!\d| ?[.\/\-,] ?\d))?|: ?([0-5]\d)(?!\d))/g, (m, h, p, p2) => { h = Number(h.replace(/g/g, '9')); if (h < 24) gio.push(h * 60 + Number(p || p2 || 0)); return ' '; });
   s = s.replace(/(\d{1,2}) ?[.\/\-,] ?(\d{1,2})(?: ?[.\/\-,] ?(\d{4}|\d{2}))?(?!\d)/g, (m, d, th) => { if (d > 0 && d < 32 && th > 0 && th < 13) ngay.push(('0' + Number(d)).slice(-2) + '/' + ('0' + Number(th)).slice(-2)); return ' '; });
   const nb = [f(bd, 'dd/MM'), f(t.start, 'dd/MM')], ne = f(t.exp, 'dd/MM');
+  const gan = d => { const p = d.split('/').map(Number), n = Number(f(t.exp, 'yyyy')); return [n - 1, n, n + 1].some(y => { const c = new Date(y, p[1] - 1, p[0]).getTime(); return c > t.start - 45 * 864e5 && c < t.exp + 45 * 864e5; }); };
   const soNgay = (ten, can, dau) => {
     if (ngay.some(d => can.indexOf(d) >= 0)) return [ten, 'ok', can[0]];
-    const kia = dau ? [ne] : nb, la = ngay.filter(d => kia.indexOf(d) < 0);
-    if (la.length || ngay.length > 1) return [ten, 'xem', 'Đọc được ' + (la.length ? (dau ? la[0] : la[la.length - 1]) : ngay[0]) + ', đúng phải là ' + can[0]];
+    const kia = dau ? [ne] : nb, la = ngay.filter(d => kia.indexOf(d) < 0 && gan(d));
+    if (la.length || ngay.filter(gan).length > 1) return [ten, ngay.filter(gan).length > 1 ? 'xem' : 'mat', 'Đọc được ' + (la.length ? (dau ? la[0] : la[la.length - 1]) : ngay[0]) + ', đúng phải là ' + can[0]];
     return [ten, 'mat', 'Đúng phải là ' + can[0]];
   };
   x.push(soNgay('Ngày bắt đầu', nb, true), soNgay('Hạn đến', [ne], false));
@@ -128,15 +137,15 @@ function temSo_(chu, t, mau, tens) {
   }
   // 3. Tên: nhân viên hay viết tắt nên chỉ báo khác khi đọc ra rõ tên một món khác
   const tach = n => temTron_(n).replace(/\(.*?\)/g, ' ').split(/[^a-z]+/).filter(w => w.length > 2);
-  const tu = s.replace(/\b(thuong|lanh|dong)\b/g, ' ').split(/[^a-z]+/).filter(w => w.length > 2 && !/^th[a-z]?$/.test(w));
+  const tu = s.replace(/\b(thuong|lanh|dong)\b/g, ' ').split(/[^a-z]+/).filter(w => w.length > 2 && !/^(th[a-z]?|han|den|bat|dau|dung|s[a-z]{0,4}ng|thy?[a-z]*ng|lan|don)$/.test(w));
   const cua = tach(t.ten), khac = {}, dem = {};
   (tens || []).filter((n, i, l) => l.indexOf(n) === i).forEach(n => tach(n).forEach(w => { dem[w] = (dem[w] || 0) + 1; if (cua.indexOf(w) < 0) khac[w] = n; }));
   const trung = cua.filter(w => tu.some(v => temGan_(v, w))), la = tu.filter(v => !cua.some(w => temGan_(v, w)) && khac[v]);
   const ro = trung.length === cua.length || trung.some(w => (dem[w] || 0) < 3);
-  if (la.length) x.push(['Tên', trung.length && ro ? 'mat' : 'xem', 'Đọc được "' + tu.slice(0, 6).join(' ') + '", đúng phải là ' + t.ten]);
+  const monKhac = !ro && (tens || []).some(n => { const w = tach(n); return w.length > 1 && w.some(y => cua.indexOf(y) < 0) && w.every(y => tu.some(v => temGan_(v, y))); });
+  if (la.length) x.push(['Tên', monKhac ? 'xem' : 'mat', 'Đọc được "' + tu.slice(0, 6).join(' ') + '", đúng phải là ' + t.ten]);
   else if (trung.length && ro) x.push(['Tên', 'ok', t.ten]);
   else x.push(['Tên', 'mat', (tu.length ? 'Đọc được "' + tu.slice(0, 6).join(' ') + '", đ' : 'Đ') + 'úng phải là ' + t.ten]);
   x.push(['Bảo quản', 'mat', 'Phải tick một ô: ' + t.store]);
-  const thieu = x.some(d => d[1] === 'mat' && d[0] !== 'Giờ' && d[0] !== 'Tên' && d[0] !== 'Bảo quản');
-  return { c: x.some(d => d[1] === 'xem') ? 'Cần xem lại' : !co || thieu ? 'Chưa đọc đủ' : 'Khớp', x: x };
+  return { c: temChung_(x), x: x };
 }
