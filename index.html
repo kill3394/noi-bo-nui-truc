@@ -141,6 +141,31 @@ details p{margin-top:10px}
 #ai #aimk p{flex-basis:100%;margin:0;color:#c4160c}
 #ai .phu{width:100%;margin-bottom:10px;background:#f3e3cc;font-weight:400;text-align:center;box-shadow:none}
 iframe{flex:1;width:100%;border:0;background:#fff}
+/* Tag thành viên: nút @ trong mọi app con (#tag) và popup ở trang chủ (#tagmoi) */
+@media(max-width:480px){#bar{gap:6px;padding-left:8px;padding-right:8px}#bar #back{padding:0 10px 0 8px;font-size:14px;gap:5px}#title{font-size:13px}}
+.hop{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:rgba(59,34,23,.6)}
+.hop[hidden],.hop [hidden]{display:none!important}
+.hop>div{display:flex;flex-direction:column;width:100%;max-width:440px;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:var(--sua);border-radius:24px;padding:20px 18px 18px;overflow:auto}
+.hop h2{font-size:20px;line-height:1.3;margin-bottom:12px}
+.hop button{border:0;border-radius:14px;padding:12px 14px;min-height:46px;font:inherit;font-weight:600;color:inherit;background:#f3e3cc;cursor:pointer}
+.hop button:disabled{opacity:.55}
+.hop .chinh{background:var(--nau);color:#fff7ea}
+#tagds{display:flex;flex-wrap:wrap;gap:8px}
+#tagds button{background:#fffdf9;border-radius:99px;font-size:14px;min-height:44px;padding:9px 15px;box-shadow:0 2px 8px rgba(74,44,29,.12)}
+#tagds button[aria-pressed=true]{background:var(--nau);color:#fff7ea}
+#tagds .tat{flex-basis:100%}
+#tagchu{width:100%;min-height:84px;flex:none;margin-top:14px;border:1px solid #d9c5a8;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;color:inherit;background:#fff;resize:vertical}
+#tagannhan{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;cursor:pointer}
+#tagannhan input{width:22px;height:22px;accent-color:var(--nau)}
+#tagbao{font-size:14px;line-height:1.45}#tagbao:not(:empty){margin-top:10px}
+#tagbao.loi{color:#c4160c}
+#tag .nut{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
+#tagmoi ul{list-style:none;display:grid;gap:10px;margin-bottom:14px}
+#tagmoi li{background:#fffdf9;border-radius:18px;padding:14px 16px;box-shadow:0 4px 12px rgba(74,44,29,.12)}
+#tagmoi li b{display:block;font-size:16px}
+#tagmoi li small{display:block;color:#7b5f4e;font-size:13px;margin-top:2px}
+#tagmoi li p{margin-top:8px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#tagmoi li button{margin-top:12px;width:100%}
 </style>
 </head>
 <body>
@@ -153,6 +178,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 <symbol id="i-nha" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/></symbol>
 <symbol id="i-tai" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5v5h-5"/></symbol>
 <symbol id="i-ngoai" viewBox="0 0 24 24"><path d="M13.5 4H20v6.5M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.800"/><path d="M15.800 8.200v5.300a2.600 2.600 0 0 0 5.200 0V12a9 9 0 1 0-3.600 7.200"/></symbol>
 <symbol id="i-baothuc" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M2.5 6.5l3.5-3M21.5 6.5l-3.5-3"/></symbol>
 <linearGradient id="m-hsd" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f79a45"/><stop offset="1" stop-color="#dd5a1f"/></linearGradient>
 <linearGradient id="m-vesinh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#33b8a2"/><stop offset="1" stop-color="#0d776f"/></linearGradient>
@@ -202,6 +228,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <div id="bar">
     <button id="back" aria-label="Về trang chủ"><svg class="i" aria-hidden="true"><use href="#i-nha"/></svg>Trang chủ</button>
     <div id="title"></div>
+    <button id="tagnut" aria-label="Tag thành viên" hidden><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg></button>
     <button id="reload" aria-label="Tải lại"><svg class="i" aria-hidden="true"><use href="#i-tai"/></svg></button>
     <a id="ext" target="_blank" rel="noopener" aria-label="Mở riêng"><svg class="i" aria-hidden="true"><use href="#i-ngoai"/></svg></a>
   </div>
@@ -209,7 +236,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 </section>
 <section id="ai" role="dialog" aria-modal="true" aria-labelledby="aiten" hidden><div class="wrap">
   <h2 id="aiten">Bạn là ai?</h2>
-  <p>Chọn tên của bạn một lần, app nhớ trên máy này. Tên được dùng khi bạn làm checklist vệ sinh và khi bạn chọn Hiện tên lúc bình luận. Ý kiến trong Ném đá giấu tay vẫn luôn ẩn danh.</p>
+  <p>Chọn tên của bạn một lần, app nhớ trên máy này. Tên được dùng khi bạn làm checklist vệ sinh, khi đồng nghiệp tag bạn và khi bạn chọn Hiện tên lúc bình luận. Ý kiến trong Ném đá giấu tay vẫn luôn ẩn danh.</p>
   <p id="aichu" role="status"></p>
   <div id="aids"></div>
   <button class="phu" id="ailai" hidden>Tải lại danh sách</button>
@@ -217,6 +244,17 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <button class="phu" id="aiql" aria-expanded="false" aria-controls="aimk"><img src="emoji/1f60f.webp" alt="">Bù nhìn</button>
   <form id="aimk" hidden><input type="password" id="aipin" autocomplete="off" aria-label="Mật khẩu Bù nhìn" placeholder="Mật khẩu"><button>Vào</button><p id="ailoi" role="alert"></p></form>
   <button class="phu" id="aidong" hidden>Quay lại</button>
+</div></section>
+<section id="tag" class="hop" role="dialog" aria-modal="true" aria-labelledby="tagten" hidden><div>
+  <h2 id="tagten"></h2>
+  <div id="tagds" role="group" aria-label="Người được tag"></div>
+  <textarea id="tagchu" maxlength="500" aria-label="Lời nhắn" placeholder="Lời nhắn, ví dụ: xem giúp tem ở tủ mát"></textarea>
+  <label id="tagannhan"><input type="checkbox" id="tagan">Ẩn tên mình với người được tag</label>
+  <p id="tagbao" role="status"></p>
+  <div class="nut"><button id="taghuy">Đóng</button><button id="taggui" class="chinh">Tag</button></div>
+</div></section>
+<section id="tagmoi" class="hop" role="dialog" aria-modal="true" aria-labelledby="tagmoiten" hidden><div>
+  <h2 id="tagmoiten"></h2><ul id="tagmoids"></ul><button id="tagxong" class="chinh">Đã xem</button>
 </div></section>
 <section id="chuong" role="alertdialog" aria-modal="true" aria-labelledby="chten" aria-describedby="chbody"><div>
   <i aria-hidden="true"><svg class="i" style="width:100%;height:100%" aria-hidden="true"><use href="#i-baothuc"/></svg></i><h2 id="chten"></h2><p id="chbody"></p>
@@ -244,8 +282,9 @@ addEventListener('message',e=>{
 });
 addEventListener('beforeunload',e=>{if(CHUA)e.preventDefault()});
 // Đổi trang trong khung mà không thêm bước lịch sử, để nút Trang chủ và nút lùi luôn về thẳng trang chủ
-function di(u){CHUA=sauDo=null;$('frame').contentWindow.location.replace(u)}
-function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('about:blank')}
+let tagGiau=()=>{},tagXem=()=>{}; // phần Tag thành viên bên dưới thay hai hàm này
+function di(u){CHUA=sauDo=null;tagGiau();$('frame').contentWindow.location.replace(u)}
+function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('about:blank');tagXem()}
 function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on');history.pushState({app:1},'')}
 APPS.forEach(a=>{
   const b=document.createElement('button');b.className='card'+(a.link?'':' off');
@@ -272,7 +311,7 @@ if(NS){
   const nen=co=>{for(const e of[document.querySelector('header'),document.querySelector('main'),$('view')])e.inert=co};
   const dua=(w,o)=>w.postMessage({nt:'ai',ten:la&&la.ten||'',bn:la&&la.bn||''},o);
   const hien=()=>{$('toi').hidden=!la;if(!la)return;$('toi').textContent=(la.bn?'Bù nhìn':la.ten)+' · Đổi';if(la.bn){const i=new Image;i.alt='';i.src='emoji/1f60f.webp';$('toi').prepend(i)}};
-  const dong=()=>{$('ai').hidden=true;nen(false)};
+  const dong=()=>{$('ai').hidden=true;nen(false);tagXem()};
   const chon=o=>{la=o;localStorage.setItem('toi',JSON.stringify(o));hien();dong();if($('view').classList.contains('on'))di($('ext').href)};
   const tai=async()=>{
     $('aids').replaceChildren();$('ailai').hidden=$('aitam').hidden=true;$('aichu').hidden=false;$('aichu').textContent='Đang tải danh sách nhân sự…';
@@ -284,7 +323,7 @@ if(NS){
     }catch(e){$('aichu').textContent='Chưa tải được danh sách. Kiểm tra mạng rồi bấm Tải lại.';$('ailai').hidden=false;$('aitam').hidden=!!la}
   };
   const moMk=co=>{$('aimk').hidden=!co;$('aiql').setAttribute('aria-expanded',co);$('aipin').value=$('ailoi').textContent='';if(co)$('aipin').focus()};
-  const mo=()=>{moMk(false);$('aidong').hidden=!la;$('ai').hidden=false;nen(true);$('ai').scrollTop=0;tai()};
+  const mo=()=>{tagGiau();moMk(false);$('aidong').hidden=!la;$('ai').hidden=false;nen(true);$('ai').scrollTop=0;tai()};
   $('toi').onclick=mo;$('ailai').onclick=tai;$('aitam').onclick=$('aidong').onclick=dong;$('aiql').onclick=()=>moMk($('aimk').hidden);$('aiql').hidden=!YK;
   $('aimk').onsubmit=async e=>{
     e.preventDefault();const n=$('aimk').querySelector('button'),ma=$('aipin').value.trim();
@@ -300,6 +339,83 @@ if(NS){
   addEventListener('message',e=>{ // chỉ trả lời app con đang mở trong chính trang này
     if(/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)&&e.source&&e.source.top===window&&e.data&&e.data.nt==='ai')dua(e.source,e.origin);
   });
+
+  // Tag thành viên: nút @ trên thanh của mọi app con. Tag lưu ở Sheet của app gopy (phần TAG THÀNH VIÊN trong Ma.gs), người được tag thấy popup khi vào trang chủ
+  if(YK){
+    const doc_=(k,m)=>{try{return JSON.parse(localStorage.getItem(k))||m}catch(e){return m}};
+    const toi=o=>({...o,ten:la.ten,bn:la.bn}),laAi=()=>la.bn?'Bù nhìn':la.ten;
+    let ds=[],chonAi=new Set,tat=false,ma='',hen,dangHoi;
+    $('tagnut').hidden=false;
+    tagGiau=()=>{clearTimeout(hen);if($('tag').hidden&&$('tagmoi').hidden)return;$('tag').hidden=$('tagmoi').hidden=true;nen(false)};
+    const app=()=>APPS.find(a=>a.link&&a.link===$('ext').href);
+    const bao=(chu,loi)=>{$('tagbao').textContent=chu;$('tagbao').className=loi?'loi':''};
+    const veDs=()=>{
+      const nut=(chu,bat,bam,lop)=>{const b=document.createElement('button');b.textContent=chu;b.className=lop||'';b.setAttribute('aria-pressed',bat);b.onclick=()=>{bam();ma='';[...$('tagds').children].forEach(x=>x.cap());bao('')};return b};
+      const them=(b,f)=>{b.cap=()=>b.setAttribute('aria-pressed',f());return b};
+      $('tagds').replaceChildren(them(nut('Tất cả mọi người',tat,()=>{tat=!tat;chonAi.clear()},'tat'),()=>tat),
+        ...ds.concat('Bù nhìn').filter(t=>t!==laAi()).map(t=>them(nut(t,chonAi.has(t),()=>{tat=false;chonAi.delete(t)||chonAi.add(t)}),()=>chonAi.has(t))));
+    };
+    $('tagnut').onclick=async()=>{
+      if(!la)return mo(); // vào tạm thì phải chọn tên trước
+      const a=app();if(!a)return;
+      $('tagten').textContent='Tag trong '+a.ten;$('tagannhan').hidden=!a.gopy;$('tagan').checked=!!a.gopy;
+      chonAi.clear();tat=false;ma='';$('taggui').disabled=false;
+      veDs();bao('');$('tag').hidden=false;nen(true);$('taghuy').focus();
+      if(ds.length)return;
+      bao('Đang tải danh sách nhân sự…');
+      try{const r=await hoi(NS.link,{type:'nhansu'});if(!r.ok||!r.ten.length)throw 0;ds=r.ten;veDs();bao('')}
+      catch(e){bao('Chưa tải được tên nhân sự. Bạn vẫn tag được tất cả, hoặc đóng rồi mở lại.',true)}
+    };
+    $('taghuy').onclick=()=>tagGiau();
+    $('tagchu').oninput=()=>{ma=''};
+    $('taggui').onclick=async()=>{
+      const a=app();if(!a)return;
+      if(!tat&&!chonAi.size)return bao('Bạn chọn người cần tag nhé.',true);
+      ma=ma||[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x+256).toString(16).slice(1)).join(''); // gửi lại vì mạng chậm thì giữ mã cũ để không bị tag hai lần
+      const g=ma,an=!!a.gopy&&$('tagan').checked;
+      if(an)localStorage.setItem('tagcuatoi',JSON.stringify(doc_('tagcuatoi',[]).concat(g).slice(-50))); // máy chủ không biết ai gửi, nên máy này tự nhớ để không báo lại chính mình
+      $('taggui').disabled=true;$('tagds').inert=$('tagchu').disabled=true;bao('Đang gửi…');
+      try{
+        const r=await hoi(YK.link,toi({type:'taggui',ma:g,tat,toi:[...chonAi],app:a.ten,chu:$('tagchu').value,an}));
+        if(!r.ok)bao(r.loi||'Chưa gửi được. Thử lại sau ít phút.',true);
+        else{$('tagchu').value='';bao('Đã tag '+(tat?'tất cả mọi người':[...chonAi].join(', '))+'.');clearTimeout(hen);hen=setTimeout(tagGiau,1500)}
+        $('taggui').disabled=!!r.ok;
+      }catch(e){bao('Chưa gửi được. Kiểm tra mạng rồi bấm Tag lại.',true);$('taggui').disabled=false}
+      $('tagds').inert=$('tagchu').disabled=false;
+    };
+    // Mã các tag đã xem mà máy chủ chưa ghi nhận, giữ theo từng người
+    const daXem=()=>{const o=doc_('tagda',{});return o.ai===laAi()?o.ma:[]};
+    const ghiDa=l=>localStorage.setItem('tagda',JSON.stringify({ai:laAi(),ma:l}));
+    const oTrangChu=()=>la&&!document.hidden&&$('ai').hidden&&!$('view').classList.contains('on');
+    const hienTag=l=>{
+      const giau=new Set(daXem().concat(doc_('tagcuatoi',[])));l=l.filter(t=>!giau.has(t.ma));
+      if(!l.length)return tagGiau();
+      const xem=ds=>ghiDa([...new Set(daXem().concat(ds.map(t=>t.ma)))]);
+      $('tagmoiten').textContent=l.length>1?'Bạn có '+l.length+' lượt tag mới':'Bạn được tag';
+      $('tagmoids').replaceChildren(...l.map(t=>{
+        const li=document.createElement('li'),a=APPS.find(x=>x.link&&x.ten===t.app);
+        for(const[k,v]of[['b',t.tu+(t.tat?' đã tag tất cả mọi người':' đã tag bạn')],['small',t.app+' · '+new Date(t.luc).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})],['p',t.chu]]){
+          if(!v)continue;const e=document.createElement(k);e.textContent=v;li.append(e)}
+        if(a){const b=document.createElement('button');b.textContent='Mở '+a.ten;b.onclick=()=>{xem([t]);open_(a);hoiTag()};li.append(b)}
+        return li}));
+      $('tagxong').onclick=()=>{xem(l);tagGiau();hoiTag()};
+      if($('tagmoi').hidden){$('tagmoi').hidden=false;nen(true);$('tagxong').focus()}
+    };
+    const hoiTag=async()=>{
+      if(!la||dangHoi)return;dangHoi=true;
+      const ai=laAi(),da=daXem();
+      try{
+        const r=await hoi(YK.link,toi({type:'tagxem',da}));
+        if(r.ok&&la&&ai===laAi()){
+          const gui=new Set(da);if(da.length)ghiDa(daXem().filter(m=>!gui.has(m)));
+          if(oTrangChu())hienTag(r.tag.filter(t=>!gui.has(t.ma)));
+        }
+      }catch(e){} // mất mạng thì để lần sau
+      dangHoi=false;
+    };
+    tagXem=()=>{if(oTrangChu())hoiTag()};
+    tagXem();document.addEventListener('visibilitychange',tagXem);setInterval(tagXem,6e4);
+  }
 }
 
 // Ý kiến và bình luận mới: số trên thẻ app và thông báo điện thoại
@@ -362,6 +478,7 @@ if(YK){
 $('back').onclick=()=>roi(()=>history.back());
 $('reload').onclick=()=>roi(()=>di($('ext').href));
 onpopstate=()=>{ // nút lùi của máy: giữ nguyên trang rồi mới hỏi
+  tagGiau();
   if(!CHUA)return close_();
   if(location.hash)return; // mở từ thông báo, phần xử lý hashchange sẽ hỏi
   history.pushState({app:1},'');roi(()=>history.back());
