@@ -105,6 +105,14 @@ button.ic{display:inline-flex;align-items:center;justify-content:center;gap:5px;
 .dskieu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dskieu button{background:#fffdf9;border:1px solid #d9c5a8;font-weight:400}
 .dskieu [aria-pressed=true]{border-color:var(--nau);box-shadow:inset 0 0 0 1px var(--nau)}
 #viet .xem{font-size:22px}.xem{margin-top:8px;padding:10px 12px;border:1px dashed #d9c5a8;border-radius:12px;max-height:180px;overflow:auto}
+/* Tag người bằng @ và trả lời bình luận */
+.bten{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:8px;background:#f7ecd9;border-radius:14px;max-height:190px;overflow:auto}.bten button{background:#fffdf9;min-height:40px;border-radius:99px;padding:4px 14px}.bten p{font-size:15px;color:var(--mo);padding:4px}
+.tagten{color:#1f5f9e;font-weight:700}
+.bl li.con{margin-left:22px;border-left:3px solid var(--m)}
+.trich{font-size:14px;color:var(--mo);border-left:3px solid #d9c5a8;padding-left:8px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dangtra{display:flex;align-items:center;gap:8px;background:#f3e3cc;border-radius:12px;padding:4px 4px 4px 12px;margin-bottom:8px;font-size:15px}.dangtra span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toden{animation:toden 1s 3}@keyframes toden{50%{box-shadow:0 0 0 4px var(--caramel)}}
+@media(max-width:400px){#nutY,.hang{gap:4px}#nutY .ic,.hang .ic{min-width:36px;padding:4px 3px}#nutY .chinh,.hang .chinh{min-width:44px}}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="nen" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -113,7 +121,7 @@ button.ic{display:inline-flex;align-items:center;justify-content:center;gap:5px;
   <form class="the" id="viet">
     <textarea id="chu" maxlength="2000" aria-label="Ý kiến của bạn" placeholder="Hãy thể hiện cảm xúc của bạn, không ai biết bạn là ai đâu, xả đi!"></textarea>
     <div class="nut2" id="nutY"><button type="button" class="phu" id="themlc"></button><button type="button" class="phu" id="bolc" hidden></button><button class="chinh"></button></div>
-    <div id="kieuY"></div>
+    <div id="kieuY" class="cho"></div>
     <div id="lc" hidden></div>
     <p class="loi" role="alert"></p>
   </form>
@@ -126,7 +134,7 @@ const $=id=>document.getElementById(id);
 const goi=(ham,...a)=>new Promise((ok,hong)=>google.script.run.withSuccessHandler(ok).withFailureHandler(hong)[ham](...a));
 const tao=(the,lop,chu)=>{const e=document.createElement(the);if(lop)e.className=lop;if(chu!=null)e.textContent=chu;return e};
 // Nút chỉ có hình; tên nút nằm ở aria-label và chú thích khi rê chuột
-const IC={anh:'M4 5h16v14H4ZM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',chup:'M4 8h4l1.500-2.500h5L16 8h4v11H4ZM12 16.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6',kieu:'M4 7V5h16v2M12 5v14M9 19h6',bo:'M6 6l12 12M18 6 6 18',them:'M12 5v14M5 12h14',emoji:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01',gui:'M21 3 10 14M21 3l-7 18-4-7-7-4Z',cam:'M20.9 11A9 9 0 1 1 13 3.100M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01M19 2v6M16 5h6',bl:'M21 12a8 8 0 0 1-8 8H4l1.800-3.200A8 8 0 1 1 21 12Z',khoa:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',mo:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 6.800-1.200',xoa:'M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5'};
+const IC={tag:'M15.800 8.200v5.300a2.600 2.600 0 0 0 5.200 0V12a9 9 0 1 0-3.600 7.200M12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600',tra:'M9 6 4 11l5 5M4 11h9a7 7 0 0 1 7 7v1',anh:'M4 5h16v14H4ZM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',chup:'M4 8h4l1.500-2.500h5L16 8h4v11H4ZM12 16.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6',kieu:'M4 7V5h16v2M12 5v14M9 19h6',bo:'M6 6l12 12M18 6 6 18',them:'M12 5v14M5 12h14',emoji:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01',gui:'M21 3 10 14M21 3l-7 18-4-7-7-4Z',cam:'M20.9 11A9 9 0 1 1 13 3.100M8.500 14.500s1.200 2 3.500 2 3.500-2 3.500-2M9 9.500h.01M15 9.500h.01M19 2v6M16 5h6',bl:'M21 12a8 8 0 0 1-8 8H4l1.800-3.200A8 8 0 1 1 21 12Z',khoa:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',mo:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 6.800-1.200',xoa:'M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5'};
 // Nút bình chọn: hòm phiếu màu có chữ VOTE và lá phiếu tích đỏ, nhìn là biết
 const HOM='<svg class="hom" viewBox="0 0 34 30" aria-hidden="true"><path d="M4 15h26v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="#3f6fd1"/><path d="M2 15 6 10h22l4 5Z" fill="#2c4f9c"/><rect x="10" y="1" width="14" height="13" rx="1.5" fill="#fff" stroke="#4a2c1d" stroke-width="1.3"/><path d="m13 7 3 3 5-6" stroke="#e02b2b" stroke-width="2.4"/><rect x="8" y="12.5" width="18" height="2.5" rx="1" fill="#1b2f5e"/><text x="17" y="25.5" font-size="8.5" font-weight="800" text-anchor="middle" fill="#fff" stroke="none" font-family="Arial,sans-serif">VOTE</text></svg>';
 const icon=(b,ic,ten,chu)=>{b.classList.add('ic');b.innerHTML=ic==='phieu'?HOM:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[ic]+'"/></svg>';if(chu)b.append(chu);b.setAttribute('aria-label',ten);b.title=ten;return b};
@@ -134,15 +142,41 @@ const maMoi=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toStr
 // Tên đã chọn ở app tổng, chỉ gửi đi khi người bình luận chọn Hiện tên. Ý kiến không bao giờ kèm tên này
 let toi='',bn=''; // bn: thẻ Bù nhìn (chủ trang) do app tổng đưa, máy chủ kiểm tra lại mỗi lần dùng
 // Tên và mã máy ngẫu nhiên: nhờ app tổng giữ hộ vì iPhone hay xoá bộ nhớ của khung nhúng; mở riêng thì tự giữ
-let luu={},trongApp='';
+let luu={},trongApp='',denMa=''; // denMa: bài hoặc bình luận cần mở tới, khi vào từ popup tag
 const APP=['https://so2nuitruc.github.io','https://kill3394.github.io'];
 const ghi=o=>{Object.assign(luu,o);if(trongApp)top.postMessage({yk:'ghi',luu},trongApp);else try{localStorage.setItem('luu',JSON.stringify(luu))}catch(e){}};
 const sanSang=new Promise(ok=>{
-  addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.yk==='luu'){trongApp=e.origin;luu=e.data.luu||{};ok()}});
+  addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.yk==='luu'){trongApp=e.origin;luu=e.data.luu||{};denMa=String(e.data.den||'');for(const n of nutTag)n.hidden=false;ok()}});
   addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.nt==='ai'){bn=String(e.data.bn||'');toi=bn?'Bù nhìn':String(e.data.ten||'').slice(0,40);for(const t of the.values())t.lai()}});
   top.postMessage({yk:'lay'},'*');top.postMessage({nt:'ai'},'*');
   setTimeout(()=>{if(!trongApp)try{luu=JSON.parse(localStorage.getItem('luu'))||{}}catch(e){}ok()},1500);
 }).then(()=>{if(!/^[a-f0-9]{24}$/.test(luu.may))ghi({may:maMoi()})});
+// Tên để tag, lấy từ app tổng khi cần; mở riêng thì không có danh sách nên không hiện nút @
+const nutTag=[],TAT='Tất cả mọi người';let dsTen=null,doiTen=[];
+addEventListener('message',e=>{if(e.source===top&&APP.includes(e.origin)&&e.data&&e.data.nt==='nhansu'){const l=Array.isArray(e.data.ten)?e.data.ten.map(String):[];if(l.length)dsTen=[TAT,...l,'Bù nhìn'];for(const f of doiTen.splice(0))f()}});
+const layTen=()=>dsTen?Promise.resolve():new Promise(ok=>{doiTen.push(ok);if(trongApp)top.postMessage({nt:'nhansu'},trongApp);setTimeout(ok,2e4)});
+const reTen=l=>new RegExp('('+[...l].sort((a,b)=>b.length-a.length).map(t=>'@'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')');
+const timTag=s=>dsTen?[...new Set(s.split(reTen(dsTen)).filter((x,i)=>i%2).map(x=>x.slice(1)))]:[];
+function chonTag(cho,o,hang){
+  const n=icon(tao('button','phu'),'tag','Tag người'),d=tao('div','bten');n.type='button';n.setAttribute('aria-expanded','false');n.hidden=!trongApp;nutTag.push(n);d.hidden=true;d.setAttribute('role','group');d.setAttribute('aria-label','Người để tag');
+  const mo=co=>{d.hidden=!co;n.setAttribute('aria-expanded',co)};
+  const dangGo=()=>o.value.slice(0,o.selectionStart).match(/(?:^|\s)@([^@\n]{0,30})$/); // đang gõ dở @tên
+  const thuong=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+  const ve=tim=>{
+    const t=thuong(tim||''),l=(dsTen||[]).filter(x=>x!==toi&&thuong(' '+x).includes(t&&' '+t));
+    d.replaceChildren(...l.map(ten=>{const b=tao('button','',ten);b.type='button';b.onclick=()=>{
+      if(o.readOnly)return;const g=dangGo(),den=o.selectionStart,tu=g?den-g[1].length-1:den,truoc=tu&&!/\s/.test(o.value[tu-1])?' ':'',chu=truoc+'@'+ten+' ';
+      if(o.value.length-(o.selectionEnd-tu)+chu.length>o.maxLength)return;
+      o.setRangeText(chu,tu,o.selectionEnd,'end');mo(false);o.focus();o.dispatchEvent(new Event('input'))};return b}));
+    if(!dsTen)d.append(tao('p','','Chưa tải được danh sách tên. Kiểm tra mạng rồi bấm lại nút @.'));
+    return l.length;
+  };
+  const moDs=async tim=>{if(!dsTen){d.replaceChildren(tao('p','','Đang tải danh sách tên…'));mo(true);await layTen();const g=dangGo();if(g)tim=g[1]}mo(!!ve(tim)||!dsTen)};
+  n.onclick=()=>d.hidden?moDs(''):mo(false);
+  o.addEventListener('input',()=>{if(n.hidden)return;const g=dangGo();if(g){if(!dsTen&&!d.hidden)return;moDs(g[1])}else if(!d.hidden)mo(false)});
+  hang.children[2].before(n);cho.prepend(d);
+  return{bo:()=>mo(false)};
+}
 function luc(t){
   const p=Math.floor((Date.now()-t)/6e4);
   return p<1?'Vừa xong':p<60?p+' phút trước':p<1440?Math.floor(p/60)+' giờ trước':new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
@@ -152,18 +186,20 @@ const dau=(ten,t)=>{const d=tao('div','ai');d.append(tao('b','',ten||'Ẩn danh'
 const loiChu=x=>/^(Error: |Exception: )?(Bạn|Nội|Ý|Đang|Bình|Chủ|Mật)/.test(x.message||'')?x.message.replace(/^\w+: /,''):'Chưa gửi được. Kiểm tra mạng rồi bấm lại.';
 // Gửi một biểu mẫu; mã giữ nguyên khi gửi lại nên mạng chậm không tạo hai bản
 function noiForm(f,o,kieu,anh,them,xong){
+  const tagO=chonTag(f.querySelector('.cho'),o,f.querySelector('.nut2,.hang'));
   const loi=f.querySelector('.loi'),nut=f.querySelector('.chinh');let ma=maMoi();
   f.onsubmit=async e=>{
     e.preventDefault();loi.textContent='';
-    const chu=o.value.trim();
+    const chu=o.value.trim().normalize('NFC');
     if(!chu&&!anh.co()){loi.textContent='Bạn chưa viết nội dung.';return o.focus()}
     let t;try{t=Object.assign({ma,chu,kieu:kieu.lay()},them())}catch(x){return loi.textContent=x.message}
     nut.disabled=o.readOnly=true;nut.setAttribute('aria-busy',true);anh.khoa(true);
     try{
-      t.anh=anh.lay();
+      t.anh=anh.lay();t.tag=timTag(chu);
+      if(trongApp&&(t.tag.length||t.tra))top.postMessage({nt:'tagcuatoi',ma},trongApp); // để máy này không báo lại chính mình
       const ds=await goi('gui',t);
-      o.value='';kieu.bo();anh.bo();ma=maMoi();if(xong)xong();ve(ds);
-      goi('bao').catch(()=>{});
+      o.value='';kieu.bo();anh.bo();tagO.bo();const g=ma;ma=maMoi();if(xong)xong();ve(ds);
+      goi('bao',g).catch(()=>{});
     }catch(x){loi.textContent=loiChu(x)}
     nut.disabled=o.readOnly=false;nut.removeAttribute('aria-busy');anh.khoa(false);
   };
@@ -175,6 +211,7 @@ const ANH='https://so2nuitruc.github.io/noi-bo-nui-truc/emoji/',IT_DONG=matchMed
 const hinh=([c,f])=>{if(IT_DONG)return tao('span','emo',c);const i=tao('img','emo');i.alt='';i.draggable=false;i.onerror=()=>i.replaceWith(tao('span','emo',c));i.src=ANH+f+'.webp';return i};
 // Chữ có lẫn emoji: emoji trong bộ thì thay bằng hình động, emoji khác giữ nguyên
 const COEMO=new RegExp('('+CX.map(e=>e[0]).join('|')+'|❤)','u'),laEmo=c=>CX.find(e=>e[0]===c||c==='❤'&&e[0]==='❤️');
+const chuTag=(o,s,tag)=>{if(!tag||!tag.length)return chuEmo(o,s);s.split(reTen(tag)).forEach((x,i)=>i%2?o.append(tao('b','tagten',x)):chuEmo(o,x));return o};
 const chuEmo=(o,s)=>{for(const x of s.split(COEMO)){const e=x&&laEmo(x);if(e){const h=hinh(e);if(h.tagName==='IMG')h.alt=e[0];o.append(h)}else if(x)o.append(x)}return o};
 // Emoji bay lên từ chỗ vừa bấm
 function bay(nut,e){
@@ -191,9 +228,9 @@ const KIEU=[['','Thường'],['vui','Vui nhảy'],['phan','Phấn khích'],['yeu
 const tach=s=>typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('vi').segment(s),x=>x.segment):Array.from(s.normalize('NFC'));
 // Chữ ngoài màn hình thì dừng động cho đỡ tốn pin
 const nhin=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('nghi',!x.isIntersecting)));
-function veKieu(the,lop,chu,kieu){
+function veKieu(the,lop,chu,kieu,tag){
   const p=tao(the,lop);
-  if(!KIEU.some(k=>k[0]&&k[0]===kieu))return chuEmo(p,chu);
+  if(!KIEU.some(k=>k[0]&&k[0]===kieu))return chuTag(p,chu,tag);
   p.classList.add('kieu','k-'+kieu);
   const dai=chu.length>160,dong=tao('span');let i=0,n=0;dong.setAttribute('aria-hidden','true');
   for(const doan of chu.split(/(\s+)/)){
@@ -344,10 +381,12 @@ function khoiCx(ma,loiThe,veThem){
   // Danh sách trả về sau khi gửi bài không kèm lựa chọn của máy này, nên giữ cái đang có
   return{cx,bang,bam,cap(y,dong){nay={cx:y.cx,bc:y.bc,dong,toiCx:y.toiCx??nay.toiCx,toiBc:y.toiBc??nay.toiBc};lai()}};
 }
-function taoBl(b){
-  const e=tao('li'),d=tao('div'),loi=tao('p','loi'),k=khoiCx(b.ma,loi);loi.setAttribute('role','alert');
-  e.append(d,b.chu?veKieu('p','chu',b.chu,b.kieu):'',khoiAnh(b.ma,b.anh),k.cx,k.bang,loi);
-  return{e,cap(b,dong){d.replaceChildren(dau(b.ten,b.luc));k.cap(b,dong)}};
+const tomTat=b=>(b.ten||'Ẩn danh')+': '+(b.chu||'[Ảnh]').replace(/\s+/g,' ').slice(0,90);
+function taoBl(b,traLoi){
+  const e=tao('li'),d=tao('div'),nTra=icon(tao('button'),'tra','Trả lời'),loi=tao('p','loi'),k=khoiCx(b.ma,loi);loi.setAttribute('role','alert');
+  nTra.type='button';nTra.style.order=100;nTra.onclick=()=>traLoi(b);k.cx.append(nTra);
+  e.append(d,b.chu?veKieu('p','chu',b.chu,b.kieu,b.tag):'',khoiAnh(b.ma,b.anh),k.cx,k.bang,loi);
+  return{e,cap(b,dong,goc){const g=goc.get(b.tra);e.classList.toggle('con',!!g);d.replaceChildren(dau(b.ten,b.luc),g?tao('p','trich','Trả lời '+tomTat(g)):'');nTra.hidden=dong;k.cap(b,dong)}};
 }
 // Thêm, bớt, xếp lại các mục theo ds mà giữ nguyên mục đang có
 function xep(cho,giu,ds,moi,...a){
@@ -371,13 +410,17 @@ function taoThe(y){
   chon.onchange=()=>{ten.hidden=!nutChon[1].checked||!!toi;if(!ten.hidden&&!ten.value)ten.value=luu.ten||''};
   const hang=tao('div','hang');hang.append(icon(tao('button','chinh'),'gui','Gửi bình luận'));
   const loi=tao('p','loi');loi.setAttribute('role','alert');
-  const choKieu=tao('div');f.append(o,chon,ten,hang,choKieu,loi);
+  const choKieu=tao('div','cho'),dangTra=tao('div','dangtra'),chuTra=tao('span'),boTra=icon(tao('button'),'bo','Bỏ trả lời');let tra=null;
+  const datTra=b=>{tra=b;dangTra.hidden=!b;if(b)chuTra.textContent='Trả lời '+tomTat(b)};
+  const traLoi=b=>{datTra(b);o.focus({preventScroll:true});f.scrollIntoView({block:'center',behavior:IT_DONG?'auto':'smooth'})};
+  boTra.type='button';boTra.onclick=()=>datTra(null);dangTra.append(chuTra,boTra);datTra(null);f.append(dangTra,o,chon,ten,hang,choKieu,loi);
   noiForm(f,o,chonKieu(choKieu,o,hang),chonAnh(choKieu,hang),()=>{
-    if(!nutChon[1].checked)return{yk:y.ma,ten:''};
-    if(toi)return{yk:y.ma,ten:toi};
+    const v={yk:y.ma,ten:'',tra:tra?tra.ma:''};
+    if(!nutChon[1].checked)return v;
+    if(toi)return{...v,ten:toi,bn};
     const t=ten.value.trim();if(!t){ten.focus();throw Error('Bạn chưa nhập tên. Muốn giấu tên thì chọn Ẩn danh.')}
-    ghi({ten:t});return{yk:y.ma,ten:t};
-  });
+    ghi({ten:t});return{...v,ten:t};
+  },()=>datTra(null));
   const phieu=tao('div','phieu'),dsBl=new Map(),khoa=tao('p','dong','Chủ đề đã đóng, không nhận thêm bình luận, cảm xúc hay phiếu bầu.'),chu=tao('div','chu-trang'),loiThe=tao('p','loi');
   loiThe.setAttribute('role','alert');
   let nay=y;
@@ -393,19 +436,24 @@ function taoThe(y){
     await lam('xoa',y.ma,bn);nXoa.disabled=false;nXoa.classList.remove('chac');icon(nXoa,'xoa','Xoá ý kiến');
   };
   chu.append(nDong,nXoa);
-  hop.append(ul,f);e.append(dauY,y.chu?veKieu('p','chu'+(y.chu.length>220?'':' ngan'),y.chu,y.kieu):'',khoiAnh(y.ma,y.anh),phieu,cx.cx,cx.bang,khoa,loiThe,hop,chu);
+  hop.append(ul,f);e.append(dauY,y.chu?veKieu('p','chu'+(y.chu.length>220?'':' ngan'),y.chu,y.kieu,y.tag):'',khoiAnh(y.ma,y.anh),phieu,cx.cx,cx.bang,khoa,loiThe,hop,chu);
   mo.style.order=100;cx.cx.append(mo); // nằm cùng hàng với cảm xúc cho gọn
   function vePhieu(y){
     const tongSo=y.bc.reduce((a,b)=>a+b.so,0);
     phieu.hidden=!y.bc.length;tong.textContent=tongSo+' phiếu'+(y.dong?'':'. Bấm để chọn, bấm lại để bỏ.');
     nutPhieu.forEach(({n,v,so},i)=>{const p=tongSo?Math.round(y.bc[i].so*100/tongSo):0;v.style.width=p+'%';so.textContent=p+'% ('+y.bc[i].so+')';n.setAttribute('aria-pressed',y.toiBc===i+1);n.disabled=y.dong});
   }
-  const t={e,lai(){t.cap(nay)},cap(y){
+  const t={e,den(ma){const b=dsBl.get(ma);if(!b&&ma!==y.ma)return false;if(b&&hop.hidden)mo.onclick();const x=b?b.e:e;x.scrollIntoView({block:'center'});x.classList.add('toden');return true},lai(){t.cap(nay)},cap(y){
     nay=y;cx.cap(y,y.dong);
     khoa.hidden=!y.dong;f.hidden=y.dong;chu.hidden=!bn;icon(nDong,y.dong?'mo':'khoa',y.dong?'Mở lại chủ đề':'Đóng chủ đề');
     dauY.replaceChildren(dau('',y.luc));nutChon[1].nextSibling.textContent=toi?'Hiện tên: '+toi:'Hiện tên';if(toi)ten.hidden=true;
     icon(mo,'bl',y.bl.length?y.bl.length+' bình luận':'Bình luận',y.bl.length||'');
-    xep(ul,dsBl,y.bl,taoBl,y.dong);
+    // Câu trả lời nằm ngay dưới bình luận gốc
+    const theo=new Map(y.bl.map(b=>[b.ma,b])),goc=b=>{for(let i=0;i<99&&theo.has(b.tra);i++)b=theo.get(b.tra);return b.ma};
+    if(tra&&!theo.has(tra.ma))datTra(null);
+    const nhom=new Map();for(const b of y.bl){const g=goc(b);nhom.has(g)?nhom.get(g).push(b):nhom.set(g,[b])}
+    for(const[g,l]of nhom)l.sort((a,b)=>(b.ma===g)-(a.ma===g)||a.luc-b.luc);
+    xep(ul,dsBl,[...nhom.values()].flat(),b=>taoBl(b,traLoi),y.dong,theo);
     mo.hidden=y.dong&&!y.bl.length;
   }};
   return t;
@@ -413,6 +461,7 @@ function taoThe(y){
 function ve(ds){
   $('trang').hidden=ds.length>0;$('trang').textContent='Chưa có ý kiến nào. Hãy là người đầu tiên góp ý.';
   xep($('ds'),the,ds,taoThe);
+  if(denMa&&ds.length){const m=denMa;denMa='';for(const t of the.values())if(t.den(m))break}
 }
 // Nền: bong bóng thoại, bóng đèn, ngôi sao, trái tim bay chậm; lời mời đổi mỗi 6 giây
 const HINH=['M5 5h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H15l-7 6v-6H5a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4ZM9 14h.1M16 14h.1M23 14h.1','M11 24c0-4-5-6-5-12a10 10 0 0 1 20 0c0 6-5 8-5 12ZM12 28h8M16 24v-7M13 14l3 3 3-3','m16 3 4 8.500 9 1.200-6.600 6.300 1.700 9L16 23.500 7.900 28l1.700-9L3 12.700l9-1.200Z','M16 28S3 20.500 3 11.500A6.500 6.500 0 0 1 16 9a6.500 6.500 0 0 1 13 2.500C29 20.500 16 28 16 28Z'];
