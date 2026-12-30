@@ -51,9 +51,9 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.setWebChromeClient(new WebChromeClient() { // để hộp thoại của trang hoạt động
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
-                traAnh(null);
+                traAnh();
                 choAnh = cb;
-                if (!(p.isCaptureEnabled() && chup()) && !chon()) traAnh(null);
+                if (!(p.isCaptureEnabled() && chup()) && !chon(p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)) traAnh();
                 return true;
             }
         });
@@ -86,18 +86,28 @@ public class MainActivity extends Activity {
         AnhTam.tep(this).delete();
         return mo(i, CHUP);
     }
-    private boolean chon() { return mo(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), CHON); }
+    private boolean chon(boolean nhieu) {
+        return mo(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, nhieu), CHON);
+    }
     private boolean mo(Intent i, int ma) {
         try { startActivityForResult(i, ma); return true; } catch (ActivityNotFoundException | SecurityException e) { return false; }
     }
-    private void traAnh(Uri u) {
-        if (choAnh != null) choAnh.onReceiveValue(u == null ? null : new Uri[]{u});
+    private void traAnh(Uri... u) {
+        if (choAnh != null) choAnh.onReceiveValue(u.length == 0 ? null : u);
         choAnh = null;
     }
     @Override protected void onActivityResult(int ma, int kq, Intent d) {
         super.onActivityResult(ma, kq, d);
-        if (ma == CHUP) traAnh(kq == RESULT_OK && AnhTam.tep(this).length() > 0 ? AnhTam.LINK : null);
-        else if (ma == CHON) traAnh(kq == RESULT_OK && d != null ? d.getData() : null);
+        if (ma == CHUP) { if (kq == RESULT_OK && AnhTam.tep(this).length() > 0) traAnh(AnhTam.LINK); else traAnh(); }
+        else if (ma == CHON) traAnh(kq == RESULT_OK && d != null ? daChon(d) : new Uri[0]);
+    }
+    /** Chọn nhiều tấm thì ảnh nằm trong ClipData, chọn một tấm thì có thể chỉ có getData. */
+    private static Uri[] daChon(Intent d) {
+        ClipData c = d.getClipData();
+        if (c == null || c.getItemCount() == 0) return d.getData() == null ? new Uri[0] : new Uri[]{d.getData()};
+        Uri[] u = new Uri[c.getItemCount()];
+        for (int i = 0; i < u.length; i++) u[i] = c.getItemAt(i).getUri();
+        return u;
     }
 
     private void tai(Intent i) {

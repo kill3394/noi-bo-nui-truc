@@ -24,4 +24,22 @@ xet "ảnh chụp về tới trang" "$(grep -c 'GET /bao-anh-[0-9]' /tmp/may.log
 cham 540 1900; T=$(truoc); echo "Sau khi bấm Chọn: $T"; chup c5-chon
 xet "nút chọn ảnh mở trình chọn" "$(echo "$T" | grep -qiE 'documentsui|picker|photo|media' && echo co)" co
 adb shell input keyevent BACK; sleep 3; cham 540 1900; xet "bấm lùi rồi vẫn chọn lại được" "$(truoc | grep -qiE 'documentsui|picker|photo|media' && echo co)" co
+adb shell input keyevent BACK; sleep 3
+# Chọn hai ảnh một lúc: một ảnh hôm nay, một ảnh cũ, để xem trang nhận đủ và đọc được ngày ảnh
+adb shell "mkdir -p /sdcard/Pictures; screencap -p /sdcard/Pictures/moi.png; screencap -p /sdcard/Pictures/cu.png; touch -d '2026-12-01 10:00:00' /sdcard/Pictures/cu.png; ls -l /sdcard/Pictures"
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 5
+adb shell content query --uri content://media/external/images/media --projection _display_name:date_modified:datetaken
+cham 540 600; sleep 5; chup c6-nhieu
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml "$R/u.xml" >/dev/null; cp "$R/u.xml" "$R/u-nhieu.xml"; ke
+python3 - "$R/u.xml" <<'PY' > /tmp/o
+import re,sys
+n=0
+for m in re.finditer(r'<node[^>]*?>', open(sys.argv[1],encoding='utf8').read()):
+    if re.search(r'content-desc="[^"]*(taken on|Photo |Image )[^"]*"', m[0]) and n<2:
+        x,y,a,b=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0]).groups()); print((x+a)//2,(y+b)//2); n+=1
+PY
+while read -r x y; do echo "bấm $x $y"; adb shell input tap "$x" "$y" </dev/null; sleep 2; done < /tmp/o
+chup c7-da-chon; nut 'Add|Done'; ke; sleep 5; chup c8-nhan
+grep -o "bao-nhieu-[^ ]*" /tmp/may.log; adb shell date +%s
+xet "chọn hai ảnh một lúc về tới trang" "$(grep -c 'GET /bao-nhieu-2_[0-9.]*_[0-9.]* ' /tmp/may.log)" 1
 exit $HONG
