@@ -1,0 +1,25 @@
+(function(){
+function mot(s,cu,moi,ten){var i=s.indexOf(cu);if(i<0||s.indexOf(cu,i+1)>=0)throw new Error('Không khớp: '+ten);return s.slice(0,i)+moi+s.slice(i+cu.length)}
+window.vaAnh=function(s,app,css,js){
+  if(s.indexOf('var ANH=')>=0)throw new Error('Đã vá rồi');
+  var i=s.lastIndexOf('</style>');s=s.slice(0,i)+css+s.slice(i);
+  var k=s.lastIndexOf('<script>');s=s.slice(0,k)+'<input type="file" id="anhf" accept="image/*" capture="environment" hidden>\n<script>\n'+js+'</'+'script>\n'+s.slice(k);
+  if(app==='hsd'){
+    s=mot(s,"if(f&&(f.className==='gio'||f.className==='mk'))return;","if(f&&(f.className==='gio'||f.className==='mk'||/anh-ngay/.test(f.className)))return;",'chặn vẽ');
+    s=mot(s,"+btns(t,it,am)}).join('')","+anhHSD(t,it)+btns(t,it,am)}).join('')",'tem ca');
+    s=mot(s,"return head+'<article style=\"border-left:8px solid '+ink(it.name)+'\">'+tem(t,it)+flags(t,it)+","return head+'<article style=\"border-left:8px solid '+ink(it.name)+'\">'+tem(t,it)+flags(t,it)+anhHSD(t,it)+",'tem áo đen');
+    s=mot(s,"(view==='help'?help():view==='ok'","(view==='help'?help():view==='bc'?anhBaoCao(null,'tem'):view==='ok'",'tab báo cáo');
+    s=mot(s,"+num(waiting())+'</button><button title=\"Hướng dẫn\"","+num(waiting())+'</button><button title=\"Báo cáo ảnh\" aria-label=\"Báo cáo ảnh\" data-view=\"bc\" class=\"'+(view==='bc'?'on':'')+'\">'+ic3('bc')+'</button><button title=\"Hướng dẫn\"",'nút tab');
+    s=mot(s,"  help:['#5cc8ff'","  bc:['#e0935a','#a4562a','#6b3414','<path d=\"M4 9.5h5.500L11.500 6h9l2 3.500H28a1.500 1.500 0 0 1 1.500 1.500v14A1.500 1.500 0 0 1 28 26.500H4A1.500 1.500 0 0 1 2.500 25V11A1.500 1.500 0 0 1 4 9.500z\"/>','<circle cx=\"16\" cy=\"17.500\" r=\"5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.200\"/>'],\n  help:['#5cc8ff'",'icon');
+    s=mot(s,"['🔄 Reset tem'","['Ảnh đối chiếu','Dưới mỗi tem đã dán có nút Chụp ảnh. Ảnh lưu theo ngày, xem lại ở tab Báo cáo ảnh (hình máy ảnh): chọn ngày để xem tem dán trong ngày có ảnh hay chưa.'],['🔄 Reset tem'",'hướng dẫn');
+    s=mot(s,"function use(d){D=d;","function use(d){D=d;setTimeout(function(){anhTaiTem(D.tags.map(function(t){return t.id}))},0);",'tải ảnh');
+  }else{
+    s=mot(s,"<div class=\"r\">${why}</div>${noteH(x)}</div>`","<div class=\"r\">${why}</div>${noteH(x)}${anhCL(x)}</div>`",'dòng máy tính');
+    s=mot(s,"${who?`<div class=\"p\">${who}</div>`:''}${why}</div></div>`","${who?`<div class=\"p\">${who}</div>`:''}${anhCL(x)}${why}</div></div>`",'dòng điện thoại');
+    s=mot(s,"if(S.mt==='rank')return rankPage();","if(S.mt==='rank')return rankPage()+anhBCCL();",'báo cáo điện thoại');
+    s=mot(s,"S.tab==='r'?rankPage():","S.tab==='r'?rankPage()+anhBCCL():",'báo cáo máy tính');
+    s=mot(s,"  onlShow();\n  $('sv').innerHTML","  onlShow();setTimeout(anhTaiCL,0);\n  $('sv').innerHTML",'tải ảnh');
+  }
+  return s;
+};
+})();
