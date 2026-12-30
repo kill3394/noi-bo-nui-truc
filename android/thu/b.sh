@@ -41,6 +41,21 @@ xet "tin cũ không báo lại" "$(bao 'Khong duoc bao lai')" khong
 adb shell am start -W -n $P/.MainActivity -a $P.MO_YKIEN >/dev/null; sleep 12; chup b4-mo-y-kien
 xet "bấm thông báo mở Chưng cầu dân ý" "$(co 'Thêm bình chọn')" co; adb shell input keyevent HOME
 
+# Tag: báo khi app đóng, mỗi tag một lần, bấm vào thì về trang chủ; máy chưa chọn tên thì không hỏi
+tg() { echo "$1" > "$R/tag.json"; adb shell am broadcast --include-stopped-packages -n $P/.Hen -a $P.YKIEN >/dev/null; sleep 6; }
+T1='{"ma":"tag-thu-1","luc":1798620000000,"tu":"Nguoi Gui","tat":false,"app":"Checklist","chu":"Loi nhan mot"}'
+adb shell am kill $P; sleep 1; adb shell am force-stop $P
+tg "{\"ok\":true,\"tag\":[$T1]}"; xet "chưa chọn tên thì không báo tag" "$(bao 'Loi nhan mot')" khong
+adb shell am force-stop $P; sleep 1
+adb shell "F=/data/data/$P/shared_prefs/chuong.xml; sed 's#</map>#<string name=\"tagAi\">{\&quot;ten\&quot;:\&quot;Thu Nhan\&quot;}</string></map>#' \$F > /data/local/tmp/x; cat /data/local/tmp/x > \$F"
+tg "{\"ok\":true,\"tag\":[$T1]}"; xet "app đóng, không có ca: báo tag" "$(bao 'Loi nhan mot')$(bao 'Nguoi Gui đã tag bạn')" coco
+adb shell cmd statusbar expand-notifications; sleep 2; chup b6-tag; adb shell cmd statusbar collapse
+adb shell am force-stop $P; sleep 1
+tg "{\"ok\":true,\"tag\":[{\"ma\":\"tag-thu-2\",\"luc\":1798620000000,\"tu\":\"Ai do\",\"tat\":true,\"app\":\"HSD\",\"chu\":\"Loi nhan hai\"},$T1]}"
+xet "tag mới thì báo" "$(bao 'Loi nhan hai')" co; xet "tag đã báo thì không báo lại" "$(bao 'Loi nhan mot')" khong
+nho | grep -o 'name="tag[^<]*'
+adb shell am start -W -n $P/.MainActivity -a $P.MO_TAG >/dev/null; sleep 10; xet "bấm thông báo tag thì về trang chủ" "$(co 'Checklist vệ sinh')" co; adb shell input keyevent HOME
+
 # Bản mới sai chữ ký, sai mã băm, rồi bản đúng
 CU=$(ban); mkdir -p "$O/app"
 phat() { cp "$O/$1" "$O/app/NuiTruc.apk"; echo "{\"ma\":$2,\"sha256\":\"${3:-$(sha256sum "$O/$1" | cut -d' ' -f1)}\"}" > "$O/app/ban.json"; adb shell am kill $P; adb shell am broadcast -n $P/.Hen -a $P.CAPNHAT >/dev/null; sleep "${4:-15}"; }

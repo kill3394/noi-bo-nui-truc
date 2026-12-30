@@ -3,12 +3,12 @@ import http.server, os, sys
 F, KHO, RA = sys.argv[1:4]
 class H(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
-        self.rfile.read(int(self.headers.get('Content-Length', 0)))
-        self.send_response(302); self.send_header('Location', '/kq-ykien' if self.path == '/ykien' else '/kq'); self.send_header('Content-Length', '0'); self.end_headers()
+        than = self.rfile.read(int(self.headers.get('Content-Length', 0)))
+        self.send_response(302); self.send_header('Location', '/kq-tag' if b'tagxem' in than else '/kq-ykien' if self.path == '/ykien' else '/kq'); self.send_header('Content-Length', '0'); self.end_headers()
     def do_GET(self):
-        if self.path == '/kq-ykien':
-            y = F.replace('lich.json', 'ykien.json')
-            b = open(y, 'rb').read() if os.path.exists(y) else b'{"ok":true,"luc":0,"yKien":0,"binhLuan":0}'
+        if self.path in ('/kq-ykien', '/kq-tag'):
+            y = F.replace('lich.json', self.path[4:] + '.json')
+            b = open(y, 'rb').read() if os.path.exists(y) else b'{"ok":true,"tag":[]}' if self.path == '/kq-tag' else b'{"ok":true,"luc":0,"yKien":0,"binhLuan":0}'
             self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if self.path == '/' and os.path.exists(F.replace('lich.json', 'thu-anh')): # trang thử máy ảnh và chọn ảnh
             b = '''<meta charset=utf-8><meta name=viewport content="width=device-width"><body style="margin:0;font:30px sans-serif">

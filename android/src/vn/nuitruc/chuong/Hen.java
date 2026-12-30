@@ -23,13 +23,13 @@ public class Hen extends BroadcastReceiver {
             return;
         }
         if (cn) Kho.henCapNhat(c, CauHinh.CAP_NHAT);
-        else if (yk) Kho.henYKien(c, CauHinh.CHU_KY);
+        else if (yk) Kho.henYKien(c, CauHinh.chuKyTin(c));
         else Kho.henLay(c, CauHinh.CHU_KY);
         final PowerManager.WakeLock thuc = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ChuongNVL:lay");
         thuc.acquire(55000);
         final PendingResult kq = goAsync();
         new Thread(() -> {
-            try { if (cn) CapNhat.kiemTra(c, false); else if (yk) YKien.kiemTra(c); else Kho.capNhat(c); }
+            try { if (cn) CapNhat.kiemTra(c, false); else if (yk) { Tag.kiemTra(c); YKien.kiemTra(c); } else Kho.capNhat(c); }
             finally {
                 if (thuc.isHeld()) thuc.release();
                 kq.finish();
