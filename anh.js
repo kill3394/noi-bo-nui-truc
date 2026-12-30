@@ -43,13 +43,25 @@ function anhUrl(b64){
   return URL.createObjectURL(new Blob([a],{type:'image/jpeg'}));
 }
 function anhBao(t){var m=document.getElementById('msg');if(m){m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent=''},7000)}}
+// Ngày chụp ghi trong ảnh (EXIF), lấy mốc sớm nhất. App Android báo lastModified là lúc chọn nên phải xem trong ảnh trước
+function anhNgayChup(f){
+  return new Promise(function(ok){
+    var sau=f.lastModified?anhIso(new Date(f.lastModified)):'',r=new FileReader();
+    r.onerror=function(){ok(sau)};
+    r.onload=function(){var m=(String(r.result).match(/(19|20)[0-9]{2}:[01][0-9]:[0-3][0-9] [0-2][0-9]:[0-5][0-9]:[0-5][0-9]/g)||[]).sort();ok(m.length?m[0].slice(0,10).replace(/:/g,'-'):sau)};
+    r.readAsText(f.slice(0,262144),'latin1');
+  });
+}
 // Nhiều ảnh một lúc: chỉ nhận ảnh chụp đúng ngày của việc, thu nhỏ lần lượt từng tấm cho nhẹ máy
 function anhChonNhieu(fs){
   var ma=ANH.dang,v=ANH.viec[ma];fs=[].slice.call(fs||[]);if(!v||!fs.length)return;
-  var ng=v.ngay||anhNay(),dung=fs.filter(function(f){return !f.lastModified||anhIso(new Date(f.lastModified))===ng}),con=20-(ANH.ds[ma]||[]).length-(ANH.gui[ma]||[]).length,bo=fs.length-dung.length;
-  if(bo)anhBao(bo+' ảnh không chụp đúng ngày '+ng.slice(8)+'/'+ng.slice(5,7)+' nên không được nhận.');
-  else if(dung.length>con)anhBao('Mỗi ý tối đa 20 ảnh, chỉ lấy '+Math.max(0,con)+' ảnh đầu.');
-  dung.slice(0,Math.max(0,con)).reduce(function(p,f){return p.then(function(){return anhChon(f,ma)})},Promise.resolve());
+  var ng=v.ngay||anhNay();
+  return Promise.all(fs.map(anhNgayChup)).then(function(d){
+    var dung=fs.filter(function(f,i){return !d[i]||d[i]===ng}),con=Math.max(0,20-(ANH.ds[ma]||[]).length-(ANH.gui[ma]||[]).length),bo=fs.length-dung.length;
+    if(bo)anhBao(bo+' ảnh không chụp đúng ngày '+ng.slice(8)+'/'+ng.slice(5,7)+' nên không được nhận.');
+    else if(dung.length>con)anhBao('Mỗi ý tối đa 20 ảnh, chỉ lấy '+con+' ảnh đầu.');
+    return dung.slice(0,con).reduce(function(p,f){return p.then(function(){return anhChon(f,ma)})},Promise.resolve());
+  });
 }
 function anhChon(f,ma){
   ma=ma||ANH.dang;var v=ANH.viec[ma];if(!f||!v)return;
