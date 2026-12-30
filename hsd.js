@@ -82,52 +82,126 @@ function temKq(x,v){
   h+='<ul>'+(d.x||[]).map(function(r){var c=r[1]==='ok'||r[1]==='xem'?r[1]:'mat';return '<li class="'+c+'"><i aria-hidden="true">'+TEMI[c]+'</i><b>'+anhE(r[0])+'</b><span>'+anhE(r[2])+'</span></li>'}).join('')+'</ul><p class="ghi">? là dòng máy không đọc chắc, bạn so bằng mắt.</p>';
   return h+'<div class="kqb"><button type="button" class="dg" data-chot="1" data-u="'+u+'" aria-pressed="'+(x.c==='Đúng')+'">✓ Tem đúng</button><button type="button" class="sa" data-chot="0" data-u="'+u+'" aria-pressed="'+(x.c==='Sai')+'">✕ Tem sai</button>'+nut+'</div></div>';
 }
-ANH.khu='';
+ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};
+var THU=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+function hsdNgay(ng){var d=ng.split('-');return new Date(+d[0],d[1]-1,+d[2])}
+// Cả tháng tải một lần rồi chia ra từng ngày, dùng chung kho với cách xem theo ngày
+function hsdTaiThang(th,gap){
+  var b=ANH.th[th]=ANH.th[th]||{};
+  if(b.ban||document.hidden||(!gap&&b.luc&&Date.now()-b.luc<12e4))return;
+  b.ban=1;b.luc=Date.now();
+  anhGoi('anhThang',[th],function(r){
+    b.ban=0;b.loi='';b.co=1;
+    for(var d in ANH.bc)if(d.indexOf(th)===0&&!r.ngay[d]){ANH.bc[d].anh=[];ANH.bc[d].viec=[];ANH.bc[d].het=[]}
+    for(var n in r.ngay){var c=ANH.bc[n]=ANH.bc[n]||{};c.anh=r.ngay[n].anh;c.viec=r.ngay[n].viec;c.het=r.ngay[n].het;c.luc=Date.now()}
+    anhVe();
+  },function(e){b.ban=0;b.loi='Chưa tải được ảnh của tháng: '+e.message;anhVe()});
+}
+function hsdThanh(nay){
+  var th=ANH.thang,nt=nay.slice(0,7),t=ANH.kieu==='thang';
+  var k='<div class="anhk kieu">'+[['ngay','Theo ngày'],['thang','Cả tháng']].map(function(x){return '<button type="button" data-kieu="'+x[0]+'" class="'+(ANH.kieu===x[0]?'on':'')+'" aria-pressed="'+(ANH.kieu===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(!t)return anhNgayBar(ANH.ngay,nay).replace('</h2>','</h2>'+k);
+  return '<h2>Ảnh đối chiếu cả tháng</h2>'+k+'<div class="anhl"><button type="button" data-thg="-1" aria-label="Tháng trước">‹</button><input type="month" class="why anh-ngay-thang" value="'+th+'" max="'+nt+'" aria-label="Chọn tháng"><button type="button" data-thg="1" aria-label="Tháng sau"'+(th>=nt?' disabled':'')+'>›</button><button type="button" data-thg="0"'+(th===nt?' disabled':'')+'>Tháng này</button></div>';
+}
+// Tem đến hạn trong ca. Ca sáng 2h đến 15h, ca tối 15h đến 2h sáng hôm sau, giống cách app tự chọn ca
+function hsdHet(ng){
+  var g=hsdNgay(ng),dau=new Date(g).setHours(2,0,0,0),giua=new Date(g).setHours(15,0,0,0);g.setDate(g.getDate()+1);var cuoi=g.setHours(2,0,0,0);
+  var l=((ANH.bc[ng]||{}).het||[]).map(function(v){
+    var t=D.tags.filter(function(x){return x.id===v.m})[0];
+    return t?Object.assign({},v,{k:t.key.split('|')[0],ex:t.exp}):v.s==='Đang dùng'?Object.assign({},v,{s:'Đã đóng'}):v;
+  }).filter(function(v){return v.ex>=dau&&v.ex<cuoi&&(!ANH.khu||v.k===ANH.khu)}).sort(function(a,b){return a.ex-b.ex});
+  return {am:l.filter(function(v){return v.ex<giua}),list:l.filter(function(v){return v.ex>=giua})};
+}
+function hsdHetVe(ng){
+  var h=hsdHet(ng),ca=ANH.ca||shiftView(),l=h[ca],now=Date.now();
+  function gio(t){return anhHai(new Date(t).getHours())+':'+anhHai(new Date(t).getMinutes())}
+  return '<div class="het"><h3>⏰ Tem hết hạn trong ca</h3><div class="anhk">'+[['am','Ca sáng'],['list','Ca tối']].map(function(x){return '<button type="button" data-ca="'+x[0]+'" class="'+(ca===x[0]?'on':'')+'" aria-pressed="'+(ca===x[0])+'">'+x[1]+' ('+h[x[0]].length+')</button>'}).join('')+'</div>'+
+    (l.length?'<ul>'+l.map(function(v){
+      var qua=now>v.ex,mo=v.s==='Đang dùng',c=C[new Date(v.ex).getDay()],xau=mo?qua:v.s==='Đã dùng hết'&&v.d>v.ex;
+      var tt=mo?(qua?'Quá hạn, chưa huỷ':left(v.ex)):v.s+(v.d?' lúc '+gio(v.d):'')+(xau?', sau hạn':'');
+      return '<li style="--c:'+c[1]+'"><b>'+anhE(v.t)+'</b><span>'+anhE(v.k)+' · hạn '+gio(v.ex)+'</span><em class="'+(xau?'xem':mo?'mat':'ok')+'">'+anhE(tt)+'</em></li>'}).join('')+'</ul>':'<p class="anhp">Không có tem nào hết hạn trong ca này.</p>')+'</div>';
+}
 function anhBCHSD(){
-  var nay=anhNay(),ng=ANH.ngay=ANH.ngay||nay,b=ANH.bc[ng]||{};
-  setTimeout(function(){anhTaiNgay(ng)},0);
-  var h='<section class="anhb hsdb">'+anhNgayBar(ng,nay);
-  if(b.loi)h+='<p class="anhp loi">'+anhE(b.loi)+' <button type="button" data-anh="tai">Tải lại</button></p>';
-  if(!b.anh)return h+(b.loi?'':'<p class="anhp" role="status">Đang tải ảnh…</p>')+'</section>';
-  var tt=(b.viec||[]).map(function(v){return Object.assign({},v,{a:b.anh.filter(function(x){return x.m===v.m})})});
+  var nay=anhNay(),thang=ANH.kieu==='thang',ng=ANH.ngay=ANH.ngay||nay,th=ANH.thang=ANH.thang||nay.slice(0,7),goc=thang?ANH.th[th]||{}:ANH.bc[ng]||{};
+  setTimeout(function(){if(thang)hsdTaiThang(th);else anhTaiNgay(ng)},0);
+  var h='<section class="anhb hsdb">'+hsdThanh(nay);
+  if(goc.loi)h+='<p class="anhp loi">'+anhE(goc.loi)+' <button type="button" '+(thang?'data-taithang="1"':'data-anh="tai"')+'>Tải lại</button></p>';
+  if(!(thang?goc.co:goc.anh))return h+(goc.loi?'':'<p class="anhp" role="status">Đang tải ảnh…</p>')+'</section>';
+  var ngs=thang?Object.keys(ANH.bc).filter(function(d){return d.indexOf(th)===0&&d<=nay&&ANH.bc[d].anh}).sort().reverse():[ng],tt=[];
+  ngs.forEach(function(d){var b=ANH.bc[d];(b.viec||[]).forEach(function(v){tt.push(Object.assign({},v,{ng:d,a:b.anh.filter(function(x){return x.m===v.m})}))})});
   // tem đã chuyển khu hoặc đã đóng ở máy này thì theo dữ liệu mới nhất
   tt.forEach(function(v){var t=D.tags.filter(function(x){return x.id===v.m})[0];if(t){v.key=t.key;v.k=t.key.split('|')[0];v.st=t.start;v.ex=t.exp}});
   function can(v){return v.a.some(function(x){return x.c&&(TEMK[x.c]!=='ok'||temCu(x,v.ex))})}
   function qua(v){var l=ANH.loc;return l==='co'?v.a.length:l==='ko'?!v.a.length:l==='xem'?can(v):true}
-  var khu=[];D.items.forEach(function(i){if(khu.indexOf(i.area)<0)khu.push(i.area)});
+  var khu=[],coHet={};D.items.forEach(function(i){if(khu.indexOf(i.area)<0)khu.push(i.area)});
   tt.forEach(function(v){if(khu.indexOf(v.k)<0)khu.push(v.k)});
-  khu=khu.filter(function(k){return tt.some(function(v){return v.k===k})});
+  ngs.forEach(function(d){(ANH.bc[d].het||[]).forEach(function(v){coHet[v.k]=1;if(khu.indexOf(v.k)<0)khu.push(v.k)})});
+  khu=khu.filter(function(k){return coHet[k]||tt.some(function(v){return v.k===k})});
   if(khu.indexOf(ANH.khu)<0)ANH.khu='';
   function chip(k,l){var c=l.filter(function(v){return v.a.length}).length;return '<button type="button" data-khu="'+anhE(k)+'" class="'+(ANH.khu===k?'on':'')+'" aria-pressed="'+(ANH.khu===k)+'">'+anhE(k||'Tất cả khu vực')+'<small>'+c+'/'+l.length+' có ảnh</small></button>'}
-  if(!tt.length)return h+'<p class="anhp">Ngày này không có tem nào đang dùng.</p></section>';
-  h+='<div class="khuc">'+chip('',tt)+khu.map(function(k){return chip(k,tt.filter(function(v){return v.k===k}))}).join('')+'</div>';
+  if(khu.length)h+='<div class="khuc">'+chip('',tt)+khu.map(function(k){return chip(k,tt.filter(function(v){return v.k===k}))}).join('')+'</div>';
+  if(!thang)h+=hsdHetVe(ng)+'<h3>Tem đã dán và ảnh</h3>';
+  if(!tt.length&&!thang)return h+'<p class="anhp">Ngày này không có tem nào đang dùng.</p></section>';
   var o=tt.filter(function(v){return !ANH.khu||v.k===ANH.khu});
   h+=anhLocBar([['all','Tất cả',o.length],['co','Có ảnh',o.filter(function(v){return v.a.length}).length],['ko','Chưa có ảnh',o.filter(function(v){return !v.a.length}).length],['xem','Tem cần xem',o.filter(can).length]]);
   var chua=0;o.forEach(function(v){v.a.forEach(function(x){if(!x.c&&!ANH.kiem[x.u])chua++})});
   if(chua)h+='<p><button type="button" class="kht" data-kiemhet="1">Check '+chua+' ảnh chưa check</button></p>';
-  h+=khu.filter(function(k){return !ANH.khu||k===ANH.khu}).map(function(k){
-    var l=o.filter(function(v){return v.k===k&&qua(v)}).sort(function(x,y){return !x.a.length-!y.a.length||x.l-y.l});if(!l.length)return '';
-    return '<h3>📍 '+anhE(k)+' ('+l.length+' tem)</h3><div class="temg">'+l.map(function(v){
+  function nhom(l0,H){return khu.map(function(k){
+    var l=l0.filter(function(v){return v.k===k}).sort(function(x,y){return !x.a.length-!y.a.length||x.l-y.l});if(!l.length)return '';
+    return '<'+H+'>📍 '+anhE(k)+' ('+l.length+' tem)</'+H+'><div class="temg">'+l.map(function(v){
       var it=D.items.filter(function(i){return i.key===v.key})[0]||D.items.filter(function(i){return i.name===v.t})[0]||{hsd:'',note:''};
       it=Object.assign({},it,{name:v.t,area:v.k,key:v.key});ANH.viec[v.m]={ten:v.t,khu:v.k,ngay:''};
       var n=v.a.length;
       return '<article>'+tem({id:v.m,start:v.st,exp:v.ex,store:v.bq},it)+'<small class="td">Dán lúc '+fmt(v.l)+(v.s&&v.s!=='Đang dùng'?' · '+anhE(v.s):'')+'</small>'+
         (n?v.a.map(function(x,i){return '<div class="anhc">'+anhO(v.m,v.t,x,i,n,temCt(x).o)+'<small>Chụp '+anhE(x.g)+(x.n?', '+anhE(x.n):'')+' · bấm để xem cả ảnh</small>'+temKq(x,v)+'</div>'}).join(''):'<p class="chuaa">Chưa có ảnh</p>')+'</article>';
-    }).join('')+'</div>'}).join('')||'<p class="anhp">Không có tem nào trong nhóm này.</p>';
+    }).join('')+'</div>'}).join('')}
+  var hien=o.filter(qua);
+  if(!thang)h+=nhom(hien,'h3')||'<p class="anhp">Không có tem nào trong nhóm này.</p>';
+  else{
+    // hiện dần từng ngày để điện thoại không bị nặng
+    var dem=0,con=0,co=0;
+    ngs.forEach(function(d){
+      var l=hien.filter(function(v){return v.ng===d}),e=hsdHet(d),ne=e.am.length+e.list.length;if(!l.length&&!ne)return;
+      if(co&&dem+l.length>ANH.so){con++;dem=1e9;return}
+      dem+=l.length;co=1;
+      h+='<div class="ngayt" data-ng="'+d+'"><h3 class="ngh">'+THU[hsdNgay(d).getDay()]+', '+d.slice(8)+'/'+d.slice(5,7)+(l.length?' · '+l.length+' tem':'')+'</h3>'+
+        (ne?'<button type="button" data-mohet="'+d+'" aria-expanded="'+!!ANH.mohet[d]+'">⏰ Hết hạn trong ca: sáng '+e.am.length+', tối '+e.list.length+' '+(ANH.mohet[d]?'▴':'▾')+'</button>'+(ANH.mohet[d]?hsdHetVe(d):''):'')+nhom(l,'h4')+'</div>';
+    });
+    if(con)h+='<p><button type="button" data-them="1">Xem tiếp '+con+' ngày trước đó</button></p>';
+    if(!co)h+='<p class="anhp">Tháng này không có tem nào trong nhóm này.</p>';
+  }
   anhHen();
   return h+'</section>';
 }
+function hsdDoiThang(t){if(/^\d{4}-\d\d$/.test(t)&&t<=anhNay().slice(0,7)){ANH.thang=t;ANH.so=40}anhVe()}
+// Ở cách xem cả tháng, bấm vào ngày nào thì các nút bên trong làm việc với ngày đó
+document.addEventListener('click',function(e){var n=e.target.closest&&e.target.closest('[data-ng]');if(n)ANH.ngay=n.dataset.ng},true);
+document.addEventListener('change',function(e){if(e.target.classList&&e.target.classList.contains('anh-ngay-thang')){var v=e.target.value;e.target.blur();hsdDoiThang(v)}});
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-kieu],[data-thg],[data-ca],[data-mohet],[data-them],[data-taithang]');if(!b||b.disabled)return;
+  var s=b.dataset;
+  if(s.kieu){if(s.kieu===ANH.kieu)return;ANH.kieu=s.kieu;ANH.loc=s.kieu==='thang'?'co':'all';ANH.so=40;if(s.kieu==='thang')ANH.thang=(ANH.ngay||anhNay()).slice(0,7)}
+  else if(s.thg){var d=ANH.thang.split('-');return hsdDoiThang(s.thg==='0'?anhNay().slice(0,7):anhIso(new Date(+d[0],d[1]-1+ +s.thg,1)).slice(0,7))}
+  else if(s.ca)ANH.ca=s.ca;
+  else if(s.mohet)ANH.mohet[s.mohet]=!ANH.mohet[s.mohet];
+  else if(s.them)ANH.so+=40;
+  else return hsdTaiThang(ANH.thang,true);
+  anhVe();
+});
+// Tìm kiếm ra tem đã dán: sửa giờ bắt đầu rồi lưu
+function suaNgay(t,it){return '<label class="sua">Ngày giờ bắt đầu'+(wait(it,t)?' (giờ làm)':'')+'<input class="gio" type="datetime-local" data-id="'+t.id+'" value="'+local(new Date(edits[t.id]||t.start))+'"></label><div class="row acts"><button data-a="save" data-id="'+t.id+'">💾 Lưu ngày</button></div>'}
+function nutReset(){return '<button class="rsopen" data-a="rsopen" title="Reset tem" aria-label="Reset tem"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>'}
 // Tem vừa đóng: bỏ ảnh khỏi máy này ngay, server xoá ảnh cùng lúc đóng tem
 function anhBo(ma){
   delete ANH.ds[ma];delete ANH.gui[ma];
-  for(var n in ANH.bc){var b=ANH.bc[n];if(b.anh)b.anh=b.anh.filter(function(x){return x.m!==ma});if(b.viec)b.viec=b.viec.filter(function(v){return v.m!==ma})}
+  for(var n in ANH.bc){var b=ANH.bc[n];if(b.anh)b.anh=b.anh.filter(function(x){return x.m!==ma});if(b.viec)b.viec=b.viec.filter(function(v){return v.m!==ma});b.luc=0}
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-khu],[data-kiem],[data-kiemhet],[data-chot]');if(!b||b.disabled)return;
   var s=b.dataset;
   if(s.khu!==undefined){ANH.khu=s.khu;return anhVe()}
   if(s.kiem){ANH.kiem[s.kiem]=0;return anhXepKiem(s.kiem,s.ma)}
-  if(s.kiemhet){var bc=ANH.bc[ANH.ngay]||{},vk={};(bc.viec||[]).forEach(function(v){vk[v.m]=v.k});D.tags.forEach(function(t){vk[t.id]=t.key.split('|')[0]});return (bc.anh||[]).forEach(function(x){if(!x.c&&!ANH.kiem[x.u]&&(!ANH.khu||vk[x.m]===ANH.khu))anhXepKiem(x.u,x.m)})}
+  if(s.kiemhet){var bc=ANH.kieu==='thang'?{anh:[],viec:[]}:ANH.bc[ANH.ngay]||{},vk={};if(ANH.kieu==='thang')for(var n in ANH.bc)if(n.indexOf(ANH.thang)===0){bc.anh=bc.anh.concat(ANH.bc[n].anh||[]);bc.viec=bc.viec.concat(ANH.bc[n].viec||[])}(bc.viec||[]).forEach(function(v){vk[v.m]=v.k});D.tags.forEach(function(t){vk[t.id]=t.key.split('|')[0]});return (bc.anh||[]).forEach(function(x){if(!x.c&&!ANH.kiem[x.u]&&(!ANH.khu||vk[x.m]===ANH.khu))anhXepKiem(x.u,x.m)})}
   if(s.chot){
     var u=s.u;b.disabled=true;
     anhGoi('anhChot',[u,s.chot==='1',ANH.nguoi],function(r){anhGhiKq(r);anhVe()},function(x){b.disabled=false;anhBao('Chưa lưu được: '+x.message)});

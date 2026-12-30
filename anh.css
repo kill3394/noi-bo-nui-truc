@@ -8,7 +8,7 @@
 .anhb h2{font-size:18px;margin:4px 0 8px}.anhb h3{font-size:14px;margin:16px 0 8px;color:#7a4a2e;text-transform:none;letter-spacing:0}
 .anhl{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .anhl button{flex:none;min-width:44px;padding:6px 10px}.anhl button:disabled{opacity:.4}
-.anhl input.anh-ngay{flex:1;min-width:0;width:auto;min-height:40px;margin:0;font-size:16px;text-align:center;border:1px solid #d9c4a8;border-radius:12px;background:#fffdf9;color:#3b2217}
+.anhl input.anh-ngay,.anhl input.anh-ngay-thang{flex:1;min-width:0;width:auto;min-height:40px;margin:0;font-size:16px;text-align:center;border:1px solid #d9c4a8;border-radius:12px;background:#fffdf9;color:#3b2217}
 .anhk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
 .anhb .anhk button{min-height:38px;padding:4px 12px}.anhb .anhk button.on{background:#4a2c1d;color:#fff7ea}
 .anhg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -42,3 +42,8 @@
 .kq li.ok i{background:#dff0d8;color:#2c5a1c}.kq li.xem i{background:#b3160c;color:#fff}.kq li.mat i{background:#fff0c9;color:#6b4a00}.kq li.xem span{color:#a5140b;font-weight:600}
 .kqb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.anhb .kqb .dg{background:#e3ecd9;color:#2c5a1c}.anhb .kqb .sa{background:#fde3e0;color:#a5140b}.anhb .kqb [aria-pressed=true]{outline:2.5px solid currentColor}
 .hoi .xa{display:block;font-weight:500;font-size:13px}
+.anhb .kieu{margin-bottom:8px}.het{background:#fff4e6;border-radius:14px;padding:10px 12px 12px;margin:0 0 6px;text-align:left}.anhb .het h3{margin:0 0 8px}.het .anhk{margin:0}.het p{margin:8px 0 0}
+.het ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:6px}
+.het li{margin:0!important;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;background:#fffdf9;border-radius:10px;border-left:10px solid var(--c);padding:7px 10px;font-size:13px;line-height:1.35}
+.het li b{font-size:14px;color:#3b2217;overflow-wrap:anywhere}.het li span{grid-row:2;color:#7b5f4e}.het li em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:600;font-size:12.5px;text-align:right;max-width:120px;color:#6b4a00}.het li em.ok{color:#2c5a1c}.het li em.xem{color:#a5140b}
+.ngayt{margin-top:18px;border-top:2px solid #e3cba9;padding-top:10px}.ngayt>button{margin-bottom:8px}.anhb .ngayt .ngh{font-size:17px;margin:0 0 8px;color:#3b2217}.anhb h4{font-size:14px;margin:12px 0 8px;color:#7a4a2e}

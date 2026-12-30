@@ -95,7 +95,7 @@ function anhTaiNgay(ngay,gap){
   if(b.ban||document.hidden||(!gap&&b.luc&&Date.now()-b.luc<6e4))return;
   b.ban=1;b.luc=Date.now();
   anhGoi('anhNgay',[ngay],function(r){
-    b.ban=0;b.loi='';b.anh=r.anh;b.viec=r.viec;
+    b.ban=0;b.loi='';b.anh=r.anh;b.viec=r.viec;b.het=r.het;
     var t={};r.anh.forEach(function(x){(t[x.m]=t[x.m]||[]).push(x)});
     for(var m in t)if(!ANH.ds[m]||ANH.ds[m].length<=t[m].length)ANH.ds[m]=t[m];
     anhVe();

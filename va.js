@@ -1,5 +1,6 @@
 (function(){
 function mot(s,cu,moi,ten){var i=s.indexOf(cu);if(i<0||s.indexOf(cu,i+1)>=0)throw new Error('Không khớp: '+ten);return s.slice(0,i)+moi+s.slice(i+cu.length)}
+function cat(s,dau,cuoi,ten){var i=s.indexOf(dau),j=s.indexOf(cuoi,i);if(i<0||j<0||s.indexOf(dau,i+1)>=0)throw new Error('Không khớp: '+ten);return s.slice(0,i)+s.slice(j+cuoi.length)}
 window.vaAnh=function(s,app,css,js){
   if(s.indexOf('var ANH=')>=0)throw new Error('Đã vá rồi');
   var i=s.lastIndexOf('</style>');s=s.slice(0,i)+css+s.slice(i);
@@ -18,6 +19,24 @@ window.vaAnh=function(s,app,css,js){
     s=mot(s,"Tem rời Sanaky và","Tem rời khu cũ và",'hd chuyển 2');
     s=mot(s,"if(a.type==='close'){D.tags=","if(a.type==='close'){anhBo(a.id);D.tags=",'đóng tem');
     s=mot(s,"+name+'?</b><div>","+name+'?'+(ANH.ds[t.id]?'<span class=\"xa\">Ảnh đi kèm cũng bị xoá.</span>':'')+'</b><div>",'hỏi đóng');
+    // Bỏ tab Áo đen (2026-12-30): nút Reset của Bù nhìn sang tab Ca tối, Ca sáng; sửa giờ tem đã dán sang ô tìm kiếm
+    s=cat(s,"function checked(){","function waiting(){return D.tags.filter(function(t){return !D.checks[t.id]}).length}\n",'bỏ checked');
+    s=cat(s,"var AO='<svg","</svg>';\n",'bỏ áo');
+    s=cat(s,"  ok:['#66707a'","',''],\n",'bỏ icon');
+    s=cat(s,"    if(a==='check')return send(","result:'Đạt'});\n",'bỏ check');
+    s=cat(s,"<button title=\"Áo đen\"","+num(waiting())+'</button>",'bỏ nút tab');
+    s=mot(s,"$('sum').hidden=view!=='list';$('q').hidden=view!=='list'&&view!=='am';$('areas').hidden=!((view==='ok'&&!rs)||((view==='list'||view==='am')&&!q));","$('sum').hidden=view!=='list'||!!rs;$('q').hidden=!!rs||view!=='list'&&view!=='am';$('areas').hidden=!!rs||!((view==='list'||view==='am')&&!q);",'ẩn hiện');
+    s=mot(s,"$('sum').innerHTML=AO+' <b>'+(D.tags.length-waiting())+'/'+D.tags.length+'</b>'+(vang","$('sum').innerHTML=(vang",'ô tổng');
+    s=mot(s,"view==='list'&&!q&&!noOnly?need()","view==='list'&&!q&&!noOnly&&!rs?need()",'ẩn cần viết');
+    s=mot(s,"view==='ok'?checked():(function(cards){return (q||only?","rs?resetPanel():(function(cards){return (BN&&!q&&!only?nutReset():'')+((q||only?",'nút reset');
+    s=mot(s,"'Không tìm thấy nguyên liệu này.')+'</p>'})(","'Không tìm thấy nguyên liệu này.')+'</p>')})(",'nút reset 2');
+    s=mot(s,"return tem(t,it,n)+flags(t,it)+(am?","return tem(t,it,n)+flags(t,it)+(q?suaNgay(t,it):'')+(am?",'sửa giờ');
+    s=mot(s,"['Bước 3','Khi kiểm tra ca, vào tab Áo đen và bấm \"Check đạt\" trên từng tem.']","['Bước 3','Khi kiểm tra ca, vào tab Báo cáo ảnh (hình máy ảnh) xem tem hết hạn trong ca và ảnh từng khu vực.']",'hd 1');
+    s=cat(s,",[AO+' Áo đen'","đóng tem.']",'hd áo');
+    s=mot(s,"['Check đạt','Ở tab Áo đen. Bấm lại để bỏ check.'],","",'hd 2');
+    s=mot(s,"['🔄 Reset tem','Ở tab Áo đen, chỉ","['🔄 Reset tem','Nút tròn đỏ ở đầu tab Ca tối và Ca sáng, chỉ",'hd 3');
+    s=mot(s,"Gõ tên nguyên liệu thì sửa được giờ bắt đầu, dùng khi đã mở từ trước.","Gõ tên nguyên liệu thì sửa được giờ bắt đầu, dùng khi đã mở từ trước. Tem đã dán cũng sửa được, sửa xong bấm 💾 Lưu ngày.",'hd 4');
+    s=mot(s,"thì ảnh đi kèm bị xoá.'],","thì ảnh đi kèm bị xoá.'],['Xem cả tháng','Ở tab Báo cáo ảnh, bấm Cả tháng để xem ảnh mọi ngày trong tháng, lọc theo khu vực như bình thường.'],['Tem hết hạn trong ca','Ở đầu tab Báo cáo ảnh. Ca sáng tính từ 2h đến 15h, ca tối từ 15h đến 2h sáng hôm sau. Có cả tem đã huỷ hoặc dùng hết trong ca.'],",'hd 5');
   }else{
     s=mot(s,"<div class=\"r\">${why}</div>${noteH(x)}</div>`","<div class=\"r\">${why}</div>${noteH(x)}${anhCL(x)}</div>`",'dòng máy tính');
     s=mot(s,"${who?`<div class=\"p\">${who}</div>`:''}${why}</div></div>`","${who?`<div class=\"p\">${who}</div>`:''}${anhCL(x)}${why}</div></div>`",'dòng điện thoại');

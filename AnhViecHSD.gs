@@ -4,23 +4,55 @@ const anhDongRoi_ = st => st === 'Đã dùng hết' || st === 'Đã huỷ';
 const anhLuc_ = r => { const id = String(r[0]), n = id.indexOf('-') < 0 ? parseInt(id.slice(0, 8), 36) : 0; return n > 17e11 && n < Date.now() + 864e5 ? n : new Date(r[4]).getTime(); };
 function anhDong2_(ma) { const r = anhTemBang_().find(x => String(x[0]) === ma); return !!r && anhDongRoi_(r[8]); }
 
-// Tem dán trong ngày và tem cũ hơn được chụp trong ngày. Tem đã dùng hết hoặc huỷ thì bỏ ra.
-function anhViec_(ngay, anh) {
-  const f = (d, k) => Utilities.formatDate(new Date(d), ANH_TZ, k), chup = {}, dong = {};
-  anh.forEach(x => { chup[x.m] = 1; });
-  const viec = [];
+// Chia tem và ảnh ra từng ngày, dau là 'yyyy-MM-dd' (một ngày) hoặc 'yyyy-MM' (cả tháng). Trả {ngày: {anh, viec, het}}
+// viec: tem dán trong ngày và tem cũ hơn được chụp trong ngày; tem đã dùng hết hoặc huỷ thì bỏ ra.
+// het: tem đến hạn trong hai ca của ngày (2h sáng đến 2h sáng hôm sau) và vẫn còn dùng khi ca bắt đầu.
+function anhChia_(dau, anh) {
+  const f = d => Utilities.formatDate(new Date(d), ANH_TZ, 'yyyy-MM-dd'), H2 = 72e5, H13 = 13 * 36e5, ra = {}, chup = {}, dong = {};
+  const o = d => ra[d] = ra[d] || { anh: [], viec: [], het: [] };
+  anh.forEach(x => { (chup[x.m] = chup[x.m] || {})[x.ng] = 1; });
+  const ghi = anhGioDong_();
   anhTemBang_().forEach(r => {
-    const id = String(r[0]), luc = anhLuc_(r);
+    const id = String(r[0]), luc = anhLuc_(r), s = String(r[8]), ex = new Date(r[5]).getTime();
     if (!id || !luc) return;
-    if (anhDongRoi_(r[8])) { dong[id] = 1; return; }
-    const trong = f(luc, 'yyyy-MM-dd') === ngay;
-    if (trong || chup[id]) viec.push({ m: id, key: String(r[1]), t: String(r[2]), k: String(r[3]), l: luc, st: new Date(r[4]).getTime(), ex: new Date(r[5]).getTime(), bq: String(r[6]), s: String(r[8]), cu: trong ? 0 : 1 });
+    const v = { m: id, key: String(r[1]), t: String(r[2]), k: String(r[3]), l: luc, st: new Date(r[4]).getTime(), ex: ex, bq: String(r[6]), s: s };
+    const ca = f(ex - H2), mo = s === 'Đang dùng', d = mo ? 0 : new Date(r[10] || ghi[id] || 0).getTime() || 0;
+    if (ca.indexOf(dau) === 0) {
+      const g = Utilities.formatDate(new Date(ex - H2), ANH_TZ, 'H') * 36e5 + Utilities.formatDate(new Date(ex - H2), ANH_TZ, 'm') * 6e4;
+      const caDau = ex - g + (g >= H13 ? H13 : 0); // đầu ca chứa giờ hết hạn, sai số dưới 1 phút
+      if (mo || d >= caDau) o(ca).het.push({ m: id, t: v.t, k: v.k, ex: ex, s: s, d: d });
+    }
+    if (anhDongRoi_(s)) { dong[id] = 1; return; }
+    const ngay = Object.assign({}, chup[id]), n = f(luc);
+    if (n.indexOf(dau) === 0) ngay[n] = 1;
+    Object.keys(ngay).forEach(k => o(k).viec.push(Object.assign({ cu: k === n ? 0 : 1 }, v)));
   });
-  return { ngay: ngay, anh: anh.filter(x => !dong[x.m]), viec: viec };
+  anh.forEach(x => { if (!dong[x.m]) o(x.ng).anh.push(x); });
+  return ra;
+}
+function anhViec_(ngay, anh) { return Object.assign({ ngay: ngay, anh: [], viec: [], het: [] }, anhChia_(ngay, anh)[ngay]); }
+// Báo cáo cả tháng, thang là 'yyyy-MM'
+function anhThang(thang) {
+  thang = String(thang);
+  if (!/^\d{4}-\d\d$/.test(thang)) throw new Error('Tháng không hợp lệ');
+  return { thang: thang, ngay: anhChia_(thang, anhDong_().filter(r => r[0].indexOf(thang) === 0).map(r => Object.assign(anhGon_(r), { m: r[2], t: r[3], k: r[4] }))) };
+}
+// Giờ đóng tem: tab "Tem đã dán" chỉ giữ 7 ngày nên khi đóng tem còn ghi thêm vào cột "Giờ đóng" của tab "Tem"
+function anhGioDong_() {
+  const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Tem đã dán'), ra = {};
+  if (s) s.getDataRange().getValues().slice(1).forEach(r => { if (r[8]) ra[String(r[0])] = r[8]; });
+  return ra;
+}
+function anhGhiDong_(ma) {
+  try {
+    const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Tem'), i = s.getDataRange().getValues().findIndex(r => String(r[0]) === String(ma));
+    if (i > 0) s.getRange(i + 1, 11, 1, 1).setValues([[new Date()]]);
+  } catch (e) { console.error(e); }
 }
 
 // Gọi trong act() khi tem dùng hết hoặc huỷ (đang giữ khoá script): bỏ ảnh vào thùng rác Drive, xoá dòng trong tab "Ảnh"
 function anhXoaTem_(ma) {
+  anhGhiDong_(ma);
   try {
     const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Ảnh'), cuoi = s ? s.getLastRow() : 0;
     if (cuoi < 2) return 0;
