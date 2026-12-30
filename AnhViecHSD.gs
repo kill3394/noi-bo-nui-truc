@@ -51,8 +51,10 @@ function anhKiem(r) {
     chu = temDoc_(blob);
   } catch (e) { console.error(e); }
   const mau = r.mau === 0 || (r.mau > 0 && r.mau < 7) ? Number(r.mau) : -1;
+  // chỗ của tem trong ảnh [trái, trên, rộng, cao, tỉ lệ ảnh], để báo cáo phóng đúng vào tem
+  const o = Array.isArray(r.o) && r.o.length === 5 && r.o.every(v => typeof v === 'number' && v >= 0 && v < 10) && r.o[2] && r.o[3] && r.o[4] ? r.o.map(v => Math.round(v * 1e4) / 1e4) : null;
   const kq = temSo_(chu, { ten: String(t[2]), start: new Date(t[4]).getTime(), exp: new Date(t[5]).getTime(), store: String(t[6]), hsd: it.hsd, note: it.note || '' }, mau, items.map(i => i.name));
-  return anhGhiKq_(u, kq.c, { x: kq.x, e: new Date(t[5]).getTime() });
+  return anhGhiKq_(u, kq.c, Object.assign({ x: kq.x, e: new Date(t[5]).getTime() }, o ? { o: o } : {}));
 }
 // Người xem chốt lại: dung = true (tem đúng) hoặc false (tem sai)
 function anhChot(u, dung, nguoi) {
@@ -108,7 +110,7 @@ function temSo_(chu, t, mau, tens) {
   const cho = /sau (\d+) tiếng/.exec(t.note), bd = t.start + (cho ? cho[1] * 36e5 : 0), theoGio = /giờ|tiếng/.test(t.hsd.toLowerCase());
   const ngay = [], gio = [];
   s = s.replace(/bat dau su ?dung:?|han su ?dung ?(den)?:?/g, ' ');
-  s = s.replace(/\b([012g]?[0-9g]) ?(?:h|:) ?([0-5]\d)?(?!\d)/g, (m, h, p) => { h = Number(h.replace(/g/g, '9')); if (h < 24) gio.push(h * 60 + Number(p || 0)); return ' '; });
+  s = s.replace(/\b([012g]?[0-9g]) ?(?:h(?: ?([0-5]\d)(?!\d| ?[.\/\-,] ?\d))?|: ?([0-5]\d)(?!\d))/g, (m, h, p, p2) => { h = Number(h.replace(/g/g, '9')); if (h < 24) gio.push(h * 60 + Number(p || p2 || 0)); return ' '; });
   s = s.replace(/(\d{1,2}) ?[.\/\-,] ?(\d{1,2})(?: ?[.\/\-,] ?(\d{4}|\d{2}))?(?!\d)/g, (m, d, th) => { if (d > 0 && d < 32 && th > 0 && th < 13) ngay.push(('0' + Number(d)).slice(-2) + '/' + ('0' + Number(th)).slice(-2)); return ' '; });
   const nb = [f(bd, 'dd/MM'), f(t.start, 'dd/MM')], ne = f(t.exp, 'dd/MM');
   const soNgay = (ten, can, dau) => {
@@ -135,6 +137,6 @@ function temSo_(chu, t, mau, tens) {
   else if (trung.length && ro) x.push(['Tên', 'ok', t.ten]);
   else x.push(['Tên', 'mat', (tu.length ? 'Đọc được "' + tu.slice(0, 6).join(' ') + '", đ' : 'Đ') + 'úng phải là ' + t.ten]);
   x.push(['Bảo quản', 'mat', 'Phải tick một ô: ' + t.store]);
-  const thieu = x.some(d => d[1] === 'mat' && (d[0] === 'Màu tem' || d[0] === 'Hạn đến'));
+  const thieu = x.some(d => d[1] === 'mat' && d[0] !== 'Giờ' && d[0] !== 'Tên' && d[0] !== 'Bảo quản');
   return { c: x.some(d => d[1] === 'xem') ? 'Cần xem lại' : !co || thieu ? 'Chưa đọc đủ' : 'Khớp', x: x };
 }
