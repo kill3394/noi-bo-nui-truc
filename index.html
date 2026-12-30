@@ -42,7 +42,7 @@ main{padding:20px 16px 32px}
 .card em{position:absolute;top:12px;right:12px;background:#c4160c;color:#fff;border-radius:99px;padding:3px 10px;font-style:normal;font-weight:700;font-size:13px}
 .card em[hidden]{display:none}
 /* Ném đá giấu tay: thẻ rộng 2 ô, icon rung nhẹ, bong bóng nói bên cạnh icon */
-.card.noi{grid-column:span 2}
+.card.noi{grid-column:span 2;isolation:isolate} /* isolate: đá bay và số đỏ không nổi lên trên app con đang mở */
 .card.noi span{transform-origin:50% 85%;animation:rungnhe var(--nd) ease-in-out infinite}
 .card.noi em{top:8px;right:auto;left:66px;min-width:26px;padding:3px 7px;text-align:center;border:2px solid #fffdf9;z-index:2}
 .bong{position:absolute;left:104px;right:16px;top:16px;height:68px;display:flex;align-items:center}
