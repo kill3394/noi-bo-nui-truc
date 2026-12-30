@@ -1,10 +1,140 @@
-// Tem dán trong ngày (giờ dán nằm trong mã tem), để báo cáo chỉ ra tem nào chưa có ảnh
-function anhViec_(ngay) {
-  const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Tem'), f = (d, k) => Utilities.formatDate(new Date(d), ANH_TZ, k);
-  if (!s) return [];
-  return s.getDataRange().getValues().slice(1).map(r => {
-    const id = String(r[0]), n = id.indexOf('-') < 0 ? parseInt(id.slice(0, 8), 36) : 0;
-    return { r: r, id: id, luc: n > 17e11 && n < Date.now() + 864e5 ? n : new Date(r[4]).getTime() };
-  }).filter(x => x.id && x.luc && f(x.luc, 'yyyy-MM-dd') === ngay)
-    .map(x => ({ m: x.id, t: String(x.r[2]), k: String(x.r[3]), p: 'Dán ' + f(x.luc, 'HH:mm') + ', hạn ' + f(x.r[5], 'HH:mm dd/MM'), s: String(x.r[8]) }));
+// PHẦN RIÊNG CỦA APP HSD: ảnh đi cùng tem, xoá ảnh khi tem đóng, check cách ghi và màu tem.
+const anhTemBang_ = () => { const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Tem'); return s ? s.getDataRange().getValues().slice(1) : []; };
+const anhDongRoi_ = st => st === 'Đã dùng hết' || st === 'Đã huỷ';
+const anhLuc_ = r => { const id = String(r[0]), n = id.indexOf('-') < 0 ? parseInt(id.slice(0, 8), 36) : 0; return n > 17e11 && n < Date.now() + 864e5 ? n : new Date(r[4]).getTime(); };
+function anhDong2_(ma) { const r = anhTemBang_().find(x => String(x[0]) === ma); return !!r && anhDongRoi_(r[8]); }
+
+// Tem dán trong ngày và tem cũ hơn được chụp trong ngày. Tem đã dùng hết hoặc huỷ thì bỏ ra.
+function anhViec_(ngay, anh) {
+  const f = (d, k) => Utilities.formatDate(new Date(d), ANH_TZ, k), chup = {}, dong = {};
+  anh.forEach(x => { chup[x.m] = 1; });
+  const viec = [];
+  anhTemBang_().forEach(r => {
+    const id = String(r[0]), luc = anhLuc_(r);
+    if (!id || !luc) return;
+    if (anhDongRoi_(r[8])) { dong[id] = 1; return; }
+    const trong = f(luc, 'yyyy-MM-dd') === ngay;
+    if (trong || chup[id]) viec.push({ m: id, key: String(r[1]), t: String(r[2]), k: String(r[3]), l: luc, st: new Date(r[4]).getTime(), ex: new Date(r[5]).getTime(), bq: String(r[6]), s: String(r[8]), cu: trong ? 0 : 1 });
+  });
+  return { ngay: ngay, anh: anh.filter(x => !dong[x.m]), viec: viec };
+}
+
+// Gọi trong act() khi tem dùng hết hoặc huỷ (đang giữ khoá script): bỏ ảnh vào thùng rác Drive, xoá dòng trong tab "Ảnh"
+function anhXoaTem_(ma) {
+  try {
+    const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Ảnh'), cuoi = s ? s.getLastRow() : 0;
+    if (cuoi < 2) return 0;
+    const rows = s.getRange(2, 1, cuoi - 1, 9).getDisplayValues(), cache = CacheService.getScriptCache();
+    let n = 0;
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i][2] !== String(ma)) continue;
+      try { DriveApp.getFileById(rows[i][8]).setTrashed(true); } catch (e) { console.error(e); }
+      cache.removeAll(['anhf' + rows[i][6], 'anhn' + rows[i][6]]);
+      s.deleteRow(i + 2);
+      n++;
+    }
+    return n;
+  } catch (e) { console.error(e); return 0; } // lỗi xoá ảnh không được làm hỏng việc đóng tem
+}
+
+// CHECK TEM. r: {u: mã ảnh, tem: ảnh cắt sát tem (base64), mau: thứ đoán theo màu ảnh (0..6) hoặc -1}
+function anhKiem(r) {
+  const u = String(r.u), dong = anhDong_().find(x => x[6] === u);
+  if (!dong) throw new Error('Không thấy ảnh này');
+  const t = anhTemBang_().find(x => String(x[0]) === dong[2]);
+  if (!t) throw new Error('Không thấy tem của ảnh này');
+  const items = items_(), it = items.find(i => i.key === t[1]) || items.find(i => i.name === t[2]) || { hsd: '', note: '' };
+  let chu = null;
+  try {
+    const b64 = String(r.tem || '');
+    const blob = b64.length < 2e6 && /^\/9j\/[A-Za-z0-9+\/]+=*$/.test(b64) ? Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'tem') : DriveApp.getFileById(dong[8]).getBlob();
+    chu = temDoc_(blob);
+  } catch (e) { console.error(e); }
+  const mau = r.mau === 0 || (r.mau > 0 && r.mau < 7) ? Number(r.mau) : -1;
+  const kq = temSo_(chu, { ten: String(t[2]), start: new Date(t[4]).getTime(), exp: new Date(t[5]).getTime(), store: String(t[6]), hsd: it.hsd, note: it.note || '' }, mau, items.map(i => i.name));
+  return anhGhiKq_(u, kq.c, { x: kq.x, e: new Date(t[5]).getTime() });
+}
+// Người xem chốt lại: dung = true (tem đúng) hoặc false (tem sai)
+function anhChot(u, dung, nguoi) {
+  const dong = anhDong_().find(x => x[6] === String(u));
+  if (!dong) throw new Error('Không thấy ảnh này');
+  let d = {};
+  try { d = JSON.parse(dong[10] || '{}'); } catch (e) { d = {}; }
+  d.ai = anhChu_(nguoi, 60);
+  return anhGhiKq_(String(u), dung ? 'Đúng' : 'Sai', d);
+}
+function anhGhiKq_(u, c, d) {
+  const lock = LockService.getScriptLock(), chu = JSON.stringify(d);
+  lock.waitLock(20000);
+  try {
+    const s = anhTab_(), cuoi = s.getLastRow(), i = cuoi < 2 ? -1 : s.getRange(2, 7, cuoi - 1, 1).getDisplayValues().findIndex(x => x[0] === u);
+    if (i < 0) throw new Error('Ảnh này đã bị xoá');
+    s.getRange(i + 2, 10, 1, 2).setValues([[c, chu]]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { u: u, c: c, d: chu };
+}
+// Đọc chữ bằng Google Drive (dịch vụ Drive API): đổi ảnh thành một tài liệu tạm, lấy chữ rồi xoá tài liệu tạm
+function temDoc_(blob) {
+  const f = Drive.Files.create({ name: 'Tạm - đọc tem', mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'vi', fields: 'id' });
+  try {
+    return UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + f.id + '/export?mimeType=text%2Fplain', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getContentText('UTF-8');
+  } finally { try { Drive.Files.remove(f.id); } catch (e) { console.error(e); } }
+}
+
+const TEM_MAU = ['đỏ', 'xanh da trời', 'xanh lá', 'tím', 'hồng', 'cam', 'vàng'];
+const temThu_ = k => k ? 'Thứ ' + (k + 1) : 'Chủ nhật';
+const temTron_ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+function temGan_(a, b) { // khác nhau tối đa một chữ cái
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return Math.max(a.length, b.length) - i - j <= 1;
+}
+// So chữ đọc được với tem trong app. Mỗi dòng: [tên dòng, 'ok' khớp | 'xem' khác, cần xem lại | 'mat' máy không chắc, so bằng mắt, lời giải thích]
+function temSo_(chu, t, mau, tens) {
+  const f = (d, k) => Utilities.formatDate(new Date(d), ANH_TZ, k), x = [], co = chu !== null;
+  let s = temTron_(chu).replace(/\s+/g, ' ');
+  // 1. Thứ in trên tem quyết định màu; không đọc được thứ thì dựa vào màu trong ảnh
+  const k = Number(f(t.exp, 'u')) % 7, thu = /\bth\w{0,2} ?[1il|]?0([2-7])\b/.exec(s), cn = /chu ?nhat|\bcn\b/.test(s);
+  const doc = thu ? Number(thu[1]) - 1 : cn ? 0 : -1, dung = temThu_(k) + ', màu ' + TEM_MAU[k];
+  if (doc >= 0) x.push(doc === k ? ['Màu tem', 'ok', dung] : ['Màu tem', 'xem', 'Tem dán là ' + temThu_(doc) + ' (màu ' + TEM_MAU[doc] + '), đúng phải là ' + dung]);
+  else if (mau === k) x.push(['Màu tem', 'ok', dung]);
+  else if (mau >= 0) x.push(['Màu tem', 'xem', 'Ảnh giống tem màu ' + TEM_MAU[mau] + ', đúng phải là ' + dung]);
+  else x.push(['Màu tem', 'mat', 'Đúng phải là ' + dung]);
+  // 2. Ngày, giờ
+  const cho = /sau (\d+) tiếng/.exec(t.note), bd = t.start + (cho ? cho[1] * 36e5 : 0), theoGio = /giờ|tiếng/.test(t.hsd.toLowerCase());
+  const ngay = [], gio = [];
+  s = s.replace(/bat dau su ?dung:?|han su ?dung ?(den)?:?/g, ' ');
+  s = s.replace(/\b([012g]?[0-9g]) ?(?:h|:) ?([0-5]\d)?(?!\d)/g, (m, h, p) => { h = Number(h.replace(/g/g, '9')); if (h < 24) gio.push(h * 60 + Number(p || 0)); return ' '; });
+  s = s.replace(/(\d{1,2}) ?[.\/\-,] ?(\d{1,2})(?: ?[.\/\-,] ?(\d{4}|\d{2}))?(?!\d)/g, (m, d, th) => { if (d > 0 && d < 32 && th > 0 && th < 13) ngay.push(('0' + Number(d)).slice(-2) + '/' + ('0' + Number(th)).slice(-2)); return ' '; });
+  const nb = [f(bd, 'dd/MM'), f(t.start, 'dd/MM')], ne = f(t.exp, 'dd/MM');
+  const soNgay = (ten, can, dau) => {
+    if (ngay.some(d => can.indexOf(d) >= 0)) return [ten, 'ok', can[0]];
+    const kia = dau ? [ne] : nb, la = ngay.filter(d => kia.indexOf(d) < 0);
+    if (la.length || ngay.length > 1) return [ten, 'xem', 'Đọc được ' + (la.length ? (dau ? la[0] : la[la.length - 1]) : ngay[0]) + ', đúng phải là ' + can[0]];
+    return [ten, 'mat', 'Đúng phải là ' + can[0]];
+  };
+  x.push(soNgay('Ngày bắt đầu', nb, true), soNgay('Hạn đến', [ne], false));
+  if (theoGio) {
+    const g = d => Number(f(d, 'H')) * 60 + Number(f(d, 'm')), viet = m => ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2);
+    const lech = m => Math.min.apply(null, [bd, t.start, t.exp].map(d => { const c = Math.abs(m - g(d)); return Math.min(c, 1440 - c); }));
+    const can = f(bd, 'HH:mm') === f(t.exp, 'HH:mm') ? f(bd, 'HH:mm') : f(bd, 'HH:mm') + ' đến ' + f(t.exp, 'HH:mm');
+    x.push(!gio.length ? ['Giờ', 'mat', 'Trong app là ' + can] : gio.every(m => lech(m) <= 30) ? ['Giờ', 'ok', 'Tem ghi ' + gio.map(viet).join(', ') + ', app ' + can] : ['Giờ', 'xem', 'Tem ghi ' + gio.map(viet).join(', ') + ', trong app là ' + can]);
+  }
+  // 3. Tên: nhân viên hay viết tắt nên chỉ báo khác khi đọc ra rõ tên một món khác
+  const tach = n => temTron_(n).replace(/\(.*?\)/g, ' ').split(/[^a-z]+/).filter(w => w.length > 2);
+  const tu = s.replace(/\b(thuong|lanh|dong)\b/g, ' ').split(/[^a-z]+/).filter(w => w.length > 2 && !/^th[a-z]?$/.test(w));
+  const cua = tach(t.ten), khac = {}, dem = {};
+  (tens || []).filter((n, i, l) => l.indexOf(n) === i).forEach(n => tach(n).forEach(w => { dem[w] = (dem[w] || 0) + 1; if (cua.indexOf(w) < 0) khac[w] = n; }));
+  const trung = cua.filter(w => tu.some(v => temGan_(v, w))), la = tu.filter(v => !cua.some(w => temGan_(v, w)) && khac[v]);
+  const ro = trung.length === cua.length || trung.some(w => (dem[w] || 0) < 3);
+  if (la.length) x.push(['Tên', trung.length && ro ? 'mat' : 'xem', 'Đọc được "' + tu.slice(0, 6).join(' ') + '", đúng phải là ' + t.ten]);
+  else if (trung.length && ro) x.push(['Tên', 'ok', t.ten]);
+  else x.push(['Tên', 'mat', (tu.length ? 'Đọc được "' + tu.slice(0, 6).join(' ') + '", đ' : 'Đ') + 'úng phải là ' + t.ten]);
+  x.push(['Bảo quản', 'mat', 'Phải tick một ô: ' + t.store]);
+  const thieu = x.some(d => d[1] === 'mat' && (d[0] === 'Màu tem' || d[0] === 'Hạn đến'));
+  return { c: x.some(d => d[1] === 'xem') ? 'Cần xem lại' : !co || thieu ? 'Chưa đọc đủ' : 'Khớp', x: x };
 }

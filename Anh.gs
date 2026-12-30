@@ -1,8 +1,8 @@
 // ẢNH ĐỐI CHIẾU: nhận ảnh chụp từ trang, cất vào thư mục Drive riêng của app (mỗi ngày một thư mục con), ghi một dòng ở tab "Ảnh" trong Sheet của app.
 // Cài một lần: chọn hàm caiDatAnh rồi bấm Chạy để cấp quyền Drive. Ảnh không tự xoá; muốn dọn thì xoá thư mục ngày cũ trong Drive.
 const ANH_SHEET = '__SHEET__', ANH_TEN = '__TEN__', ANH_TZ = 'Asia/Ho_Chi_Minh';
-const ANH_COT = ['Ngày', 'Giờ', 'Mã việc', 'Tên', 'Khu vực', 'Người chụp', 'Mã ảnh', 'Xem ảnh', 'Mã file'];
-const ANH_TOI_DA_VIEC = 8, ANH_TOI_DA_NGAY = 800; // app ai có link cũng mở được nên chặn gửi dồn dập
+const ANH_COT = ['Ngày', 'Giờ', 'Mã việc', 'Tên', 'Khu vực', 'Người chụp', 'Mã ảnh', 'Xem ảnh', 'Mã file'].concat(typeof anhKiem === 'function' ? ['Check tem', 'Chi tiết'] : []);
+const ANH_TOI_DA_VIEC = 20, ANH_TOI_DA_NGAY = 1500; // app ai có link cũng mở được nên chặn gửi dồn dập
 
 function caiDatAnh() {
   anhTab_();
@@ -15,7 +15,7 @@ function anhTab_() {
     s = ss.insertSheet('Ảnh', ss.getNumSheets());
     s.getRange(1, 1, 1, ANH_COT.length).setValues([ANH_COT]).setFontWeight('bold');
     s.setFrozenRows(1);
-  }
+  } else if (s.getLastColumn() < ANH_COT.length) s.getRange(1, 1, 1, ANH_COT.length).setValues([ANH_COT]).setFontWeight('bold');
   return s;
 }
 function anhThuMuc_() {
@@ -44,7 +44,7 @@ function anhDong_(gan) {
   const dau = gan ? Math.max(2, cuoi - gan + 1) : 2;
   return s.getRange(dau, 1, cuoi - dau + 1, ANH_COT.length).getDisplayValues();
 }
-const anhGon_ = r => ({ u: r[6], ng: r[0], g: r[1], n: r[5] });
+const anhGon_ = r => Object.assign({ u: r[6], ng: r[0], g: r[1], n: r[5] }, r[9] ? { c: r[9], d: r[10] } : {});
 
 // r: {u: mã ảnh do máy tạo, ma, ten, khu, ngay, nguoi, anh, nho}. Gửi lại cùng mã ảnh thì không lưu hai lần.
 function anhLuu(r) {
@@ -55,6 +55,7 @@ function anhLuu(r) {
   if (b64.length > 2e6 || !/^\/9j\/[A-Za-z0-9+\/]+=*$/.test(b64)) throw new Error('Ảnh không hợp lệ hoặc quá lớn');
   const gan = anhDong_(2000), cu = gan.find(x => x[6] === u);
   if (cu) return anhGon_(cu);
+  if (typeof anhDong2_ === 'function' && anhDong2_(ma)) throw new Error('Tem này đã đóng nên không nhận thêm ảnh');
   const trongNgay = gan.filter(x => x[0] === ngay);
   if (trongNgay.filter(x => x[2] === ma).length >= ANH_TOI_DA_VIEC) throw new Error('Việc này đã đủ ' + ANH_TOI_DA_VIEC + ' ảnh trong ngày');
   if (trongNgay.length >= ANH_TOI_DA_NGAY) throw new Error('Hôm nay đã đủ số ảnh tối đa');
@@ -75,15 +76,12 @@ function anhTom(mas) {
   anhDong_(6000).forEach(r => { if (can[r[2]]) (ra[r[2]] = ra[r[2]] || []).push(anhGon_(r)); });
   return ra;
 }
-// Báo cáo một ngày: mọi ảnh của ngày, kèm danh sách việc của ngày nếu app có hàm anhViec_
+// Báo cáo một ngày: mọi ảnh của ngày, kèm danh sách việc của ngày nếu app có hàm anhViec_ (app HSD)
 function anhNgay(ngay) {
   ngay = String(ngay);
   if (!/^\d{4}-\d\d-\d\d$/.test(ngay)) throw new Error('Ngày không hợp lệ');
-  return {
-    ngay: ngay,
-    anh: anhDong_().filter(r => r[0] === ngay).map(r => Object.assign(anhGon_(r), { m: r[2], t: r[3], k: r[4] })),
-    viec: typeof anhViec_ === 'function' ? anhViec_(ngay) : null
-  };
+  const anh = anhDong_().filter(r => r[0] === ngay).map(r => Object.assign(anhGon_(r), { m: r[2], t: r[3], k: r[4] }));
+  return typeof anhViec_ === 'function' ? anhViec_(ngay, anh) : { ngay: ngay, anh: anh, viec: null };
 }
 // Trả ảnh theo mã ảnh đã ghi trong tab "Ảnh"; không nhận mã file để không ai xem được file khác trong Drive. nho: chấp nhận bản thu nhỏ còn trong bộ nhớ đệm
 function anhXem(us, nho) {
