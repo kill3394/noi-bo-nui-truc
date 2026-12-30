@@ -5,6 +5,7 @@ touch "$R/thu-anh"; lich ""
 truoc() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -d '\r'; }
 cham() { adb shell input tap "$1" "$2"; sleep 6; }
 for _ in 1 2 3 4; do adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2; adb shell dumpsys window | grep -q "mDreamingLockscreen=true\|isKeyguardShowing=true" || break; done
+adb shell pm disable-user --user 0 com.google.android.gms; sleep 2 # màn hình đăng nhập Google che mất app
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 10; chup c1
 cham 540 1200; T=$(truoc); echo "Sau khi bấm Chụp: $T"; chup c2-chup
 xet "nút chụp mở máy ảnh" "$(echo "$T" | grep -qi camera && echo co)" co
@@ -42,4 +43,7 @@ while read -r x y; do echo "bấm $x $y"; adb shell input tap "$x" "$y" </dev/nu
 chup c7-da-chon; nut 'Add|Done'; ke; sleep 5; chup c8-nhan
 grep -o "bao-nhieu-[^ ]*" /tmp/may.log; adb shell date +%s
 xet "chọn hai ảnh một lúc về tới trang" "$(grep -c 'GET /bao-nhieu-2_[0-9.]*_[0-9.]* ' /tmp/may.log)" 1
+adb logcat -d | grep -iE "chromium|picker|SecurityException" | tail -40
+# Chọn một ảnh từ thư viện
+cham 540 1900; read -r x y < /tmp/o; adb shell input tap "$x" "$y"; sleep 5; chup c9-mot; grep -o "bao-anh-[^ ]*" /tmp/may.log
 exit $HONG

@@ -14,7 +14,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             b = '''<meta charset=utf-8><meta name=viewport content="width=device-width"><body style="margin:0;font:30px sans-serif">
 <div id=k style="height:10vh">CHUA CO ANH</div><button style="width:100%;height:20vh" onclick="n.click()">CHON NHIEU</button><button style="width:100%;height:30vh" onclick="c.click()">CHUP</button><button style="width:100%;height:30vh" onclick="d.click()">CHON</button>
 <input id=n type=file accept="image/*" multiple hidden onchange=y(this)><input id=c type=file accept="image/*" capture=environment hidden onchange=x(this)><input id=d type=file accept="image/*" hidden onchange=x(this)>
-<script>async function y(e){const f=[...e.files];let t=f.length;try{for(const a of f){const b=await createImageBitmap(a);t+='_'+b.width+'.'+a.lastModified}}catch(r){t+='_LOI'}k.textContent=t;fetch('/bao-nhieu-'+t)}
+<script>async function y(e){const f=[...e.files];let t=f.length;try{for(const a of f){const b=await createImageBitmap(a);t+='_'+b.width+'.'+a.lastModified}}catch(r){t+='_LOI_'+f.map(a=>a.size+'.'+a.type+'.'+a.lastModified).join('_')+encodeURIComponent(r+'|'+await f[0].arrayBuffer().then(b=>'doc '+b.byteLength,e=>e+''))+navigator.userAgent.match(/Chrome.[0-9]+/)[0]}k.textContent=t;fetch('/bao-nhieu-'+t)}
 async function x(e){try{const b=await createImageBitmap(e.files[0]);k.textContent='NHAN ANH '+(b.width>9);fetch('/bao-anh-'+b.width+'x'+b.height)}catch(r){k.textContent='LOI '+r}}</script>'''.encode()
             self.send_response(200); self.send_header('Content-Type', 'text/html'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if self.path != '/kq': return super().do_GET()
