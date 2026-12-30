@@ -43,7 +43,9 @@ while read -r x y; do echo "bấm $x $y"; adb shell input tap "$x" "$y" </dev/nu
 chup c7-da-chon; nut 'Add|Done'; ke; sleep 5; chup c8-nhan
 grep -o "bao-nhieu-[^ ]*" /tmp/may.log; adb shell date +%s
 xet "chọn hai ảnh một lúc về tới trang" "$(grep -c 'GET /bao-nhieu-2_[0-9.]*_[0-9.]* ' /tmp/may.log)" 1
-adb logcat -d | grep -iE "chromium|picker|SecurityException" | tail -40
+adb shell "ls -l /data/data/$P/cache/chon"
 # Chọn một ảnh từ thư viện
-cham 540 1900; read -r x y < /tmp/o; adb shell input tap "$x" "$y"; sleep 5; chup c9-mot; grep -o "bao-anh-[^ ]*" /tmp/may.log
+cham 540 1900; read -r x y < /tmp/o; adb shell input tap "$x" "$y"; sleep 5; chup c9-mot; xet "chọn một ảnh từ thư viện về tới trang" "$(grep -c 'GET /bao-anh-1080x' /tmp/may.log)" 1
+for i in 1 2 3; do cham 540 600; while read -r x y; do adb shell input tap "$x" "$y" </dev/null; sleep 2; done < /tmp/o; nut 'Add|Done'; sleep 3; done
+grep -o "bao-nhieu-[^ ]*" /tmp/may.log; xet "chọn nhiều ảnh thêm ba lượt đều nhận đủ" "$(grep -c 'GET /bao-nhieu-2_[0-9.]*_[0-9.]* ' /tmp/may.log)" 4
 exit $HONG

@@ -26,6 +26,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
 
@@ -99,15 +100,23 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int ma, int kq, Intent d) {
         super.onActivityResult(ma, kq, d);
         if (ma == CHUP) { if (kq == RESULT_OK && AnhTam.tep(this).length() > 0) traAnh(AnhTam.LINK); else traAnh(); }
-        else if (ma == CHON) traAnh(kq == RESULT_OK && d != null ? daChon(d) : new Uri[0]);
+        else if (ma == CHON) {
+            List<Uri> l = kq == RESULT_OK && d != null ? daChon(d) : new ArrayList<Uri>();
+            ValueCallback<Uri[]> cho = choAnh;
+            if (l.isEmpty()) { traAnh(); return; }
+            new Thread(() -> { // chép ngoài luồng chính để app không đứng khi chọn nhiều ảnh
+                Uri[] u = AnhTam.chep(getApplicationContext(), l);
+                runOnUiThread(() -> { if (cho == choAnh) traAnh(u); });
+            }).start();
+        }
     }
     /** Chọn nhiều tấm thì ảnh nằm trong ClipData, chọn một tấm thì có thể chỉ có getData. */
-    private static Uri[] daChon(Intent d) {
+    private static List<Uri> daChon(Intent d) {
+        List<Uri> l = new ArrayList<>();
         ClipData c = d.getClipData();
-        if (c == null || c.getItemCount() == 0) return d.getData() == null ? new Uri[0] : new Uri[]{d.getData()};
-        Uri[] u = new Uri[c.getItemCount()];
-        for (int i = 0; i < u.length; i++) u[i] = c.getItemAt(i).getUri();
-        return u;
+        if (c != null) for (int i = 0; i < c.getItemCount(); i++) if (c.getItemAt(i).getUri() != null) l.add(c.getItemAt(i).getUri());
+        if (l.isEmpty() && d.getData() != null) l.add(d.getData());
+        return l;
     }
 
     private void tai(Intent i) {
