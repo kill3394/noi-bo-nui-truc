@@ -1,5 +1,5 @@
 /** @OnlyCurrentDoc */
-// CHƯNG CẦU DÂN Ý: ý kiến luôn ẩn danh; người bình luận tự chọn ẩn danh hoặc hiện tên.
+// NÉM ĐÁ GIẤU TAY (tên cũ: Chưng cầu dân ý): ý kiến luôn ẩn danh; người bình luận tự chọn ẩn danh hoặc hiện tên.
 // Không ghi tên, email hay mã máy của người viết ý kiến. Vote và cảm xúc chỉ lưu mã băm riêng cho từng ý kiến, từng bình luận, không dò ra máy nào.
 // Chủ trang là "Bù nhìn" ở app tổng, dùng chung cho mọi app con. Mật khẩu đặt ở ô B1 của tab "Chủ trang" trong Sheet này; đổi mật khẩu là mọi máy phải nhập lại.
 const DAI_TOI_DA = 2000, HIEN_TOI_DA = 200, MOI_PHUT = 20, CHON_MOI_PHUT = 300;
@@ -28,7 +28,7 @@ function caiDat() {
 }
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Chưng cầu dân ý')
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Ném đá giấu tay')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
