@@ -1,0 +1,378 @@
+// HÀNG HÓA: Xuất điều chuyển, Nhập điều chuyển, Tồn kho (có Hủy). Mọi dữ liệu nằm trong file Google Sheet này.
+// Cột được tìm theo TÊN TIÊU ĐỀ: đổi chỗ, thêm cột thoải mái, chỉ đừng đổi tên tiêu đề của các cột app đang dùng.
+const GIO = 'Asia/Ho_Chi_Minh', LUI = 31, NGAY_MS = 864e5;
+const LOAI = { xuat: 'Xuất ĐC', nhap: 'Nhập ĐC', huy: 'Hủy' }, DIEM = ['VHT', 'DT', 'HTK', 'HG', 'TS', 'YP', 'PH', 'NVC', 'DHT', 'MKT'];
+const TRON = { '0,5': 'Tròn 0,5', len: 'Tròn lên', xuong: 'Tròn xuống' };
+const TAB = {
+  data: ['DATA XUẤT NHẬP HỦY', 1, { ngay: 'NGÀY', loai: 'LOẠI', diem: 'CỬA HÀNG', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', sl: 'SỐ LƯỢNG', ghi: 'LÝ DO / GHI CHÚ', nguoi: 'NGƯỜI TẠO', luc: 'GIỜ TẠO', anh: 'ẢNH', id: 'MÃ PHIẾU' }],
+  ton: ['TỒN HÀNG', 1, { ngay: 'NGÀY', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dau: 'TỒN ĐẦU', ve: 'NHẬP', nhap: 'NHẬP ĐC', xuat: 'XUẤT ĐC', huy: 'HỦY', kho: 'KHU VỰC KHO', quay: 'KHU VỰC QUẦY BAR', le: 'CÁCH ĐO LẺ', can: 'SỐ LẺ', cuoi: 'TỒN CUỐI', nguoi: 'NGƯỜI KIỂM', luc: 'GIỜ KIỂM', anh: 'ẢNH HỦY', ban: 'SỐ BÁN', lech: 'CHÊNH LỆCH', n1: 'NSX 1', t1: 'TỒN NSX 1', n2: 'NSX 2', t2: 'TỒN NSX 2', kho2: 'KHO (NSX 2)', quay2: 'QUẦY BAR (NSX 2)', can2: 'SỐ LẺ (NSX 2)' }],
+  dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN' }],
+  sale: ['Item Sale', 2, { ngay: 'Ngày', mon: 'Mã món', sl: 'Đã bán' }],
+  dl: ['ĐỊNH LƯỢNG', 3, { ma: 'CODE', mon: 'MÃ HÀNG', dl: 'ĐỊNH LƯỢNG', btp: 'BTP', qd: 'QUY ĐỔI BTP', doi: 'ĐỔI ĐƠN VỊ (/)' }],
+  anh: ['ẢNH', 1, { id: 'MÃ ẢNH', luc: 'GIỜ CHỤP', ma: 'MÃ HÀNG', nguoi: 'NGƯỜI CHỤP', link: 'LINK', file: 'MÃ FILE' }],
+  xoa: ['PHIẾU ĐÃ XÓA', 1, { ngay: 'NGÀY', loai: 'LOẠI', diem: 'CỬA HÀNG', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', sl: 'SỐ LƯỢNG', ghi: 'LÝ DO / GHI CHÚ', nguoi: 'NGƯỜI TẠO', luc: 'GIỜ TẠO', anh: 'ẢNH', id: 'MÃ PHIẾU', nguoix: 'NGƯỜI XÓA', lucx: 'GIỜ XÓA' }]
+};
+// Số dòng gần nhất được đọc: đủ khoảng 2 tháng trở lên, để file lớn dần app vẫn nhanh
+const DOC = { ton: 12000, data: 6000, sale: 8000, anh: 4000 };
+
+// Tồn đầu ngày 01/01/2027 = tồn cuối tab 31 của file NT_Tồn Hàng đang chạy. Mỗi lần mở app thì đọc lại để có số cuối cùng.
+// Chỉ đọc khi tab đó còn đúng ngày 31/12/2026 và chỉ tới hết 03/01/2027: đầu tháng file cũ được dùng lại cho tháng mới, số đã lấy không được bị đè.
+const MOC = '2026-12-31', MOC_FILE = '__TON_CU__', MOC_HET = '2027-01-03', MOC_TEN = 'File tồn cũ';
+const ngayP3_ = t => { const v = t.getRange('P3').getValue(); return !!(v && v.getTime) && Utilities.formatDate(v, t.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd') === MOC; };
+function layMoc_() {
+  if (homNay_() > MOC_HET) return;
+  const c = CacheService.getScriptCache(); if (c.get('moc')) return;
+  const t = SpreadsheetApp.openById(MOC_FILE).getSheetByName(String(Number(MOC.slice(8)))); if (!t || !ngayP3_(t)) return;
+  const m = {}, v = t.getRange(5, 3, Math.max(1, t.getLastRow() - 4), 11).getValues(); let kiem = 0;
+  v.forEach(r => { const ma = String(r[0]).trim(); if (!ma) return; if (coSo_(r[10])) m[ma] = r2_((m[ma] || 0) + r[10]); if (r[6] !== '' || r[7] !== '' || r[8] !== '') kiem++; });
+  const p = PropertiesService.getScriptProperties(), cu = Number(p.getProperty('MOC_KIEM')) || 0;
+  if (!kiem || kiem < cu * 0.8) { console.warn('Tab 31 có vẻ đã bị xoá số, giữ số đã lấy: ' + kiem + '/' + cu); return; }
+  khoaMay_(() => {
+    const dm = dm_(), ton = bang_('ton', DOC.ton), co = {}, sua = [], luc = new Date(); let n = ton.cuoi + 1;
+    ton.ds.forEach(r => { if (khoaN_(r.ngay) === MOC) co[String(r.ma).trim()] = r; });
+    dm.ds.forEach(x => { if (m[x.ma] === undefined) return; const r = co[x.ma]; if (r && r.cuoi === m[x.ma]) return; sua.push({ _r: r ? r._r : n++, ngay: ngay_(MOC), ma: x.ma, ten: x.ten, dvt: x.dvt, le: x.le, cuoi: m[x.ma], nguoi: MOC_TEN, luc }); });
+    ['ngay ma ten dvt', 'le', 'cuoi nguoi luc'].forEach(k => ghi_(ton, sua, k.split(' ')));
+    p.setProperty('MOC_KIEM', String(Math.max(cu, kiem)));
+  });
+  c.put('moc', '1', 45);
+}
+
+// CHẠY MỘT LẦN trong trình soạn thảo: cấp quyền, thêm các cột và tab còn thiếu. Chạy lại không làm mất dữ liệu.
+function caiDat() {
+  const ss = SpreadsheetApp.getActive();
+  if (ss.getSpreadsheetTimeZone() !== GIO) ss.setSpreadsheetTimeZone(GIO);
+  ['anh', 'xoa'].forEach(k => { if (!ss.getSheetByName(TAB[k][0])) { const s = ss.insertSheet(TAB[k][0], ss.getNumSheets()), h = Object.values(TAB[k][2]); s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#6b7280').setFontColor('#ffffff'); s.setFrozenRows(1); } });
+  ['ton', 'dm'].forEach(k => {
+    const s = ss.getSheetByName(TAB[k][0]), n = s.getLastColumn(), co = s.getRange(1, 1, 1, n).getValues()[0].map(sach_), thieu = Object.values(TAB[k][2]).filter(t => co.indexOf(sach_(t)) < 0);
+    if (!thieu.length) return;
+    if (s.getMaxColumns() < n + thieu.length) s.insertColumnsAfter(s.getMaxColumns(), n + thieu.length - s.getMaxColumns());
+    s.getRange(1, 1).copyTo(s.getRange(1, n + 1, 1, thieu.length), { formatOnly: true });
+    s.getRange(1, n + 1, 1, thieu.length).setValues([thieu]);
+  });
+  const t = bang_('ton', 1), r = s => t.s.getRange(2, t.c[s] + 1, t.s.getMaxRows() - 1, 1);
+  ['n1', 'n2'].forEach(k => r(k).setNumberFormat('dd/mm/yyyy')); ['t1', 't2', 'kho2', 'quay2', 'can2', 'ban', 'lech'].forEach(k => r(k).setNumberFormat('#,##0.###'));
+  const d = bang_('dm');
+  if (!d.ds.some(x => x.tt !== '')) { // thứ tự NVL kiểm hằng ngày, lấy theo file tồn đang dùng
+    const v = d.ds.map(x => { const i = KIEM.split(' ').indexOf(String(x.ma).trim()); return [i < 0 ? '' : i + 1]; });
+    d.s.getRange(d.dau, d.c.tt + 1, v.length, 1).setValues(v);
+  }
+  thuMuc_(); buNhin_(''); layMoc_();
+  const ngay = homNay_();
+  console.log('Xong. ' + tai().ton.ds.length + ' NVL kiểm hằng ngày, ngày làm việc ' + ngay);
+}
+const KIEM = '__KIEM__';
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Hàng hóa').addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// ---------- Đọc, ghi Sheet ----------
+const sach_ = v => String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, ' ').trim().toUpperCase();
+// Đọc một tab: { s, c: {khoá: số cột từ 0}, ds: [{khoá: giá trị, _r: số dòng}], dau: dòng đầu dữ liệu }. gan: chỉ đọc bấy nhiêu dòng cuối
+function bang_(k, gan) {
+  const [ten, dongT, cot] = TAB[k], s = SpreadsheetApp.getActive().getSheetByName(ten);
+  if (!s) throw new Error('Không thấy tab "' + ten + '" trong file');
+  const h = s.getRange(dongT, 1, 1, s.getLastColumn()).getValues()[0].map(sach_), c = {};
+  for (const i in cot) { c[i] = h.indexOf(sach_(cot[i])); if (c[i] < 0) throw new Error('Tab "' + ten + '" thiếu cột "' + cot[i] + '"'); }
+  const cuoi = cuoiThat_(s, c.ma === undefined ? c.mon === undefined ? 1 : c.mon + 1 : c.ma + 1, dongT), dau = gan ? Math.max(dongT + 1, cuoi - gan + 1) : dongT + 1, rong = Math.max(...Object.values(c)) + 1;
+  const v = cuoi < dau ? [] : s.getRange(dau, 1, cuoi - dau + 1, rong).getValues();
+  return { s, c, dau, cuoi, ds: v.map((r, i) => { const o = { _r: dau + i }; for (const x in c) o[x] = r[c[x]]; return o; }) };
+}
+// Dòng cuối có dữ liệu ở cột chính (các tab có danh sách chọn hoặc định dạng kẻ sẵn tới dòng 1000)
+function cuoiThat_(s, cot, dongT) {
+  const n = s.getLastRow(); if (n <= dongT) return dongT;
+  let r = n; const b = 500;
+  while (r > dongT) { const d = Math.max(dongT + 1, r - b + 1), v = s.getRange(d, cot, r - d + 1, 1).getValues(); for (let i = v.length - 1; i >= 0; i--) if (v[i][0] !== '') return d + i; r = d - 1; }
+  return dongT;
+}
+// Ghi các dòng (có _r), chỉ những cột trong khoa; các cột người dùng tự thêm không bị đụng tới
+function ghi_(b, ds, khoa) {
+  if (!ds.length) return;
+  const ck = khoa.map(k => [b.c[k], k]).sort((x, y) => x[0] - y[0]), nc = [], nr = [], d = ds.slice().sort((x, y) => x._r - y._r);
+  ck.forEach(x => { const g = nc[nc.length - 1]; if (g && g[g.length - 1][0] + 1 === x[0]) g.push(x); else nc.push([x]); });
+  d.forEach(x => { const g = nr[nr.length - 1]; if (g && g[g.length - 1]._r + 1 === x._r) g.push(x); else nr.push([x]); });
+  const can = d[d.length - 1]._r; if (can > b.s.getMaxRows()) b.s.insertRowsAfter(b.s.getMaxRows(), Math.max(500, can - b.s.getMaxRows()));
+  nr.forEach(g => nc.forEach(q => b.s.getRange(g[0]._r, q[0][0] + 1, g.length, q.length).setValues(g.map(x => q.map(y => x[y[1]] == null ? '' : x[y[1]])))));
+}
+const chu_ = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/^[=+\-@'\s]+/, '').trim().slice(0, n);
+const r3_ = n => Math.round(n * 1000) / 1000, r2_ = n => Math.round(n * 100) / 100, so_ = v => typeof v === 'number' && isFinite(v) ? v : 0, coSo_ = v => typeof v === 'number' && isFinite(v);
+// Ngày trong Sheet (Việt Nam UTC+7, không đổi giờ mùa) <-> yyyy-MM-dd
+const khoaN_ = v => { if (v && v.getTime) return new Date(v.getTime() + 7 * 36e5).toISOString().slice(0, 10); const m = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
+const ngay_ = k => new Date(k + 'T00:00:00+07:00'), lui_ = (k, n) => new Date(Date.parse(k) - n * NGAY_MS).toISOString().slice(0, 10);
+const homNay_ = () => khoaN_(new Date(Date.now() - 2 * 36e5)); // ca tối kéo tới 2h sáng vẫn tính ngày hôm trước
+function hopNgay_(v) {
+  const nay = homNay_(), k = String(v || nay);
+  if (!/^\d{4}-\d\d-\d\d$/.test(k) || isNaN(Date.parse(k)) || k > nay || k < lui_(nay, LUI)) throw new Error('Ngày không hợp lệ');
+  return k;
+}
+function khoaMay_(f) { const l = LockService.getScriptLock(); l.waitLock(25000); try { return f(); } finally { SpreadsheetApp.flush(); l.releaseLock(); } }
+
+// ---------- Danh mục, cách tính ----------
+function dm_() {
+  const b = bang_('dm'), co = {};
+  const ds = b.ds.filter(x => { x.ma = String(x.ma).trim(); return x.ma && !co[x.ma] && (co[x.ma] = 1); });
+  ds.forEach(x => {
+    x.ten = String(x.ten).trim(); x.dvt = String(x.dvt).trim(); x.nhom = String(x.nhom).trim(); x.le = String(x.le).trim() || 'Đếm'; x.doi = so_(x.doi) > 0 ? x.doi : 1; x.vo = so_(x.vo); x.duoi = so_(x.duoi); x.canh = so_(x.canh); x.dl = String(x.dl).trim();
+    x.tron = Object.keys(TRON).find(k => sach_(TRON[k]) === sach_(x.tron)) || '';
+    x.ks = docKhoa_(x.khoa);
+  });
+  b.ds = ds; b.m = co; ds.forEach(x => { co[x.ma] = x; });
+  return b;
+}
+// Cột KHÓA THEO SỐ BÁN ghi cả lịch sử: "Khóa từ 31/12/2026; Mở từ 05/01/2027"
+const docKhoa_ = v => (String(v).match(/(Khóa|Mở) từ \d\d\/\d\d\/\d{4}/g) || []).map(t => ({ khoa: t[0] === 'K', ngay: khoaN_(t.slice(-10)) })).sort((a, b) => a.ngay < b.ngay ? -1 : 1);
+const khoaO_ = (x, ngay) => { let k = false; x.ks.forEach(y => { if (y.ngay <= ngay) k = y.khoa; }); return k; };
+// Phải giống luat, tinhLe trong Index.html
+const luat_ = x => x.nhom === 'XƯỞNG NƯỚC' && /^trà /i.test(x.ten) ? 6 : x.nhom === 'ĐƠN BÁNH' ? 3 : 0;
+function tinhLe_(x, n) {
+  let c = x.le === 'Đếm' ? n : Math.max(0, n - x.vo); if (c < x.duoi) c = 0;
+  const q = r2_(c / x.doi); return x.tron === '0,5' ? Math.round(q * 2) / 2 : x.tron === 'len' ? Math.ceil(q) : x.tron === 'xuong' ? Math.floor(q) : q;
+}
+const lo_ = (x, r, s) => { const v = ['kho', 'quay', 'can'].map(k => r[k + s]); return v.every(t => !coSo_(t)) ? null : r2_(so_(v[0]) + so_(v[1]) + (coSo_(v[2]) ? tinhLe_(x, v[2]) : 0)); };
+
+// ---------- Số bán ----------
+// Số bán NVL mỗi ngày = tổng theo CODE của (ĐỊNH LƯỢNG + BTP x QUY ĐỔI BTP) / ĐỔI ĐƠN VỊ x số món đã bán ở Item Sale
+function ban_() {
+  const cache = CacheService.getScriptCache(); let ct = cache.get('dinhluong');
+  if (ct) ct = JSON.parse(ct); else {
+    ct = {}; bang_('dl').ds.forEach(r => { const ma = String(r.ma).trim(), mon = String(r.mon).trim(), q = (so_(r.dl) + so_(r.btp) * so_(r.qd)) / (so_(r.doi) || 1); if (ma && mon) (ct[mon] = ct[mon] || []).push([ma, Number(q.toPrecision(10))]); });
+    const j = JSON.stringify(ct); if (j.length < 95000) cache.put('dinhluong', j, 600);
+  }
+  const co = {}, ra = {}, mon = {};
+  Object.keys(ct).forEach(m => ct[m].forEach(q => { co[q[0]] = 1; }));
+  bang_('sale', DOC.sale).ds.forEach(r => { const n = khoaN_(r.ngay); if (!n) return; const d = mon[n] = mon[n] || {}, m = String(r.mon).trim(); d[m] = (d[m] || 0) + so_(r.sl); });
+  Object.keys(mon).forEach(n => { const d = ra[n] = {}; Object.keys(mon[n]).forEach(m => (ct[m] || []).forEach(q => { d[q[0]] = (d[q[0]] || 0) + q[1] * mon[n][m]; })); });
+  // Chưa có báo cáo của ngày đó, hoặc NVL không có định lượng: null (không so lệch)
+  return (ma, n) => ra[n] && co[ma] ? r2_(ra[n][ma] || 0) : null;
+}
+
+// ---------- Tồn kho ----------
+// Tính nối từng ngày cho mọi NVL: tồn đầu = tồn cuối ngày trước. Ngày không kiểm thì tồn cuối tạm lấy theo sổ sách.
+// Trả { ton, dong: {ngày: {mã: kết quả}} } cho các ngày từ `tu` đến `den`
+function chuoi_(dm, ton, data, tu, den) {
+  const T = {}, P = {}, ban = ban_(); let dau = den;
+  ton.ds.forEach(r => { r.ma = String(r.ma).trim(); r.n = khoaN_(r.ngay); if (!r.n || !r.ma) return; (T[r.n] = T[r.n] || {})[r.ma] = r; if (r.n < dau) dau = r.n; });
+  data.ds.forEach(r => { const n = khoaN_(r.ngay), l = Object.keys(LOAI).find(k => LOAI[k] === r.loai), ma = String(r.ma).trim(); if (!n || !l) return; const q = (P[n] = P[n] || {}), x = q[ma] = q[ma] || { xuat: 0, nhap: 0, huy: 0, anh: [] }; x[l] = r3_(x[l] + so_(r.sl)); if (l === 'huy' && r.anh) x.anh.push(String(r.anh)); if (n < dau) dau = n; });
+  const st = {}, dong = {};
+  dm.ds.forEach(x => { st[x.ma] = { dau: null, lo: [] }; });
+  for (let n = dau; n <= den; n = lui_(n, -1)) {
+    const lay = n >= tu ? dong[n] = {} : null, Tn = T[n] || {}, Pn = P[n] || {};
+    dm.ds.forEach(x => {
+      const s = st[x.ma], r = Tn[x.ma], p = Pn[x.ma] || { xuat: 0, nhap: 0, huy: 0, anh: [] }, khoa = khoaO_(x, n), b = ban(x.ma, n), ve = r ? so_(r.ve) : 0, L = luat_(x);
+      const so = s.dau == null ? null : r2_(s.dau + ve + p.nhap - p.xuat - p.huy - (b || 0));
+      let dem = null, l1 = null, l2 = null, lo = s.lo;
+      if (r && n === MOC) dem = coSo_(r.cuoi) ? r.cuoi : null;
+      else if (r && !khoa) {
+        l1 = lo_(x, r, ''); l2 = L ? lo_(x, r, '2') : null;
+        if (l1 != null || l2 != null) dem = coSo_(r.cuoi) && !r.moi ? r.cuoi : r2_((l1 || 0) + (l2 || 0)); // số đã chốt giữ nguyên dù sau này đổi cách tính
+        if (L) { const h = [[khoaN_(r.n1), l1], [khoaN_(r.n2), l2]].filter(q => q[0]); lo = (dem == null ? h : h.filter(q => q[1] > 0)).map(q => q[0]).sort(); }
+      }
+      const cuoi = khoa && n !== MOC || dem == null ? so : dem;
+      if (lay) lay[x.ma] = { r, p, khoa, dau: s.dau, ban: b, ve: r && r.ve !== '' ? r.ve : '', so, dem, l1, l2, cuoi: khoa ? so : dem, loDau: s.lo, lech: b == null || s.dau == null || (khoa ? so : dem) == null ? null : r2_(b - (s.dau + ve + p.nhap - p.xuat - p.huy - (khoa ? so : dem))) };
+      s.dau = cuoi; s.lo = lo;
+    });
+  }
+  return dong;
+}
+// Ghi lại các cột app tự tính ở những dòng đã có, từ ngày `tu`; chỉ ghi dòng có thay đổi
+const TINH = ['dau', 'nhap', 'xuat', 'huy', 'cuoi', 'anh', 'ban', 'lech', 't1', 't2'];
+function dongBo_(ton, dong, batBuoc) {
+  const doi = [];
+  Object.keys(dong).forEach(n => Object.keys(dong[n]).forEach(ma => {
+    const y = dong[n][ma], r = y.r; if (!r || n === MOC) return;
+    const m = { dau: y.dau, nhap: y.p.nhap || '', xuat: y.p.xuat || '', huy: y.p.huy || '', cuoi: y.cuoi, anh: y.p.anh.join('\n'), ban: y.ban, lech: y.lech, t1: r.n1 ? y.l1 : '', t2: r.n2 ? y.l2 : '' };
+    let khac = !!r.moi; TINH.forEach(k => { const v = m[k] == null ? '' : m[k]; if (v !== r[k]) { khac = true; r[k] = v; } });
+    if (khac) doi.push(r);
+  }));
+  if (doi.length) ghi_(ton, doi, batBuoc || TINH);
+  return doi.length;
+}
+function gomTon_(dm, dong, ngay) {
+  const ds = dm.ds.filter(x => so_(x.tt) > 0).sort((a, b) => a.tt - b.tt).map(x => {
+    const y = dong[ngay][x.ma], r = y.r, L = luat_(x), v = k => r && coSo_(r[k]) ? r[k] : '', han = i => { const k = r && !y.khoa && (r.n1 || r.n2) ? khoaN_(r['n' + i]) : y.loDau[i - 1]; return L && k ? lui_(k, -L) : ''; };
+    const s0 = y.dau == null ? null : r2_(y.dau + so_(y.ve) + y.p.nhap - y.p.xuat - y.p.huy);
+    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? y.dem : v('kho'), quay: v('quay'), can: v('can'), kho2: v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
+  });
+  return { ngay, ds };
+}
+
+// ---------- Trang gọi ----------
+function tai(ngay) {
+  const nay = homNay_(), n = hopNgay_(ngay);
+  try { layMoc_(); } catch (e) { console.error(e); }
+  try {
+    const dm = dm_(), ton = bang_('ton', DOC.ton), data = bang_('data', DOC.data), dong = chuoi_(dm, ton, data, lui_(nay, LUI), nay);
+    const kq = { ngay: nay, moc: MOC, ton: gomTon_(dm, dong, n), dm: dm.ds.map(x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt })), diem: diem_(data), phieu: phieu_(data, n), loi: '' };
+    try { boSung_(); } catch (e) { console.error(e); }
+    return kq;
+  } catch (e) { console.error(e); return { ngay: nay, ton: { ngay: n, ds: [] }, dm: [], diem: DIEM.map(ma => ({ ma, ten: '' })), phieu: [], loi: String(e.message || e) + '.' }; }
+}
+// Có báo cáo bán mới hoặc sửa tay trong Sheet: cập nhật các cột tính sẵn, tối đa 5 phút một lần
+function boSung_() {
+  const c = CacheService.getScriptCache(); if (c.get('dongbo')) return;
+  const l = LockService.getScriptLock(); if (!l.tryLock(500)) return;
+  try { c.put('dongbo', '1', 300); const nay = homNay_(), ton = bang_('ton', DOC.ton); dongBo_(ton, chuoi_(dm_(), ton, bang_('data', DOC.data), lui_(nay, LUI), nay)); SpreadsheetApp.flush(); } finally { l.releaseLock(); }
+}
+const diem_ = data => { const co = {}, ds = DIEM.concat(data.ds.map(r => String(r.diem).trim())).filter(x => x && !co[x] && (co[x] = 1)); return ds.map(ma => ({ ma, ten: '' })); };
+function gom_(rows) {
+  const m = {}, ds = [];
+  rows.forEach(r => {
+    const id = String(r.id); if (!id || !r.ma) return; let p = m[id];
+    if (!p) { p = m[id] = { id, luc: r.luc && r.luc.getTime ? r.luc.getTime() : 0, ngay: khoaN_(r.ngay), loai: Object.keys(LOAI).find(k => LOAI[k] === r.loai) || 'huy', nguoi: String(r.nguoi), diem: String(r.diem), ghi: String(r.ghi), dong: [] }; ds.push(p); }
+    p.dong.push({ ma: String(r.ma), ten: String(r.ten), dvt: String(r.dvt), sl: so_(r.sl), tt: '', anh: (String(r.anh).match(/[-\w]{25,}/g) || []) });
+  });
+  return ds;
+}
+// 60 phiếu gần nhất và mọi phiếu của ngày đang xem
+const phieu_ = (data, ngay) => { const d = gom_(data.ds); return d.filter((p, i) => i >= d.length - 60 || p.ngay === ngay).sort((a, b) => b.luc - a.luc); };
+function thang(loai, ym) {
+  if (!LOAI[loai] || !/^\d{4}-\d\d$/.test(String(ym))) throw new Error('Tháng không hợp lệ');
+  return gom_(bang_('data').ds.filter(r => r.loai === LOAI[loai] && khoaN_(r.ngay).slice(0, 7) === ym));
+}
+
+// o: { id, ngay, loai, nguoi, diem, ghi, dong: [{ ma, sl, anh: [mã ảnh] }] }. Gửi lại cùng id thì không tạo phiếu thứ hai
+function taoPhieu(o) {
+  if (!/^[a-z0-9]{16}$/.test(String(o && o.id))) throw new Error('Thiếu mã phiếu');
+  if (!LOAI[o.loai]) throw new Error('Loại phiếu không đúng');
+  const nguoi = chu_(o.nguoi, 60), ghi = chu_(o.ghi, 200), dc = o.loai !== 'huy', ngay = hopNgay_(o.ngay), diem = dc ? String(o.diem || '').normalize('NFC').trim().toUpperCase() : '';
+  if (!nguoi) throw new Error('Chưa chọn tên');
+  if (dc && !/^[A-ZĐ]{1,8}$/.test(diem)) throw new Error('Mã điểm chỉ gồm chữ cái, tối đa 8 chữ');
+  if (!Array.isArray(o.dong) || !o.dong.length || o.dong.length > 60) throw new Error('Phiếu chưa có hàng');
+  return khoaMay_(() => {
+    const data = bang_('data', DOC.data);
+    if (!data.ds.some(r => r.id === o.id)) {
+      const dm = dm_(), co = {}, luc = new Date(), an = {};
+      bang_('anh', DOC.anh).ds.forEach(a => { an[a.id] = a; });
+      const moi = o.dong.map((d, i) => {
+        const x = dm.m[String(d.ma)], sl = r3_(Number(d.sl));
+        if (!x || co[x.ma]) throw new Error('Mã hàng không hợp lệ: ' + chu_(d.ma, 20)); co[x.ma] = 1;
+        if (!(sl > 0 && sl <= 100000)) throw new Error('Số lượng không hợp lệ: ' + x.ten);
+        const links = (d.anh || []).slice(0, 5).map(a => an[a]).filter(a => a && a.ma === x.ma).map(a => a.link);
+        if (!links.length) throw new Error('Thiếu ảnh của ' + x.ten);
+        return { _r: data.cuoi + 1 + i, ngay: ngay_(ngay), loai: LOAI[o.loai], diem, ma: x.ma, ten: x.ten, dvt: x.dvt, sl, ghi, nguoi, luc, anh: links.join('\n'), id: o.id };
+      });
+      ghi_(data, moi, Object.keys(TAB.data[2])); data.ds.push(...moi);
+      noiLai_(dm, data, ngay);
+    }
+    return { ok: true, phieu: phieu_(data, ngay) };
+  });
+}
+function noiLai_(dm, data, tu) { const ton = bang_('ton', DOC.ton); dongBo_(ton, chuoi_(dm, ton, data, tu, homNay_())); }
+// Người tạo xoá phiếu của mình trong ngày làm việc, Bù nhìn xoá được mọi phiếu. Dòng chuyển sang tab "PHIẾU ĐÃ XÓA"
+function xoaPhieu(id, nguoi, the) {
+  const bn = buNhin_(the);
+  return khoaMay_(() => {
+    const data = bang_('data', DOC.data), ds = data.ds.filter(r => r.id === id); if (!ds.length) return { ok: true, phieu: phieu_(data, homNay_()) };
+    if (!bn && !(String(ds[0].nguoi) === String(nguoi) && khoaN_(new Date(ds[0].luc.getTime() - 2 * 36e5)) === homNay_())) throw new Error('Chỉ người tạo xoá được phiếu trong ngày');
+    const x = bang_('xoa', 1), luc = new Date();
+    ghi_(x, ds.map((r, i) => Object.assign({}, r, { _r: x.cuoi + 1 + i, nguoix: bn ? 'Bù nhìn' : chu_(nguoi, 60), lucx: luc })), Object.keys(TAB.xoa[2]));
+    const nx = x.s.getRange(x.cuoi + 1, x.c.ngay + 1, ds.length, 1); nx.setNumberFormat('dd/mm/yyyy');
+    ds.map(r => r._r).sort((a, b) => b - a).forEach(r => data.s.deleteRow(r));
+    const sau = bang_('data', DOC.data), n = khoaN_(ds[0].ngay);
+    noiLai_(dm_(), sau, n < lui_(homNay_(), LUI) ? lui_(homNay_(), LUI) : n);
+    return { ok: true, phieu: phieu_(sau, n) };
+  });
+}
+const O_SO = ['ve', 'kho', 'quay', 'can', 'kho2', 'quay2', 'can2'];
+// o: { ngay, nguoi, dong: [{ ma, ve, kho, quay, can, h1, h2, kho2, quay2, can2 }] }
+function luuTon(o) {
+  const ngay = hopNgay_(o && o.ngay), nguoi = chu_(o.nguoi, 60); if (!nguoi) throw new Error('Chưa chọn tên');
+  if (ngay <= MOC) throw new Error('Tồn kho trên app nhập từ ngày 01/01/2027');
+  if (!Array.isArray(o.dong) || !o.dong.length || o.dong.length > 400) throw new Error('Chưa có số nào để chốt');
+  return khoaMay_(() => {
+    const dm = dm_(), ton = bang_('ton', DOC.ton), data = bang_('data', DOC.data), luc = new Date(), co = {}; let r1 = ton.cuoi + 1;
+    ton.ds.forEach(r => { if (khoaN_(r.ngay) === ngay) co[String(r.ma).trim()] = r; });
+    const moi = [];
+    o.dong.forEach(d => {
+      const x = dm.m[String(d.ma)]; if (!x) throw new Error('Mã hàng không hợp lệ: ' + chu_(d.ma, 20));
+      const L = luat_(x), khoa = khoaO_(x, ngay), v = {};
+      O_SO.forEach(k => { const t = d[k]; if (t === '' || t == null || (k !== 've' && khoa) || (/2$/.test(k) && !L)) { v[k] = ''; return; } const n = r3_(Number(t)); if (typeof t !== 'number' || !(n >= 0 && n <= 1e6)) throw new Error('Số của ' + x.ten + ' chưa đúng'); v[k] = n; });
+      [1, 2].forEach(i => { const h = d['h' + i]; v['n' + i] = ''; if (!L || khoa || !h) return; if (!/^\d{4}-\d\d-\d\d$/.test(h) || isNaN(Date.parse(h))) throw new Error('NSX của ' + x.ten + ' chưa đúng'); v['n' + i] = ngay_(lui_(h, L)); });
+      if (L && !khoa) [1, 2].forEach(i => { if (lo_(x, v, i === 2 ? '2' : '') > 0 && !v['n' + i]) throw new Error('Chọn NSX cho ' + x.ten); });
+      const r = co[x.ma];
+      if (!r && O_SO.every(k => v[k] === '')) { if (!v.n1 && !v.n2) return; }
+      const y = r || { _r: r1++, dau: '', nhap: '', xuat: '', huy: '', cuoi: '', anh: '', ban: '', lech: '', t1: '', t2: '' };
+      if (!r) ton.ds.push(y);
+      Object.assign(y, v, { ngay: ngay_(ngay), ma: x.ma, ten: x.ten, dvt: x.dvt, le: x.le, nguoi, luc, moi: true }); moi.push(y);
+    });
+    const dong = chuoi_(dm, ton, data, ngay, homNay_());
+    // Dòng vừa sửa ghi đủ cột; các ngày sau chỉ ghi lại cột tính sẵn
+    const sua = {}, sau = {}; Object.keys(dong).forEach(n => { (n === ngay ? sua : sau)[n] = dong[n]; });
+    const s1 = {}; s1[ngay] = {}; moi.forEach(y => { s1[ngay][y.ma] = dong[ngay][y.ma]; });
+    dongBo_(ton, s1, Object.keys(TAB.ton[2])); dongBo_(ton, sau);
+    return { ton: gomTon_(dm, dong, ngay) };
+  });
+}
+// Cách tính riêng của từng NVL, chỉ Bù nhìn. Số đã chốt các ngày trước giữ nguyên, hôm nay tính lại
+function caiNVL(c, the) {
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn cài được');
+  const so = (v, m) => { const n = Number(v); if (!(n >= m && n <= 1e6)) throw new Error('Số chưa đúng'); return n; };
+  if (['Cân (g)', 'Cân (kg)', 'Đếm'].indexOf(c.le) < 0) throw new Error('Cách đo không đúng');
+  const v = { le: c.le, doi: so(c.doi, 0.001), vo: so(c.vo, 0), duoi: so(c.duoi, 0) || '', canh: so(c.canh, 0) || '', tron: TRON[c.tron] || '', dl: chu_(c.dl, 12) };
+  return khoaMay_(() => {
+    const b = dm_(), x = b.m[String(c.ma)]; if (!x) throw new Error('Mã hàng không hợp lệ');
+    ghi_(b, [Object.assign({ _r: x._r }, v)], Object.keys(v)); SpreadsheetApp.flush();
+    const dm = dm_(), ton = bang_('ton', DOC.ton), nay = homNay_(), r = ton.ds.find(t => String(t.ma).trim() === x.ma && khoaN_(t.ngay) === nay);
+    if (r) { r.moi = true; r.le = c.le; const d = chuoi_(dm, ton, bang_('data', DOC.data), nay, nay), m = {}; m[nay] = {}; m[nay][x.ma] = d[nay][x.ma]; dongBo_(ton, m, TINH.concat('le')); }
+    return true;
+  });
+}
+function khoaNVL(c, the) {
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn khóa được');
+  const ngay = hopNgay_(c && c.ngay);
+  return khoaMay_(() => {
+    const b = dm_(), x = b.m[String(c.ma)]; if (!x) throw new Error('Mã hàng không hợp lệ');
+    const ks = x.ks.filter(k => k.ngay < ngay); // bấm ở ngày nào thì có hiệu lực từ ngày đó tới lần đổi tiếp theo
+    if ((ks.length ? ks[ks.length - 1].khoa : false) !== !!c.khoa) ks.push({ ngay, khoa: !!c.khoa });
+    ghi_(b, [{ _r: x._r, khoa: ks.map(k => (k.khoa ? 'Khóa' : 'Mở') + ' từ ' + k.ngay.split('-').reverse().join('/')).join('; ') }], ['khoa']); SpreadsheetApp.flush();
+    noiLai_(dm_(), bang_('data', DOC.data), ngay);
+    return true;
+  });
+}
+
+// ---------- Ảnh ----------
+// Ảnh nằm trong thư mục Drive riêng của app, mỗi ngày một thư mục con; tab "ẢNH" ghi lại từng ảnh
+function thuMuc_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('ANH');
+  if (id) try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { console.error(e); }
+  const f = DriveApp.createFolder('Ảnh Hàng hóa - Núi Trúc'); p.setProperty('ANH', f.getId()); return f;
+}
+const JPG = /^\/9j\/[A-Za-z0-9+\/]+=*$/;
+function luuAnh(o) {
+  const id = String(o && o.id), b = String(o.anh), ma = String(o.ma), nho = String(o.nho || '');
+  if (!/^a[a-z0-9]{16}$/.test(id) || !JPG.test(b) || b.length > 2e6) throw new Error('Ảnh không hợp lệ');
+  const nguoi = chu_(o.nguoi, 60); if (!nguoi) throw new Error('Chưa chọn tên');
+  return khoaMay_(() => {
+    const a = bang_('anh', DOC.anh), nay = homNay_(); if (a.ds.some(x => x.id === id)) return true;
+    if (a.ds.filter(x => khoaN_(x.luc) === nay).length >= 600) throw new Error('Hôm nay đã đủ số ảnh tối đa');
+    const x = dm_().m[ma]; if (!x) throw new Error('Mã hàng không hợp lệ');
+    const goc = thuMuc_(), c = goc.getFoldersByName(nay), tm = c.hasNext() ? c.next() : goc.createFolder(nay), luc = new Date();
+    const f = tm.createFile(Utilities.newBlob(Utilities.base64Decode(b), 'image/jpeg', Utilities.formatDate(luc, GIO, 'HH.mm') + ' ' + x.ten.replace(/[\\\/:*?"<>|]/g, ' ').slice(0, 80) + '.jpg'));
+    ghi_(a, [{ _r: a.cuoi + 1, id, luc, ma: x.ma, nguoi, link: 'https://drive.google.com/file/d/' + f.getId() + '/view', file: f.getId() }], Object.keys(TAB.anh[2]));
+    if (JPG.test(nho) && nho.length < 9e4) CacheService.getScriptCache().put('n' + f.getId(), nho, 21600);
+    return true;
+  });
+}
+// Chỉ trả ảnh có trong tab ẢNH, để không ai xem được file khác trong Drive
+function xemAnh(id, co) {
+  id = String(id); const cache = CacheService.getScriptCache(), k = cache.get('n' + id);
+  if (co === 'nho' && k) return 'data:image/jpeg;base64,' + k;
+  const a = bang_('anh').ds.find(x => x.file === id || x.id === id); if (!a) return null;
+  const f = DriveApp.getFileById(a.file); let b = null;
+  if (co === 'nho') try { b = f.getThumbnail(); } catch (e) { console.error(e); }
+  b = b || f.getBlob(); const t = Utilities.base64Encode(b.getBytes());
+  if (co === 'nho' && t.length < 9e4) cache.put('n' + id, t, 21600);
+  return 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + t;
+}
+// Bù nhìn (chủ trang) dùng chung cho mọi app con: mật khẩu ở ô B1, tab "Chủ trang" trong Sheet Chưng cầu dân ý.
+// App tổng kiểm tra mật khẩu rồi đưa cho trang này một thẻ; ở đây tính lại thẻ từ ô B1 để đối chiếu. Cách tính phải giống the_ trong script Chưng cầu dân ý.
+function buNhin_(the) {
+  const cache = CacheService.getScriptCache();
+  let dung = cache.get('bunhin');
+  if (dung === null) {
+    const ma = String(SpreadsheetApp.openById('__SHEET__').getSheetByName('Chủ trang').getRange('B1').getValue()).trim();
+    dung = ma.length < 6 ? '' : Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'bunhin|' + ma, Utilities.Charset.UTF_8).map(b => (b + 256).toString(16).slice(-2)).join('');
+    cache.put('bunhin', dung, 60); // đổi mật khẩu thì chậm nhất 1 phút sau có hiệu lực
+  }
+  return dung !== '' && String(the) === dung;
+}
