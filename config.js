@@ -1,6 +1,6 @@
 // DANH SÁCH APP CON — thêm app mới: sao chép 1 khối { ... } rồi sửa tên và link /exec
 // App con có dữ liệu chưa lưu: gửi top.postMessage({nt:'chualuu',co:true},'*'), app tổng sẽ hỏi app con ({nt:'thoat'}) trước khi rời; xem hàm roi() trong index.html
-// icon: "hsd", "vesinh", "ykien", "huongdan", "ketca" (icon vẽ sẵn trong index.html) hoặc một emoji
+// icon: "hsd", "vesinh", "ykien", "huongdan", "ketca", "hanghoa" (icon vẽ sẵn trong index.html) hoặc một emoji
 window.APPS = [
   {
     ten: "Kiểm soát HSD",
@@ -34,6 +34,12 @@ window.APPS = [
     mota: "Chụp POS, tính tiền dư trong ca",
     icon: "ketca",
     link: "https://script.google.com/macros/s/AKfycbwRlRJRHVU_CECwhMJ00Cs-XD72wamGhstQYVDdpJmSfitNNGRYNXul-fhLe24wDvYzSw/exec"
+  },
+  {
+    ten: "Hàng hóa",
+    mota: "Xuất, nhập điều chuyển và tồn kho",
+    icon: "hanghoa",
+    link: "__LINK__"
   }
 ];
 // VỊ TRÍ CỬA HÀNG — máy ở trong bán kính này (mét) thì app tự chọn "Có ca", ra ngoài thì "Không có ca"
