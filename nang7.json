@@ -1,0 +1,20 @@
+{
+"html": [
+[
+"// nhieu: thêm nút chọn nhiều ảnh cùng lúc từ máy\n",
+"var ANHB='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.500\" y=\"4\" width=\"17\" height=\"16\" rx=\"2\"/><circle cx=\"8.500\" cy=\"9\" r=\"1.600\"/><path d=\"M4 17l5-5 3.500 3.500 3-3 5 5\"/></svg>';\n// nhieu: thêm nút chọn ảnh (một hoặc nhiều) từ bộ sưu tập của máy\n"
+],
+[
+"  if(!khoa&&l.length+g.length<20)h+='<button type=\"button\" data-anh=\"chup\" data-ma=\"'+m+'\" aria-label=\"Chụp ảnh '+anhE(ten)+'\">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>'+(nhieu?'<button type=\"button\" data-anh=\"chon\" data-ma=\"'+m+'\" aria-label=\"Chọn nhiều ảnh '+anhE(ten)+'\">Chọn nhiều ảnh</button>':'');\n",
+"  if(!khoa&&l.length+g.length<20)h+='<button type=\"button\" data-anh=\"chup\" data-ma=\"'+m+'\" aria-label=\"Chụp ảnh '+anhE(ten)+'\">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>'+(nhieu?'<button type=\"button\" data-anh=\"chon\" data-ma=\"'+m+'\" aria-label=\"Chọn ảnh từ bộ sưu tập: '+anhE(ten)+'\">'+ANHB+'Bộ sưu tập</button>':'');\n"
+],
+[
+"    else if(dung.length>con)anhBao('Mỗi ý tối đa 20 ảnh, chỉ lấy '+con+' ảnh đầu.');\n",
+"    else if(dung.length>con)anhBao('Mỗi mục tối đa 20 ảnh, chỉ lấy '+con+' ảnh đầu.');\n"
+],
+[
+"  return ng>anhNay()||(co&&!(ANH.ds[x.k]||[]).length)?'':anhNut(x.k,x.it,x.a,ng,!!co||anhKhoaCL(x));\n",
+"  return ng>anhNay()||(co&&!(ANH.ds[x.k]||[]).length)?'':anhNut(x.k,x.it,x.a,ng,!!co||anhKhoaCL(x),true);\n"
+]
+]
+}

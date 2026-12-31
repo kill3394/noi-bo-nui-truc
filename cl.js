@@ -4,7 +4,7 @@ function anhCL(x){
   if(!x.has)return '';
   var ng=anhNgCL(x),co=conCua(x).length;
   // việc có checklist con thì chụp ở từng ý; ảnh chung đã chụp trước đó vẫn xem được
-  return ng>anhNay()||(co&&!(ANH.ds[x.k]||[]).length)?'':anhNut(x.k,x.it,x.a,ng,!!co||anhKhoaCL(x));
+  return ng>anhNay()||(co&&!(ANH.ds[x.k]||[]).length)?'':anhNut(x.k,x.it,x.a,ng,!!co||anhKhoaCL(x),true);
 }
 
 // CHECKLIST CON: chủ trang thêm các ý cho từng việc, ý nào cũng phải có ảnh thì việc mới được tính hoàn thành

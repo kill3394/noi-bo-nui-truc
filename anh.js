@@ -15,12 +15,13 @@ addEventListener('message',function(e){
   ANH.nguoi=String(e.data.ten||(e.data.bn?'Bù nhìn':''));
 });
 
-// nhieu: thêm nút chọn nhiều ảnh cùng lúc từ máy
+var ANHB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4" width="17" height="16" rx="2"/><circle cx="8.500" cy="9" r="1.600"/><path d="M4 17l5-5 3.500 3.500 3-3 5 5"/></svg>';
+// nhieu: thêm nút chọn ảnh (một hoặc nhiều) từ bộ sưu tập của máy
 function anhNut(ma,ten,khu,ngay,khoa,nhieu){
   ANH.viec[ma]={ten:ten,khu:khu,ngay:ngay||''};
   var l=ANH.ds[ma]||[],g=ANH.gui[ma]||[],m=anhE(ma),h='',loi=g.filter(function(x){return x.tt==='loi'}).length,cho=g.length-loi;
   if(l.length)h+='<button type="button" class="co" data-anh="xem" data-ma="'+m+'">'+ANHI+'Xem '+(l.length>1?l.length+' ảnh':'ảnh')+' · '+anhE(l[l.length-1].g)+'</button>';
-  if(!khoa&&l.length+g.length<20)h+='<button type="button" data-anh="chup" data-ma="'+m+'" aria-label="Chụp ảnh '+anhE(ten)+'">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>'+(nhieu?'<button type="button" data-anh="chon" data-ma="'+m+'" aria-label="Chọn nhiều ảnh '+anhE(ten)+'">Chọn nhiều ảnh</button>':'');
+  if(!khoa&&l.length+g.length<20)h+='<button type="button" data-anh="chup" data-ma="'+m+'" aria-label="Chụp ảnh '+anhE(ten)+'">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>'+(nhieu?'<button type="button" data-anh="chon" data-ma="'+m+'" aria-label="Chọn ảnh từ bộ sưu tập: '+anhE(ten)+'">'+ANHB+'Bộ sưu tập</button>':'');
   if(cho)h+='<span role="status">Đang lưu '+(cho>1?cho+' ảnh':'ảnh')+'…</span>';
   if(loi)h+='<button type="button" class="loi" data-anh="lai" data-ma="'+m+'">'+ANHI+(loi>1?loi+' ảnh':'')+' Chưa lưu được, gửi lại</button>';
   if(typeof anhThem==='function')h+=anhThem(ma,l);
@@ -59,7 +60,7 @@ function anhChonNhieu(fs){
   return Promise.all(fs.map(anhNgayChup)).then(function(d){
     var dung=fs.filter(function(f,i){return !d[i]||d[i]===ng}),con=Math.max(0,20-(ANH.ds[ma]||[]).length-(ANH.gui[ma]||[]).length),bo=fs.length-dung.length;
     if(bo)anhBao(bo+' ảnh không chụp đúng ngày '+ng.slice(8)+'/'+ng.slice(5,7)+' nên không được nhận.');
-    else if(dung.length>con)anhBao('Mỗi ý tối đa 20 ảnh, chỉ lấy '+con+' ảnh đầu.');
+    else if(dung.length>con)anhBao('Mỗi mục tối đa 20 ảnh, chỉ lấy '+con+' ảnh đầu.');
     return dung.slice(0,con).reduce(function(p,f){return p.then(function(){return anhChon(f,ma)})},Promise.resolve());
   });
 }
