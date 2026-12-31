@@ -1,4 +1,31 @@
-function anhHSD(t,it){return anhNut(t.id,it.name,it.area)}
+function anhHSD(t,it){return TRUOC.gui[t.id]?'<div class="anhd"><span role="status">Đang lưu ảnh…</span></div>':anhNut(t.id,it.name,it.area)}
+// ẢNH TRƯỚC KHI DÁN: ảnh giữ trong máy tới khi bấm dán, tem lưu xong mới gửi ảnh theo mã tem đó
+var TRUOC={anh:{},gui:{},dang:''};
+function truocCo(k){var a=TRUOC.anh[k];if(a&&Date.now()-a.luc>18e5){truocBo(k);a=null}return a}
+function truocBo(k){var a=TRUOC.anh[k];if(a){URL.revokeObjectURL(a.url);delete TRUOC.anh[k]}}
+function truocMay(k){TRUOC.dang=k;var f=document.getElementById('anhf');f.value='';f.click()}
+function truocNut(it,n){
+  var a=truocCo(it.key);
+  return '<div class="anhd truoc">'+(a?'<img src="'+a.url+'" alt="Ảnh vừa chụp"><span role="status">Đã có ảnh, bấm 🏷️ để dán</span>':'<span>Chụp ảnh tem trước rồi mới dán được</span>')+'<button type="button" data-truoc="'+n+'" aria-label="Chụp ảnh trước khi dán '+anhE(it.name)+'">'+ANHI+(a?'Chụp lại':'Chụp ảnh')+'</button></div>';
+}
+function truocXong(){
+  for(var id in TRUOC.gui){
+    var g=TRUOC.gui[id],t=D.tags.filter(function(x){return x.id===id})[0],it=D.items.filter(function(x){return x.key===g.key})[0];delete TRUOC.gui[id];
+    if(t){ANH.viec[id]={ten:it?it.name:t.key.split('|')[1],khu:t.key.split('|')[0],ngay:''};ANH.dang=id;anhChon(g.a.f);URL.revokeObjectURL(g.a.url)}
+    else if(!TRUOC.anh[g.key]){TRUOC.anh[g.key]=g.a;if(D.tags.some(function(x){return x.key===g.key}))more[g.key]=1}
+  }
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-truoc],[data-anh=chup]');if(!b)return;
+  if(b.dataset.truoc)truocMay(D.items[b.dataset.truoc].key);else TRUOC.dang='';
+},true);
+document.addEventListener('change',function(e){
+  var k=TRUOC.dang,f;if(e.target.id!=='anhf'||!k)return;
+  e.stopImmediatePropagation();TRUOC.dang='';f=e.target.files[0];if(!f)return;
+  // chép ảnh vào bộ nhớ, vì lần chụp sau có thể ghi đè file của máy ảnh
+  f.arrayBuffer().then(function(b){f=new Blob([b],{type:f.type||'image/jpeg'});return anhMo(f)}).then(function(bm){if(bm.close)bm.close();truocBo(k);TRUOC.anh[k]={f:f,url:URL.createObjectURL(f),luc:Date.now()};render()}).catch(function(){anhBao('Không đọc được ảnh vừa chụp, bạn chụp lại nhé.')});
+},true);
+addEventListener('beforeunload',function(e){for(var k in TRUOC.gui){e.preventDefault();e.returnValue='';return}});
 setInterval(function(){anhTaiTem(D.tags.map(function(t){return t.id}))},15000);
 
 // MÀU TEM: tìm mảng màu giống tem trong ảnh. Trả {k: thứ (0..6) hoặc -1, o: [x,y,w,h] theo tỉ lệ ảnh}
@@ -212,6 +239,7 @@ function suaNgay(t,it){return '<label class="sua">Ngày giờ bắt đầu'+(wai
 function nutReset(){return '<button class="rsopen" data-a="rsopen" title="Reset tem" aria-label="Reset tem"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>'}
 // Tem vừa đóng: bỏ ảnh khỏi máy này ngay, server xoá ảnh cùng lúc đóng tem
 function anhBo(ma){
+  delete TRUOC.gui[ma];
   delete ANH.ds[ma];delete ANH.gui[ma];
   for(var n in ANH.bc){var b=ANH.bc[n];if(b.anh)b.anh=b.anh.filter(function(x){return x.m!==ma});if(b.viec)b.viec=b.viec.filter(function(v){return v.m!==ma});b.luc=0}
 }
