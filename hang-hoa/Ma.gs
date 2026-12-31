@@ -152,8 +152,10 @@ const lo_ = (x, r, s) => { const v = ['kho', 'quay', 'can'].map(k => r[k + s]); 
 
 // ---------- Số bán ----------
 // Số bán NVL mỗi ngày = tổng theo CODE của (ĐỊNH LƯỢNG + BTP x QUY ĐỔI BTP) / ĐỔI ĐƠN VỊ x số món đã bán ở Item Sale
-// Hôm dùng lẫn 2 cốc cùng cỡ: chia số bán theo tỷ lệ số cốc có trong ngày (tồn đầu + nhập + nhập ĐC − xuất ĐC), cốc có nhiều hơn nhận nhiều hơn. Phải giống chiaCoc trong Index.html
-function chiaCoc_(t, a, b) {
+// Hôm dùng lẫn 2 cốc cùng cỡ. Cốc nào kiểm tồn cuối = 0 thì số bán = số đã dùng hết của cốc đó (ha, hb; null nếu chưa hết), phần còn lại là của cốc kia.
+// Chưa cốc nào hết, hoặc hết cả hai: chia số bán theo tỷ lệ số cốc có trong ngày (tồn đầu + nhập + nhập ĐC − xuất ĐC), cốc có nhiều hơn nhận nhiều hơn. Phải giống chiaCoc trong Index.html
+function chiaCoc_(t, a, b, ha, hb) {
+  if ((ha == null) !== (hb == null)) { const d = r2_(Math.min(t, Math.max(0, ha == null ? hb : ha))); return ha == null ? [r2_(t - d), d] : [d, r2_(t - d)]; }
   a = Math.max(0, a || 0); b = Math.max(0, b || 0); if (!(a + b)) a = b = 1;
   const l = Math.min(t, Math.ceil(r3_(t * Math.max(a, b) / (a + b)))); return a >= b ? [l, r2_(t - l)] : [r2_(t - l), l];
 }
@@ -175,8 +177,8 @@ function ban_(dm) {
   const f = (ma, n) => { if (!ra[n]) return null; const c = co2[ma] ? chon(co2[ma], n) : []; return (c.length ? c[0] === ma : co[ma]) ? r2_(ra[n][ma] || 0) : null; };
   f.coc = n => Object.keys(nh).sort((a, b) => parseFloat(a) - parseFloat(b)).map(s => { const c = chon(s, n), dc = x => c.length ? c.indexOf(x.ma) >= 0 : !!co[x.ma]; return { co: s, tong: c.length > 1 && ra[n] ? r2_(ra[n]['#' + s] || 0) : null, ds: nh[s].filter(x => so_(x.tt) > 0 || dc(x)).map(x => ({ ma: x.ma, ten: x.ten, chon: dc(x) })) }; });
   f.hai = (ma, n) => { const c = co2[ma] ? chon(co2[ma], n) : []; return c.length > 1 && c.indexOf(ma) >= 0 ? c : null; };
-  // Số bán đã chia của các cỡ dùng lẫn trong ngày n; co(ma): số cốc có để bán trong ngày
-  f.lan = (n, co3) => { const kq = {}; Object.keys(nh).forEach(s => { const c = chon(s, n); if (c.length < 2) return; const v = ra[n] ? chiaCoc_(r2_(ra[n]['#' + s] || 0), co3(c[0]), co3(c[1])) : [null, null]; kq[c[0]] = v[0]; kq[c[1]] = v[1]; }); return kq; };
+  // Số bán đã chia của các cỡ dùng lẫn trong ngày n; co3(ma): số cốc có để bán trong ngày, het(ma): số đã dùng nếu tồn cuối kiểm được là 0
+  f.lan = (n, co3, het) => { const kq = {}; Object.keys(nh).forEach(s => { const c = chon(s, n); if (c.length < 2) return; const v = ra[n] ? chiaCoc_(r2_(ra[n]['#' + s] || 0), co3(c[0]), co3(c[1]), het(c[0]), het(c[1])) : [null, null]; kq[c[0]] = v[0]; kq[c[1]] = v[1]; }); return kq; };
   return f;
 }
 
@@ -190,7 +192,7 @@ function chuoi_(dm, ton, data, tu, den) {
   const st = {}, dong = {};
   dm.ds.forEach(x => { st[x.ma] = { dau: null, lo: [] }; });
   for (let n = dau; n <= den; n = lui_(n, -1)) {
-    const lay = n >= tu ? dong[n] = {} : null, Tn = T[n] || {}, Pn = P[n] || {}, lan = ban.lan(n, m => { const p = Pn[m] || {}; return (st[m].dau || 0) + (Tn[m] ? so_(Tn[m].ve) : 0) + (p.nhap || 0) - (p.xuat || 0); });
+    const lay = n >= tu ? dong[n] = {} : null, Tn = T[n] || {}, Pn = P[n] || {}, coC = m => { const p = Pn[m] || {}; return (st[m].dau || 0) + (Tn[m] ? so_(Tn[m].ve) : 0) + (p.nhap || 0) - (p.xuat || 0); }, lan = ban.lan(n, coC, m => { const r = Tn[m], x = dm.m[m]; if (!r || khoaO_(x, n)) return null; const l = lo_(x, r, ''); return l != null && (coSo_(r.cuoi) && !r.moi ? r.cuoi : l) === 0 ? coC(m) - ((Pn[m] || {}).huy || 0) : null; });
     dm.ds.forEach(x => {
       const s = st[x.ma], r = Tn[x.ma], p = Pn[x.ma] || { xuat: 0, nhap: 0, huy: 0, anh: [] }, khoa = khoaO_(x, n), b = x.ma in lan ? lan[x.ma] : ban(x.ma, n), ve = r ? so_(r.ve) : 0, L = luat_(x);
       const so = s.dau == null ? null : r2_(s.dau + ve + p.nhap - p.xuat - p.huy - (b || 0));
