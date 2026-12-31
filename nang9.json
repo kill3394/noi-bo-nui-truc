@@ -5,6 +5,10 @@
 "#list .het ul{padding:0}#list .het li{margin:0}\n.anhb .hetd{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:#3b2217;text-align:left;cursor:pointer}.hetd>span:first-child{flex:1;min-width:0}.hetd b{display:block;font-size:14.5px}.hetd small{display:block;font-size:12.5px;line-height:1.35;color:#6b5646}.hetd small i{font-style:normal;font-weight:700;color:#a5140b}\n.hetd .hetm{flex:none;padding:7px 12px;border-radius:99px;background:#f3e3cc;color:#4a2c1d;font-weight:600;font-size:12.5px}.hetd+.anhk{margin-top:8px!important}.het .anhk button{min-height:36px;padding:5px 12px}\n.het ul.hetl{max-height:44vh;overflow-y:auto;overscroll-behavior:contain;gap:5px}.het .hetl li{padding:5px 9px;border-left-width:8px;line-height:1.3}\n#khanbtn small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#khanbtn .hetm{font-weight:600;text-decoration:underline;white-space:nowrap}\n.hsdb .the{scroll-margin-top:calc(var(--dau,0px) + 10px);display:flex;flex-direction:column;justify-content:center;gap:8px;margin:0 0 28px;padding:10px 12px 12px;border:2px solid #d9b98c;border-radius:20px;background:#fffdf9;box-shadow:0 10px 26px #4a2c1d2e;text-align:center}\n"
 ],
 [
+".dau{position:absolute;right:-4px;top:-17px;display:flex;align-items:center;gap:6px;transform:rotate(6deg);padding:3px 13px;border-radius:12px;border:2.5px solid #fff;z-index:1;background:#18a957;color:#fff;font-size:22px;font-weight:800;line-height:1.2;box-shadow:0 6px 18px #0006;pointer-events:none}.dau b{font-size:17px;letter-spacing:.04em}\n",
+".theo .dau{position:absolute;right:-4px;top:-17px;display:flex;align-items:center;gap:6px;transform:rotate(6deg);padding:3px 13px;border-radius:12px;border:2.5px solid #fff;z-index:1;background:#18a957;color:#fff;font-size:22px;font-weight:800;line-height:1.2;box-shadow:0 6px 18px #0006;pointer-events:none}.theo .dau b{font-size:17px;letter-spacing:.04em}\n"
+],
+[
 "ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};\n",
 "ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};ANH.hetmo=false;\n"
 ],
