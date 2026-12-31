@@ -142,7 +142,8 @@ const luat_ = x => x.nhom === 'XƯỞNG NƯỚC' && /^trà /i.test(x.ten) ? 6 : 
 // Các loại cốc: từ 22h30 của ngày kiểm, khi đã có số bán mà Lệch âm thì bắt buộc có phiếu Hủy (kèm ảnh)
 const laCoc_ = x => /(^|[\s_:])(cốc|ly) /i.test(x.ten) && /\d ?oz/i.test(x.ten) && !/^(nắp|tem|thùng|khay|hộp|\()/i.test(x.ten);
 const coOz_ = x => laCoc_(x) ? /(\d+(?:[.,]\d+)?) ?oz/i.exec(x.ten)[1].replace(',', '.') + 'oz' : '';
-const canHuy_ = (x, y, n) => n > MOC && laCoc_(x) && !y.khoa && y.lech != null && y.lech < 0 && !(y.p.huy > 0) && new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16) >= n + 'T22:30';
+// Hôm dùng lẫn, số bán từng cốc là ước tính nên xét thêm tổng Lệch của cả hai cốc
+const canHuy_ = (x, dn, n, hai) => { const y = dn[x.ma]; return n > MOC && laCoc_(x) && !y.khoa && y.lech != null && y.lech < 0 && !(y.p.huy > 0) && new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16) >= n + 'T22:30' && (!hai || hai.every(m => dn[m].lech != null) && hai.reduce((t, m) => t + dn[m].lech, 0) < 0); };
 function tinhLe_(x, n) {
   let c = x.le === 'Đếm' ? n : Math.max(0, n - x.vo); if (c < x.duoi) c = 0;
   const q = r2_(c / x.doi); return x.tron === '0,5' ? Math.round(q * 2) / 2 : x.tron === 'len' ? Math.ceil(q) : x.tron === 'xuong' ? Math.floor(q) : q;
@@ -151,6 +152,11 @@ const lo_ = (x, r, s) => { const v = ['kho', 'quay', 'can'].map(k => r[k + s]); 
 
 // ---------- Số bán ----------
 // Số bán NVL mỗi ngày = tổng theo CODE của (ĐỊNH LƯỢNG + BTP x QUY ĐỔI BTP) / ĐỔI ĐƠN VỊ x số món đã bán ở Item Sale
+// Hôm dùng lẫn 2 cốc cùng cỡ: chia số bán theo tỷ lệ số cốc có trong ngày (tồn đầu + nhập + nhập ĐC − xuất ĐC), cốc có nhiều hơn nhận nhiều hơn. Phải giống chiaCoc trong Index.html
+function chiaCoc_(t, a, b) {
+  a = Math.max(0, a || 0); b = Math.max(0, b || 0); if (!(a + b)) a = b = 1;
+  const l = Math.min(t, Math.ceil(r3_(t * Math.max(a, b) / (a + b)))); return a >= b ? [l, r2_(t - l)] : [r2_(t - l), l];
+}
 // Cốc cùng cỡ dùng xoay tua: định lượng của cả cỡ tính cho cốc đang chọn ở cột CỐC ĐANG BÁN, cốc không chọn thì không có số bán. Chưa chọn thì theo đúng ĐỊNH LƯỢNG
 function ban_(dm) {
   const cache = CacheService.getScriptCache(); let ct = cache.get('dinhluong');
@@ -162,12 +168,15 @@ function ban_(dm) {
   Object.keys(ct).forEach(m => ct[m].forEach(q => { co[q[0]] = 1; }));
   const co2 = {}, nh = {}; dm.ds.forEach(x => { const s = coOz_(x); if (s) { co2[x.ma] = s; (nh[s] = nh[s] || []).push(x); } });
   Object.keys(nh).forEach(s => { if (!nh[s].some(x => co[x.ma])) { nh[s].forEach(x => { delete co2[x.ma]; }); delete nh[s]; } }); // cỡ không món nào dùng thì không có gì để chọn
-  const chon = (s, n) => { let c = '', d = ''; nh[s].forEach(x => x.cs.forEach(k => { if (k <= n && k > d) { c = x.ma; d = k; } })); return c; };
+  const chon = (s, n) => { let c = [], d = ''; nh[s].forEach(x => x.cs.forEach(k => { if (k > n || k < d) return; if (k > d) { c = []; d = k; } if (c.length < 2) c.push(x.ma); })); return c; }; // hai cốc cùng một ngày chọn là hôm dùng lẫn
   bang_('sale', DOC.sale).ds.forEach(r => { const n = khoaN_(r.ngay); if (!n) return; const d = mon[n] = mon[n] || {}, m = String(r.mon).trim(); d[m] = (d[m] || 0) + so_(r.sl); });
-  Object.keys(mon).forEach(n => { const d = ra[n] = {}; Object.keys(mon[n]).forEach(m => (ct[m] || []).forEach(q => { const k = co2[q[0]] && chon(co2[q[0]], n) || q[0]; d[k] = (d[k] || 0) + q[1] * mon[n][m]; })); });
+  Object.keys(mon).forEach(n => { const d = ra[n] = {}; Object.keys(mon[n]).forEach(m => (ct[m] || []).forEach(q => { const s = co2[q[0]], c = s ? chon(s, n) : [], k = c.length > 1 ? '#' + s : c[0] || q[0]; d[k] = (d[k] || 0) + q[1] * mon[n][m]; })); });
   // Chưa có báo cáo của ngày đó, hoặc NVL không có định lượng: null (không so lệch)
-  const f = (ma, n) => { if (!ra[n]) return null; const c = co2[ma] && chon(co2[ma], n); return (c ? c === ma : co[ma]) ? r2_(ra[n][ma] || 0) : null; };
-  f.coc = n => Object.keys(nh).sort((a, b) => parseFloat(a) - parseFloat(b)).map(s => { const c = chon(s, n), dc = x => c ? x.ma === c : !!co[x.ma]; return { co: s, ds: nh[s].filter(x => so_(x.tt) > 0 || dc(x)).map(x => ({ ma: x.ma, ten: x.ten, chon: dc(x) })) }; });
+  const f = (ma, n) => { if (!ra[n]) return null; const c = co2[ma] ? chon(co2[ma], n) : []; return (c.length ? c[0] === ma : co[ma]) ? r2_(ra[n][ma] || 0) : null; };
+  f.coc = n => Object.keys(nh).sort((a, b) => parseFloat(a) - parseFloat(b)).map(s => { const c = chon(s, n), dc = x => c.length ? c.indexOf(x.ma) >= 0 : !!co[x.ma]; return { co: s, tong: c.length > 1 && ra[n] ? r2_(ra[n]['#' + s] || 0) : null, ds: nh[s].filter(x => so_(x.tt) > 0 || dc(x)).map(x => ({ ma: x.ma, ten: x.ten, chon: dc(x) })) }; });
+  f.hai = (ma, n) => { const c = co2[ma] ? chon(co2[ma], n) : []; return c.length > 1 && c.indexOf(ma) >= 0 ? c : null; };
+  // Số bán đã chia của các cỡ dùng lẫn trong ngày n; co(ma): số cốc có để bán trong ngày
+  f.lan = (n, co3) => { const kq = {}; Object.keys(nh).forEach(s => { const c = chon(s, n); if (c.length < 2) return; const v = ra[n] ? chiaCoc_(r2_(ra[n]['#' + s] || 0), co3(c[0]), co3(c[1])) : [null, null]; kq[c[0]] = v[0]; kq[c[1]] = v[1]; }); return kq; };
   return f;
 }
 
@@ -181,9 +190,9 @@ function chuoi_(dm, ton, data, tu, den) {
   const st = {}, dong = {};
   dm.ds.forEach(x => { st[x.ma] = { dau: null, lo: [] }; });
   for (let n = dau; n <= den; n = lui_(n, -1)) {
-    const lay = n >= tu ? dong[n] = {} : null, Tn = T[n] || {}, Pn = P[n] || {};
+    const lay = n >= tu ? dong[n] = {} : null, Tn = T[n] || {}, Pn = P[n] || {}, lan = ban.lan(n, m => { const p = Pn[m] || {}; return (st[m].dau || 0) + (Tn[m] ? so_(Tn[m].ve) : 0) + (p.nhap || 0) - (p.xuat || 0); });
     dm.ds.forEach(x => {
-      const s = st[x.ma], r = Tn[x.ma], p = Pn[x.ma] || { xuat: 0, nhap: 0, huy: 0, anh: [] }, khoa = khoaO_(x, n), b = ban(x.ma, n), ve = r ? so_(r.ve) : 0, L = luat_(x);
+      const s = st[x.ma], r = Tn[x.ma], p = Pn[x.ma] || { xuat: 0, nhap: 0, huy: 0, anh: [] }, khoa = khoaO_(x, n), b = x.ma in lan ? lan[x.ma] : ban(x.ma, n), ve = r ? so_(r.ve) : 0, L = luat_(x);
       const so = s.dau == null ? null : r2_(s.dau + ve + p.nhap - p.xuat - p.huy - (b || 0));
       let dem = null, l1 = null, l2 = null, lo = s.lo;
       if (r && n === MOC) { dem = coSo_(r.cuoi) ? r.cuoi : null; if (L) lo = [r.n1, r.n2].map(khoaN_).filter(q => q).sort(); }
@@ -221,7 +230,7 @@ function gomTon_(dm, dong, ngay) {
   return { ngay, ds, coc: dm.ban.coc(ngay) };
 }
 
-const gomHuy_ = (dm, dong, nay) => [lui_(nay, 1), nay].reduce((a, k) => a.concat(dm.ds.filter(x => so_(x.tt) > 0 && dong[k] && canHuy_(x, dong[k][x.ma], k)).map(x => ({ ngay: k, ma: x.ma, lech: dong[k][x.ma].lech }))), []);
+const gomHuy_ = (dm, dong, nay) => [lui_(nay, 1), nay].reduce((a, k) => a.concat(dm.ds.filter(x => so_(x.tt) > 0 && dong[k] && canHuy_(x, dong[k], k, dm.ban.hai(x.ma, k))).map(x => ({ ngay: k, ma: x.ma, lech: dong[k][x.ma].lech }))), []);
 
 // ---------- Trang gọi ----------
 function tai(ngay) {
@@ -323,7 +332,7 @@ function luuTon(o) {
       Object.assign(y, v, { ngay: ngay_(ngay), ma: x.ma, ten: x.ten, dvt: x.dvt, le: x.le, nguoi, luc, moi: true }); moi.push(y);
     });
     const dong = chuoi_(dm, ton, data, ngay, homNay_());
-    moi.forEach(y => { const x = dm.m[y.ma], d = dong[ngay][y.ma]; if (canHuy_(x, d, ngay)) throw new Error(x.ten + ' lệch −' + String(-d.lech).replace('.', ',') + ' ' + x.dvt + ', phải nhập Hủy và chụp ảnh trước khi chốt'); });
+    moi.forEach(y => { const x = dm.m[y.ma], d = dong[ngay][y.ma]; if (canHuy_(x, dong[ngay], ngay, dm.ban.hai(x.ma, ngay))) throw new Error(x.ten + ' lệch −' + String(-d.lech).replace('.', ',') + ' ' + x.dvt + ', phải nhập Hủy và chụp ảnh trước khi chốt'); });
     // Dòng vừa sửa ghi đủ cột; các ngày sau chỉ ghi lại cột tính sẵn
     const sua = {}, sau = {}; Object.keys(dong).forEach(n => { (n === ngay ? sua : sau)[n] = dong[n]; });
     const s1 = {}; s1[ngay] = {}; moi.forEach(y => { s1[ngay][y.ma] = dong[ngay][y.ma]; });
@@ -357,13 +366,13 @@ function khoaNVL(c, the) {
     return true;
   });
 }
-// Chọn cốc đang bán của một cỡ, từ ngày đang xem trở đi. Các ngày trước giữ nguyên
+// Chọn 1 cốc đang bán, hoặc 2 cốc dùng lẫn, của một cỡ, từ ngày đang xem trở đi. c: { ma: [mã, mã], ngay }. Các ngày trước giữ nguyên
 function chonCoc(c, the) {
   if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn đổi được');
   const ngay = hopNgay_(c && c.ngay); if (ngay <= MOC) throw new Error('Chọn cốc từ ngày 01/01/2027');
   return khoaMay_(() => {
-    const b = dm_(), x = b.m[String(c.ma)], s = x && coOz_(x); if (!s) throw new Error('Không phải mã cốc');
-    const sua = b.ds.filter(y => coOz_(y) === s).map(y => { const cs = y.cs.filter(k => k < ngay); if (y === x) cs.push(ngay); return { _r: y._r, cu: String(y.coc), coc: cs.map(k => 'Bán từ ' + k.split('-').reverse().join('/')).join('; ') }; }).filter(y => y.cu !== y.coc);
+    const b = dm_(), ds = [].concat(c.ma).map(m => b.m[String(m)]), s = ds[0] && coOz_(ds[0]); if (!s || !ds.every(x => x && coOz_(x) === s)) throw new Error('Không phải mã cốc cùng cỡ'); if (ds.length > 2 || ds[0] === ds[1]) throw new Error('Chọn tối đa 2 loại cốc');
+    const sua = b.ds.filter(y => coOz_(y) === s).map(y => { const cs = y.cs.filter(k => k < ngay); if (ds.indexOf(y) >= 0) cs.push(ngay); return { _r: y._r, cu: String(y.coc), coc: cs.map(k => 'Bán từ ' + k.split('-').reverse().join('/')).join('; ') }; }).filter(y => y.cu !== y.coc);
     ghi_(b, sua, ['coc']); SpreadsheetApp.flush();
     const nay = homNay_(), dm = dm_(), ton = bang_('ton', DOC.ton), dau = lui_(nay, LUI), dong = chuoi_(dm, ton, bang_('data', DOC.data), dau, nay), sau = {};
     Object.keys(dong).forEach(n => { if (n >= ngay) sau[n] = dong[n]; }); dongBo_(ton, sau);
