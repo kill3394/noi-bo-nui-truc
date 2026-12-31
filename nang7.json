@@ -1,12 +1,20 @@
 {
 "html": [
 [
+".con .anhd button{min-height:36px;padding:5px 10px;font-size:12.5px;gap:5px}.con .anhd svg{width:17px;height:17px}\n</style>\n",
+".con .anhd button{min-height:36px;padding:5px 10px;font-size:12.5px;gap:5px}.con .anhd svg{width:17px;height:17px}\n#anhtb{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,480px);padding:12px 18px;border-radius:14px;background:#3b2217;color:#fff7ea;font-size:15px;font-weight:600;line-height:1.4;text-align:center;box-shadow:0 8px 24px #0005}#anhtb[hidden]{display:none}\n</style>\n"
+],
+[
 "// nhieu: thêm nút chọn nhiều ảnh cùng lúc từ máy\n",
 "var ANHB='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.500\" y=\"4\" width=\"17\" height=\"16\" rx=\"2\"/><circle cx=\"8.500\" cy=\"9\" r=\"1.600\"/><path d=\"M4 17l5-5 3.500 3.500 3-3 5 5\"/></svg>';\n// nhieu: thêm nút chọn ảnh (một hoặc nhiều) từ bộ sưu tập của máy\n"
 ],
 [
 "  if(!khoa&&l.length+g.length<20)h+='<button type=\"button\" data-anh=\"chup\" data-ma=\"'+m+'\" aria-label=\"Chụp ảnh '+anhE(ten)+'\">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>'+(nhieu?'<button type=\"button\" data-anh=\"chon\" data-ma=\"'+m+'\" aria-label=\"Chọn nhiều ảnh '+anhE(ten)+'\">Chọn nhiều ảnh</button>':'');\n",
 "  if(!khoa&&l.length+g.length<20)h+='<button type=\"button\" data-anh=\"chup\" data-ma=\"'+m+'\" aria-label=\"Chụp ảnh '+anhE(ten)+'\">'+ANHI+(l.length||g.length?'Chụp thêm':'Chụp ảnh')+'</button>'+(nhieu?'<button type=\"button\" data-anh=\"chon\" data-ma=\"'+m+'\" aria-label=\"Chọn ảnh từ bộ sưu tập: '+anhE(ten)+'\">'+ANHB+'Bộ sưu tập</button>':'');\n"
+],
+[
+"function anhBao(t){var m=document.getElementById('msg');if(m){m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent=''},7000)}}\n",
+"// Báo nổi sát đáy màn hình, để đang cuộn giữa danh sách vẫn thấy\nfunction anhBao(t){\n  var m=document.getElementById('anhtb');if(!m){m=document.createElement('div');m.id='anhtb';m.setAttribute('role','alert');document.body.appendChild(m)}\n  m.textContent=t;m.hidden=false;clearTimeout(anhBao.h);anhBao.h=setTimeout(function(){m.hidden=true},7000);\n}\n"
 ],
 [
 "    else if(dung.length>con)anhBao('Mỗi ý tối đa 20 ảnh, chỉ lấy '+con+' ảnh đầu.');\n",
