@@ -19,19 +19,34 @@ const DOC = { ton: 12000, data: 6000, sale: 8000, anh: 4000 };
 // Chỉ đọc khi tab đó còn đúng ngày 31/12/2026 và chỉ tới hết 03/01/2027: đầu tháng file cũ được dùng lại cho tháng mới, số đã lấy không được bị đè.
 const MOC = '2026-12-31', MOC_FILE = '__TON_CU__', MOC_HET = '2027-01-03', MOC_TEN = 'File tồn cũ';
 const ngayP3_ = t => { const v = t.getRange('P3').getValue(); return !!(v && v.getTime) && Utilities.formatDate(v, t.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd') === MOC; };
+// Bảng HSD TRÀ/ BÁNH bên phải tab 31 (AE mã, AH tồn, AI ngày): ngày ghi ở đó là ngày SX. Trả { mã: [[ngày, tồn], ...] }
+function loMoc_(t) {
+  const m = {}, gio = t.getParent().getSpreadsheetTimeZone();
+  if (sach_(t.getRange(4, 35).getValue()).indexOf('HSD') < 0) return m;
+  t.getRange(5, 31, Math.max(1, t.getLastRow() - 4), 5).getValues().forEach(r => { const ma = String(r[0]).trim(); if (ma && r[4] && r[4].getTime) (m[ma] = m[ma] || []).push([Utilities.formatDate(r[4], gio, 'yyyy-MM-dd'), r[3]]); });
+  return m;
+}
+// Tối đa 2 NSX còn hàng, cũ trước; dư hơn 2 thì dồn số vào NSX thứ hai. Ngày sau 31/12 không thể là ngày SX nên hiểu là hạn dùng
+function nsxMoc_(x, ds, ton) {
+  const L = luat_(x), g = {}; if (!L || !ds || !(ton > 0)) return [];
+  ds.forEach(q => { const n = q[0] > MOC ? lui_(q[0], L) : q[0], sl = coSo_(q[1]) ? q[1] : ds.length === 1 ? ton : 0; if (sl > 0) g[n] = r2_((g[n] || 0) + sl); });
+  const h = Object.keys(g).sort().map(n => [n, g[n]]);
+  while (h.length > 2) { const q = h.pop(); h[1][1] = r2_(h[1][1] + q[1]); }
+  return h;
+}
 function layMoc_() {
   if (homNay_() > MOC_HET) return;
   const c = CacheService.getScriptCache(); if (c.get('moc')) return;
   const t = SpreadsheetApp.openById(MOC_FILE).getSheetByName(String(Number(MOC.slice(8)))); if (!t || !ngayP3_(t)) return;
   const m = {}, v = t.getRange(5, 3, Math.max(1, t.getLastRow() - 4), 11).getValues(); let kiem = 0;
   v.forEach(r => { const ma = String(r[0]).trim(); if (!ma) return; if (coSo_(r[10])) m[ma] = r2_((m[ma] || 0) + r[10]); if (r[6] !== '' || r[7] !== '' || r[8] !== '') kiem++; });
-  const p = PropertiesService.getScriptProperties(), cu = Number(p.getProperty('MOC_KIEM')) || 0;
+  const lo = loMoc_(t), p = PropertiesService.getScriptProperties(), cu = Number(p.getProperty('MOC_KIEM')) || 0;
   if (!kiem || kiem < cu * 0.8) { console.warn('Tab 31 có vẻ đã bị xoá số, giữ số đã lấy: ' + kiem + '/' + cu); return; }
   khoaMay_(() => {
     const dm = dm_(), ton = bang_('ton', DOC.ton), co = {}, sua = [], luc = new Date(); let n = ton.cuoi + 1;
     ton.ds.forEach(r => { if (khoaN_(r.ngay) === MOC) co[String(r.ma).trim()] = r; });
-    dm.ds.forEach(x => { if (m[x.ma] === undefined) return; const r = co[x.ma]; if (r && r.cuoi === m[x.ma]) return; sua.push({ _r: r ? r._r : n++, ngay: ngay_(MOC), ma: x.ma, ten: x.ten, dvt: x.dvt, le: x.le, cuoi: m[x.ma], nguoi: MOC_TEN, luc }); });
-    ['ngay ma ten dvt', 'le', 'cuoi nguoi luc'].forEach(k => ghi_(ton, sua, k.split(' ')));
+    dm.ds.forEach(x => { if (m[x.ma] === undefined) return; const r = co[x.ma], h = nsxMoc_(x, lo[x.ma], m[x.ma]); if (r && r.cuoi === m[x.ma] && [0, 1].every(i => khoaN_(r['n' + (i + 1)]) === (h[i] ? h[i][0] : '') && so_(r['t' + (i + 1)]) === (h[i] ? h[i][1] : 0))) return; const o = i => h[i] ? [ngay_(h[i][0]), h[i][1]] : ['', '']; sua.push({ _r: r ? r._r : n++, ngay: ngay_(MOC), ma: x.ma, ten: x.ten, dvt: x.dvt, le: x.le, cuoi: m[x.ma], nguoi: MOC_TEN, luc, n1: o(0)[0], t1: o(0)[1], n2: o(1)[0], t2: o(1)[1] }); });
+    ['ngay ma ten dvt', 'le', 'cuoi nguoi luc', 'n1 t1 n2 t2'].forEach(k => ghi_(ton, sua, k.split(' ')));
     p.setProperty('MOC_KIEM', String(Math.max(cu, kiem)));
   });
   c.put('moc', '1', 45);
@@ -161,7 +176,7 @@ function chuoi_(dm, ton, data, tu, den) {
       const s = st[x.ma], r = Tn[x.ma], p = Pn[x.ma] || { xuat: 0, nhap: 0, huy: 0, anh: [] }, khoa = khoaO_(x, n), b = ban(x.ma, n), ve = r ? so_(r.ve) : 0, L = luat_(x);
       const so = s.dau == null ? null : r2_(s.dau + ve + p.nhap - p.xuat - p.huy - (b || 0));
       let dem = null, l1 = null, l2 = null, lo = s.lo;
-      if (r && n === MOC) dem = coSo_(r.cuoi) ? r.cuoi : null;
+      if (r && n === MOC) { dem = coSo_(r.cuoi) ? r.cuoi : null; if (L) lo = [r.n1, r.n2].map(khoaN_).filter(q => q).sort(); }
       else if (r && !khoa) {
         l1 = lo_(x, r, ''); l2 = L ? lo_(x, r, '2') : null;
         if (l1 != null || l2 != null) dem = coSo_(r.cuoi) && !r.moi ? r.cuoi : r2_((l1 || 0) + (l2 || 0)); // số đã chốt giữ nguyên dù sau này đổi cách tính
@@ -191,7 +206,7 @@ function gomTon_(dm, dong, ngay) {
   const ds = dm.ds.filter(x => so_(x.tt) > 0).sort((a, b) => a.tt - b.tt).map(x => {
     const y = dong[ngay][x.ma], r = y.r, L = luat_(x), v = k => r && coSo_(r[k]) ? r[k] : '', han = i => { const k = r && !y.khoa && (r.n1 || r.n2) ? khoaN_(r['n' + i]) : y.loDau[i - 1]; return L && k ? lui_(k, -L) : ''; };
     const s0 = y.dau == null ? null : r2_(y.dau + so_(y.ve) + y.p.nhap - y.p.xuat - y.p.huy);
-    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? y.dem : v('kho'), quay: v('quay'), can: v('can'), kho2: v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
+    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? r2_(y.dem - so_(v('t2'))) : v('kho'), quay: v('quay'), can: v('can'), kho2: ngay === MOC ? v('t2') : v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
   });
   return { ngay, ds };
 }
