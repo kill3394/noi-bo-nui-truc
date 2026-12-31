@@ -1,5 +1,6 @@
 // DANH SÁCH APP CON — thêm app mới: sao chép 1 khối { ... } rồi sửa tên và link /exec
 // App con có dữ liệu chưa lưu: gửi top.postMessage({nt:'chualuu',co:true},'*'), app tổng sẽ hỏi app con ({nt:'thoat'}) trước khi rời; xem hàm roi() trong index.html
+// App con mới: thêm dòng <script src="https://so2nuitruc.github.io/noi-bo-nui-truc/lui.js"></script> trước </body> và một mục cho app đó trong lui.js, để vuốt quay lại đúng chỗ
 // icon: "hsd", "vesinh", "ykien", "huongdan", "ketca", "hanghoa" (icon vẽ sẵn trong index.html) hoặc một emoji
 window.APPS = [
   {

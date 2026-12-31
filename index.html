@@ -281,16 +281,42 @@ function roi(f){
 addEventListener('message',e=>{
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||!$('view').classList.contains('on'))return;
   const d=e.data;
-  if(d.nt==='chualuu')CHUA=d.co?{w:e.source,o:e.origin}:null;
+  if(d.nt==='lop'){con={w:e.source,o:e.origin,n:Math.min(99,Math.max(0,d.n|0))};khop()}
+  else if(d.nt==='chualuu')CHUA=d.co?{w:e.source,o:e.origin}:null;
   else if(d.nt==='dahoi')daHoi=true;
   else if(d.nt==='thoat'){const f=sauDo;sauDo=null;if(d.di){CHUA=null;if(f)f()}}
 });
 addEventListener('beforeunload',e=>{if(CHUA)e.preventDefault()});
-// Đổi trang trong khung mà không thêm bước lịch sử, để nút Trang chủ và nút lùi luôn về thẳng trang chủ
+// Nút lùi, vuốt lùi: mỗi lần chỉ đóng lớp trên cùng (popup ở đây, rồi popup và trang bên trong app con, rồi app con).
+// Lịch sử của máy luôn có đúng bấy nhiêu bước như số lớp đang mở; app con báo số lớp của nó qua lui.js
+let con={n:0},sau=(history.state&&history.state.lop)||0,choLui=0;
+const mo_=i=>!$(i).hidden;
+const lopTren=()=>[ // từ trên xuống: đang mở không, cách đóng
+  [$('chuong').classList.contains('on'),()=>$('chtat').click()],
+  [mo_('ai')&&(mo_('aidong')||mo_('aitam')),()=>$(mo_('aidong')?'aidong':'aitam').click()],
+  [mo_('tag')||mo_('tagmoi'),()=>tagGiau()]].filter(l=>l[0]);
+const soLop=()=>lopTren().length+($('view').classList.contains('on')?1+con.n:0);
+function khop(){
+  if(choLui)return;
+  const c=soLop();
+  while(sau<c)history.pushState({lop:++sau},'');
+  if(sau>c){choLui=setTimeout(()=>{choLui=0;sau=(history.state&&history.state.lop)||0;khop()},800);history.go(c-sau)}
+}
+function lui(){
+  const l=lopTren()[0];
+  if(l)l[1]();
+  else if($('view').classList.contains('on')){
+    if(con.n){con.n--;con.w.postMessage({nt:'lui'},con.o)}
+    else roi(close_);
+  }
+}
+// Mở từ thông báo (#ykien, #tag, #thongbao): bỏ phần # nhưng vẫn đếm đúng bước vừa thêm
+function boHash(e){if(e)sau++;history.replaceState({lop:sau},'','./')}
+// Mỗi lần đổi trang là một khung mới: không thêm bước lịch sử, và lúc lùi trình duyệt không tự nạp lại app đã mở trước đó
 let tagDen='',tagGiau=()=>{},tagXem=()=>{},tagMay=async()=>{}; // phần Tag thành viên bên dưới thay ba hàm này
-function di(u){CHUA=sauDo=null;tagGiau();$('frame').contentWindow.location.replace(u)}
-function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('about:blank');tagXem()}
-function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on');history.pushState({app:1},'')}
+function di(u){CHUA=sauDo=null;con={n:0};tagGiau();const f=$('frame'),m=f.cloneNode();if(u)m.src=u;else m.removeAttribute('src');f.replaceWith(m)}
+function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('');tagXem()}
+function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on')}
 APPS.forEach(a=>{
   const b=document.createElement('button');b.className='card'+(a.link?'':' off');
   for(const[t,v]of[['span',a.icon],['b',a.ten],['small',a.link?a.mota:'Chưa gắn link']]){
@@ -498,7 +524,7 @@ if(YK){
   ykXem();ykDangKy().catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ykXem()});
   setInterval(()=>{if(!document.hidden)ykXem()},12e4);
-  const mo=()=>{if(location.hash==='#ykien'){history.replaceState(null,'','./');ykMo()}};
+  const mo=e=>{if(location.hash==='#ykien'){boHash(e);ykMo()}};
   mo();addEventListener('hashchange',mo);
   // Giữ hộ app con tên đã gõ, mã máy ngẫu nhiên và thẻ chủ trang; chỉ trả lời khung Apps Script nằm trong chính trang này
   addEventListener('message',e=>{
@@ -508,18 +534,20 @@ if(YK){
   });
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='ykien')ykMo();else if(e.data==='ykmoi')ykXem();else if(e.data==='tag')tagVe();else if(e.data==='tagmoi')tagXem()});
   // Bấm vào thông báo tag thì về trang chủ, popup hiện ở đó
-  const tagVe=()=>$('view').classList.contains('on')?roi(()=>history.back()):tagXem();
-  const tagHash=()=>{if(location.hash==='#tag'){history.replaceState(null,'','./');tagVe()}};
+  const tagVe=()=>$('view').classList.contains('on')?roi(close_):tagXem();
+  const tagHash=e=>{if(location.hash==='#tag'){boHash(e);tagVe()}};
   tagHash();addEventListener('hashchange',tagHash);
 }
-$('back').onclick=()=>roi(()=>history.back());
+$('back').onclick=()=>roi(close_);
 $('reload').onclick=()=>roi(()=>di($('ext').href));
-onpopstate=()=>{ // nút lùi của máy: giữ nguyên trang rồi mới hỏi
-  tagGiau();
-  if(!CHUA)return close_();
-  if(location.hash)return; // mở từ thông báo, phần xử lý hashchange sẽ hỏi
-  history.pushState({app:1},'');roi(()=>history.back());
+onpopstate=()=>{
+  if(location.hash)return; // mở từ thông báo, phần xử lý hashchange lo
+  const n=(history.state&&history.state.lop)||0,may=!choLui&&n<sau; // may: người dùng lùi, không phải trang tự lùi
+  clearTimeout(choLui);choLui=0;sau=n;
+  if(may)lui();
+  khop();
 };
+{const o=new MutationObserver(khop);for(const i of['chuong','ai','aidong','aitam','tag','tagmoi','view'])o.observe($(i),{attributes:true,attributeFilter:['class','hidden']})}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // Thông báo điện thoại khi NVL sắp hết hạn
@@ -536,7 +564,7 @@ if(MAY){
     $('maychu').textContent=(t.ca?'Có ca.'+(t.ke?' Chuông NVL kế tiếp lúc '+t.ke+'.':' Chuông NVL đang bật.'):'Không có ca. Chuông NVL đang tắt.')+(t.thieu?' Còn '+t.thieu+' mục cần cài đặt.':'');
   };
   xem();document.addEventListener('visibilitychange',xem);setInterval(xem,3e4);
-  const tem=()=>{if(TB&&location.hash==='#thongbao'){history.replaceState(null,'','./');roi(()=>open_(TB))}};
+  const tem=e=>{if(TB&&location.hash==='#thongbao'){boHash(e);roi(()=>open_(TB))}};
   tem();addEventListener('hashchange',tem);
 }
 const tbHien=(chu,nut)=>{$('tb').classList.add('on');$('tbchu').textContent=chu;$('tbnut').hidden=!nut};
@@ -684,8 +712,9 @@ if(TB&&!MAY){
     if(e.data==='thongbao'){tatChuong();moHSD()}
     else if(e.data.chuong&&Date.now()-e.data.chuong<6e4)reo(e.data);
   });
-  if(location.hash==='#thongbao'){history.replaceState(null,'','./');moHSD()}
+  if(location.hash==='#thongbao'){boHash();moHSD()}
 }
+khop();
 </script>
 </body>
 </html>
