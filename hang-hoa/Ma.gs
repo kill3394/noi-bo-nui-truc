@@ -139,6 +139,9 @@ const docKhoa_ = v => (String(v).match(/(Khóa|Mở) từ \d\d\/\d\d\/\d{4}/g) |
 const khoaO_ = (x, ngay) => { let k = false; x.ks.forEach(y => { if (y.ngay <= ngay) k = y.khoa; }); return k; };
 // Phải giống luat, tinhLe trong Index.html
 const luat_ = x => x.nhom === 'XƯỞNG NƯỚC' && /^trà /i.test(x.ten) ? 6 : x.nhom === 'ĐƠN BÁNH' ? 3 : 0;
+// Các loại cốc: từ 22h30 của ngày kiểm, khi đã có số bán mà Lệch âm thì bắt buộc có phiếu Hủy (kèm ảnh)
+const laCoc_ = x => /^(\d+ ?oz\s*[_:]\s*)?(bộ )?(cốc|ly) /i.test(x.ten);
+const canHuy_ = (x, y, n) => n > MOC && laCoc_(x) && !y.khoa && y.lech != null && y.lech < 0 && !(y.p.huy > 0) && new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16) >= n + 'T22:30';
 function tinhLe_(x, n) {
   let c = x.le === 'Đếm' ? n : Math.max(0, n - x.vo); if (c < x.duoi) c = 0;
   const q = r2_(c / x.doi); return x.tron === '0,5' ? Math.round(q * 2) / 2 : x.tron === 'len' ? Math.ceil(q) : x.tron === 'xuong' ? Math.floor(q) : q;
@@ -217,7 +220,7 @@ function tai(ngay) {
   try { layMoc_(); } catch (e) { console.error(e); }
   try {
     const dm = dm_(), ton = bang_('ton', DOC.ton), data = bang_('data', DOC.data), dong = chuoi_(dm, ton, data, lui_(nay, LUI), nay);
-    const kq = { ngay: nay, moc: MOC, ton: gomTon_(dm, dong, n), dm: dm.ds.map(x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt })), diem: diem_(data), phieu: phieu_(data, n), loi: '' };
+    const kq = { ngay: nay, moc: MOC, ton: gomTon_(dm, dong, n), dm: dm.ds.map(x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt })), diem: diem_(data), phieu: phieu_(data, n), loi: '', canHuy: [lui_(nay, 1), nay].reduce((a, k) => a.concat(dm.ds.filter(x => so_(x.tt) > 0 && dong[k] && canHuy_(x, dong[k][x.ma], k)).map(x => ({ ngay: k, ma: x.ma, lech: dong[k][x.ma].lech }))), []) };
     try { boSung_(); } catch (e) { console.error(e); }
     return kq;
   } catch (e) { console.error(e); return { ngay: nay, ton: { ngay: n, ds: [] }, dm: [], diem: DIEM.map(ma => ({ ma, ten: '' })), phieu: [], loi: String(e.message || e) + '.' }; }
@@ -311,6 +314,7 @@ function luuTon(o) {
       Object.assign(y, v, { ngay: ngay_(ngay), ma: x.ma, ten: x.ten, dvt: x.dvt, le: x.le, nguoi, luc, moi: true }); moi.push(y);
     });
     const dong = chuoi_(dm, ton, data, ngay, homNay_());
+    moi.forEach(y => { const x = dm.m[y.ma], d = dong[ngay][y.ma]; if (canHuy_(x, d, ngay)) throw new Error(x.ten + ' lệch −' + String(-d.lech).replace('.', ',') + ' ' + x.dvt + ', phải nhập Hủy và chụp ảnh trước khi chốt'); });
     // Dòng vừa sửa ghi đủ cột; các ngày sau chỉ ghi lại cột tính sẵn
     const sua = {}, sau = {}; Object.keys(dong).forEach(n => { (n === ngay ? sua : sau)[n] = dong[n]; });
     const s1 = {}; s1[ngay] = {}; moi.forEach(y => { s1[ngay][y.ma] = dong[ngay][y.ma]; });
