@@ -1,0 +1,32 @@
+{
+"hsd": [
+[
+"#list .het ul{padding:0}#list .het li{margin:0}\n.hsdb .the{scroll-margin-top:calc(var(--dau,0px) + 10px);display:flex;flex-direction:column;justify-content:center;gap:8px;margin:0 0 28px;padding:10px 12px 12px;border:2px solid #d9b98c;border-radius:20px;background:#fffdf9;box-shadow:0 10px 26px #4a2c1d2e;text-align:center}\n",
+"#list .het ul{padding:0}#list .het li{margin:0}\n.anhb .hetd{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:#3b2217;text-align:left;cursor:pointer}.hetd>span:first-child{flex:1;min-width:0}.hetd b{display:block;font-size:14.5px}.hetd small{display:block;font-size:12.5px;line-height:1.35;color:#6b5646}.hetd small i{font-style:normal;font-weight:700;color:#a5140b}\n.hetd .hetm{flex:none;padding:7px 12px;border-radius:99px;background:#f3e3cc;color:#4a2c1d;font-weight:600;font-size:12.5px}.hetd+.anhk{margin-top:8px!important}.het .anhk button{min-height:36px;padding:5px 12px}\n.het ul.hetl{max-height:44vh;overflow-y:auto;overscroll-behavior:contain;gap:5px}.het .hetl li{padding:5px 9px;border-left-width:8px;line-height:1.3}\n.hsdb .the{scroll-margin-top:calc(var(--dau,0px) + 10px);display:flex;flex-direction:column;justify-content:center;gap:8px;margin:0 0 28px;padding:10px 12px 12px;border:2px solid #d9b98c;border-radius:20px;background:#fffdf9;box-shadow:0 10px 26px #4a2c1d2e;text-align:center}\n"
+],
+[
+"ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};\n",
+"ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};ANH.hetmo=false;\n"
+],
+[
+"function hsdHetVe(ng){\n  var h=hsdHet(ng),ca=ANH.ca||shiftView(),l=h[ca],now=Date.now();\n  function gio(t){return anhHai(new Date(t).getHours())+':'+anhHai(new Date(t).getMinutes())}\n  return '<div class=\"het\"><h3>⏰ Tem hết hạn trong ca</h3><div class=\"anhk\">'+[['am','Ca sáng'],['list','Ca tối']].map(function(x){return '<button type=\"button\" data-ca=\"'+x[0]+'\" class=\"'+(ca===x[0]?'on':'')+'\" aria-pressed=\"'+(ca===x[0])+'\">'+x[1]+' ('+h[x[0]].length+')</button>'}).join('')+'</div>'+\n    (l.length?'<ul>'+l.map(function(v){\n",
+"// Mặc định thu gọn còn một dòng. Mở rộng thì danh sách nằm trong khung cuộn riêng nên không dài quá màn hình. mo=true: luôn mở (báo cáo cả tháng đã có nút riêng)\nfunction hsdHetVe(ng,mo){\n  var h=hsdHet(ng),ca=ANH.ca||shiftView(),l=h[ca],now=Date.now(),ra=mo||ANH.hetmo,q=h.am.concat(h.list).filter(function(v){return v.s==='Đang dùng'&&now>v.ex}).length;\n  function gio(t){return anhHai(new Date(t).getHours())+':'+anhHai(new Date(t).getMinutes())}\n  var r='<div class=\"het\">'+(mo?'':'<button type=\"button\" class=\"hetd\" data-hetmo=\"1\" aria-expanded=\"'+!!ra+'\"><span><b>⏰ Tem hết hạn trong ca</b><small>Sáng '+h.am.length+' · Tối '+h.list.length+(q?' · <i>'+q+' quá hạn chưa huỷ</i>':'')+'</small></span><span class=\"hetm\">'+(ra?'Thu gọn ▴':'Mở rộng ▾')+'</span></button>');\n  if(!ra)return r+'</div>';\n  Promise.resolve().then(function(){var u=document.querySelector('.hetl');if(u&&u.dataset.k===ANH.hetk)u.scrollTop=ANH.hety||0});\n  return r+'<div class=\"anhk\">'+[['am','Ca sáng'],['list','Ca tối']].map(function(x){return '<button type=\"button\" data-ca=\"'+x[0]+'\" class=\"'+(ca===x[0]?'on':'')+'\" aria-pressed=\"'+(ca===x[0])+'\">'+x[1]+' ('+h[x[0]].length+')</button>'}).join('')+'</div>'+\n    (l.length?'<ul class=\"hetl\" data-k=\"'+ng+ca+anhE(ANH.khu)+'\">'+l.map(function(v){\n"
+],
+[
+"}\nfunction anhBCHSD(){\n",
+"}\n// app vẽ lại 30 giây một lần, giữ nguyên chỗ đang cuộn trong danh sách\ndocument.addEventListener('scroll',function(e){var u=e.target;if(u.classList&&u.classList.contains('hetl')&&u.isConnected){ANH.hetk=u.dataset.k;ANH.hety=u.scrollTop}},true);\nfunction anhBCHSD(){\n"
+],
+[
+"        (ne?'<button type=\"button\" data-mohet=\"'+d+'\" aria-expanded=\"'+!!ANH.mohet[d]+'\">⏰ Hết hạn trong ca: sáng '+e.am.length+', tối '+e.list.length+' '+(ANH.mohet[d]?'▴':'▾')+'</button>'+(ANH.mohet[d]?hsdHetVe(d):''):'')+nhom(l,'h4')+'</div>';\n",
+"        (ne?'<button type=\"button\" data-mohet=\"'+d+'\" aria-expanded=\"'+!!ANH.mohet[d]+'\">⏰ Hết hạn trong ca: sáng '+e.am.length+', tối '+e.list.length+' '+(ANH.mohet[d]?'▴':'▾')+'</button>'+(ANH.mohet[d]?hsdHetVe(d,true):''):'')+nhom(l,'h4')+'</div>';\n"
+],
+[
+"  var b=e.target.closest&&e.target.closest('[data-kieu],[data-thg],[data-ca],[data-mohet],[data-them],[data-taithang],[data-chon]');if(!b||b.disabled)return;\n",
+"  var b=e.target.closest&&e.target.closest('[data-kieu],[data-thg],[data-ca],[data-hetmo],[data-mohet],[data-them],[data-taithang],[data-chon]');if(!b||b.disabled)return;\n"
+],
+[
+"  else if(s.ca)ANH.ca=s.ca;\n  else if(s.mohet)ANH.mohet[s.mohet]=!ANH.mohet[s.mohet];\n",
+"  else if(s.ca)ANH.ca=s.ca;\n  else if(s.hetmo)ANH.hetmo=!ANH.hetmo;\n  else if(s.mohet)ANH.mohet[s.mohet]=!ANH.mohet[s.mohet];\n"
+]
+]
+}

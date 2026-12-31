@@ -127,7 +127,7 @@ function hsdVua(){
   l.forEach(function(c,i){c.style.setProperty('--ph',Math.floor(d[i])+'px');c.style.minHeight=H+'px'});
 }
 addEventListener('resize',hsdVua);
-ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};
+ANH.khu='';ANH.kieu='ngay';ANH.thang='';ANH.th={};ANH.so=40;ANH.mohet={};ANH.hetmo=false;
 var THU=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
 function hsdNgay(ng){var d=ng.split('-');return new Date(+d[0],d[1]-1,+d[2])}
 // Cả tháng tải một lần rồi chia ra từng ngày, dùng chung kho với cách xem theo ngày
@@ -157,15 +157,21 @@ function hsdHet(ng){
   }).filter(function(v){return v.ex>=dau&&v.ex<cuoi&&(!ANH.khu||v.k===ANH.khu)}).sort(function(a,b){return a.ex-b.ex});
   return {am:l.filter(function(v){return v.ex<giua}),list:l.filter(function(v){return v.ex>=giua})};
 }
-function hsdHetVe(ng){
-  var h=hsdHet(ng),ca=ANH.ca||shiftView(),l=h[ca],now=Date.now();
+// Mặc định thu gọn còn một dòng. Mở rộng thì danh sách nằm trong khung cuộn riêng nên không dài quá màn hình. mo=true: luôn mở (báo cáo cả tháng đã có nút riêng)
+function hsdHetVe(ng,mo){
+  var h=hsdHet(ng),ca=ANH.ca||shiftView(),l=h[ca],now=Date.now(),ra=mo||ANH.hetmo,q=h.am.concat(h.list).filter(function(v){return v.s==='Đang dùng'&&now>v.ex}).length;
   function gio(t){return anhHai(new Date(t).getHours())+':'+anhHai(new Date(t).getMinutes())}
-  return '<div class="het"><h3>⏰ Tem hết hạn trong ca</h3><div class="anhk">'+[['am','Ca sáng'],['list','Ca tối']].map(function(x){return '<button type="button" data-ca="'+x[0]+'" class="'+(ca===x[0]?'on':'')+'" aria-pressed="'+(ca===x[0])+'">'+x[1]+' ('+h[x[0]].length+')</button>'}).join('')+'</div>'+
-    (l.length?'<ul>'+l.map(function(v){
+  var r='<div class="het">'+(mo?'':'<button type="button" class="hetd" data-hetmo="1" aria-expanded="'+!!ra+'"><span><b>⏰ Tem hết hạn trong ca</b><small>Sáng '+h.am.length+' · Tối '+h.list.length+(q?' · <i>'+q+' quá hạn chưa huỷ</i>':'')+'</small></span><span class="hetm">'+(ra?'Thu gọn ▴':'Mở rộng ▾')+'</span></button>');
+  if(!ra)return r+'</div>';
+  Promise.resolve().then(function(){var u=document.querySelector('.hetl');if(u&&u.dataset.k===ANH.hetk)u.scrollTop=ANH.hety||0});
+  return r+'<div class="anhk">'+[['am','Ca sáng'],['list','Ca tối']].map(function(x){return '<button type="button" data-ca="'+x[0]+'" class="'+(ca===x[0]?'on':'')+'" aria-pressed="'+(ca===x[0])+'">'+x[1]+' ('+h[x[0]].length+')</button>'}).join('')+'</div>'+
+    (l.length?'<ul class="hetl" data-k="'+ng+ca+anhE(ANH.khu)+'">'+l.map(function(v){
       var qua=now>v.ex,mo=v.s==='Đang dùng',c=C[new Date(v.ex).getDay()],xau=mo?qua:v.s==='Đã dùng hết'&&v.d>v.ex;
       var tt=mo?(qua?'Quá hạn, chưa huỷ':left(v.ex)):v.s+(v.d?' lúc '+gio(v.d):'')+(xau?', sau hạn':'');
       return '<li style="--c:'+c[1]+'"><b>'+anhE(v.t)+'</b><span>'+anhE(v.k)+' · hạn '+gio(v.ex)+'</span><em class="'+(xau?'xem':mo?'mat':'ok')+'">'+anhE(tt)+'</em></li>'}).join('')+'</ul>':'<p class="anhp">Không có tem nào hết hạn trong ca này.</p>')+'</div>';
 }
+// app vẽ lại 30 giây một lần, giữ nguyên chỗ đang cuộn trong danh sách
+document.addEventListener('scroll',function(e){var u=e.target;if(u.classList&&u.classList.contains('hetl')&&u.isConnected){ANH.hetk=u.dataset.k;ANH.hety=u.scrollTop}},true);
 function anhBCHSD(){
   var nay=anhNay(),thang=ANH.kieu==='thang',ng=ANH.ngay=ANH.ngay||nay,th=ANH.thang=ANH.thang||nay.slice(0,7),goc=thang?ANH.th[th]||{}:ANH.bc[ng]||{};
   setTimeout(function(){if(thang)hsdTaiThang(th);else anhTaiNgay(ng)},0);
@@ -210,7 +216,7 @@ function anhBCHSD(){
       if(co&&dem+l.length>ANH.so){con++;dem=1e9;return}
       dem+=l.length;co=1;
       h+='<div class="ngayt" data-ng="'+d+'"><h3 class="ngh">'+THU[hsdNgay(d).getDay()]+', '+d.slice(8)+'/'+d.slice(5,7)+(l.length?' · '+l.length+' tem':'')+'</h3>'+
-        (ne?'<button type="button" data-mohet="'+d+'" aria-expanded="'+!!ANH.mohet[d]+'">⏰ Hết hạn trong ca: sáng '+e.am.length+', tối '+e.list.length+' '+(ANH.mohet[d]?'▴':'▾')+'</button>'+(ANH.mohet[d]?hsdHetVe(d):''):'')+nhom(l,'h4')+'</div>';
+        (ne?'<button type="button" data-mohet="'+d+'" aria-expanded="'+!!ANH.mohet[d]+'">⏰ Hết hạn trong ca: sáng '+e.am.length+', tối '+e.list.length+' '+(ANH.mohet[d]?'▴':'▾')+'</button>'+(ANH.mohet[d]?hsdHetVe(d,true):''):'')+nhom(l,'h4')+'</div>';
     });
     if(con)h+='<p><button type="button" data-them="1">Xem tiếp '+con+' ngày trước đó</button></p>';
     if(!co)h+='<p class="anhp">Tháng này không có tem nào trong nhóm này.</p>';
@@ -223,12 +229,13 @@ function hsdDoiThang(t){if(/^\d{4}-\d\d$/.test(t)&&t<=anhNay().slice(0,7)){ANH.t
 document.addEventListener('click',function(e){var n=e.target.closest&&e.target.closest('[data-ng]');if(n)ANH.ngay=n.dataset.ng},true);
 document.addEventListener('change',function(e){if(e.target.classList&&e.target.classList.contains('anh-ngay-thang')){var v=e.target.value;e.target.blur();hsdDoiThang(v)}});
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-kieu],[data-thg],[data-ca],[data-mohet],[data-them],[data-taithang],[data-chon]');if(!b||b.disabled)return;
+  var b=e.target.closest&&e.target.closest('[data-kieu],[data-thg],[data-ca],[data-hetmo],[data-mohet],[data-them],[data-taithang],[data-chon]');if(!b||b.disabled)return;
   var s=b.dataset;
   if(s.kieu){if(s.kieu===ANH.kieu)return;ANH.kieu=s.kieu;ANH.loc=s.kieu==='thang'?'co':'all';ANH.so=40;if(s.kieu==='thang')ANH.thang=(ANH.ngay||anhNay()).slice(0,7)}
   else if(s.thg){var d=ANH.thang.split('-');return hsdDoiThang(s.thg==='0'?anhNay().slice(0,7):anhIso(new Date(+d[0],d[1]-1+ +s.thg,1)).slice(0,7))}
   else if(s.chon)ANH.chon[s.ma]=+s.chon;
   else if(s.ca)ANH.ca=s.ca;
+  else if(s.hetmo)ANH.hetmo=!ANH.hetmo;
   else if(s.mohet)ANH.mohet[s.mohet]=!ANH.mohet[s.mohet];
   else if(s.them)ANH.so+=40;
   else return hsdTaiThang(ANH.thang,true);
