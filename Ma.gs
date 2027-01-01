@@ -39,6 +39,7 @@ function doPost(e) {
   try {
     const r = JSON.parse(e.postData.contents);
     if (r.type === 'moi') { don_(); out = moi_(Number(r.tu) || 0); }
+    else if (r.type === 'ds') out = { ok: true, ds: ds(/^[a-f0-9]{24}$/.test(r.may) ? r.may : '') };
     else if (r.type === 'khoa') out = { ok: true, khoa: b64u_(tbKhoa_().pub) };
     else if (r.type === 'dangky') out = tbDangKy_(r.sub);
     else if (r.type === 'bunhin') out = buNhin_(r);
@@ -69,9 +70,8 @@ const conHan_ = x => !(x.luc < Date.now() - HAN);
 const yk_ = () => dong_('yk').map(r => ({ ma: String(r[0]), luc: new Date(r[1]).getTime(), chu: String(r[2]), bc: r[3] ? String(r[3]).split('\n') : [], dong: !!r[4], kieu: String(r[5] || ''), anh: Number(r[6]) || 0, tag: tagDs_(r[7] || '') })).filter(conHan_);
 const bl_ = () => dong_('bl').map(r => ({ ma: String(r[0]), yk: String(r[1]), luc: new Date(r[2]).getTime(), ten: String(r[3]), chu: String(r[4]), kieu: String(r[5] || ''), anh: Number(r[6]) || 0, tag: tagDs_(r[7] || ''), tra: String(r[8] || '') })).filter(conHan_);
 
-// Danh sách cho giao diện, mới nhất trước
+// Danh sách cho giao diện, mới nhất trước. Không dọn bài quá hạn ở đây để trả lời nhanh: trang chủ hỏi tin mới (moi) mỗi lần mở app, lúc đó mới dọn
 function ds(may) {
-  don_();
   const theo = {}, bi = may ? biMat_() : '', cx = nhom_('cx'), bc = nhom_('bc');
   bl_().forEach(b => (theo[b.yk] = theo[b.yk] || []).push(b));
   // Chỉ băm khi mục đó đã có người chọn, để danh sách dài vẫn nhanh
