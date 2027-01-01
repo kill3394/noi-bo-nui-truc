@@ -234,7 +234,7 @@ function chiaN_(t, a, h) {
   return kq.map((v, i) => mo[i] ? con * w[i] / s : v);
 }
 function ban_(dm) {
-  const dl = dinhLuong_(), ra = {}, mon = {}, kho = {}, moc = [...new Set(Object.values(dl.cu).flatMap(q => Object.keys(q)))].sort();
+  const dl = dinhLuong_(), ra = {}, mon = {}, tenM = {}, kho = {}, moc = [...new Set(Object.values(dl.cu).flatMap(q => Object.keys(q)))].sort();
   // Công thức của ngày n: { ct: {món: [[NVL, lượng]]}, co: NVL có định lượng, co2, nh: cốc theo cỡ }
   const ky = n => {
     const d = moc.find(k => k >= n) || ''; if (kho[d]) return kho[d];
@@ -245,7 +245,7 @@ function ban_(dm) {
     return kho[d] = { ct, co, co2, nh };
   };
   const chon = (s, n) => { let c = [], d = ''; ky(n).nh[s].forEach(x => x.cs.forEach(k => { if (k > n || k < d) return; if (k > d) { c = []; d = k; } if (c.length < 2) c.push(x.ma); })); return c; }; // hai cốc cùng một ngày chọn là hôm dùng lẫn
-  bang_('sale', DOC.sale).ds.forEach(r => { const n = khoaN_(r.ngay); if (!n) return; const d = mon[n] = mon[n] || {}, m = String(r.mon).trim(); d[m] = (d[m] || 0) + so_(r.sl); });
+  bang_('sale', DOC.sale).ds.forEach(r => { const n = khoaN_(r.ngay); if (!n) return; const d = mon[n] = mon[n] || {}, m = String(r.mon).trim(); d[m] = (d[m] || 0) + so_(r.sl); tenM[m] = String(r.ten); });
   const nl = nhomLan_(), nhomN = {}, nhom = n => nhomN[n] = nhomN[n] || nhomNgay_(nl, n).map(k => ({ ...k, ds: k.ds.filter(y => dm.m[y.ma] && !coOz_(dm.m[y.ma])) })).filter(k => k.ds.some(y => y.dung));
   Object.keys(mon).forEach(n => { const d = ra[n] = {}, { ct, co2 } = ky(n), tv = {}; nhom(n).forEach(k => k.ds.forEach(y => { tv[y.ma] = { k: '#@' + k.ten, hs: y.hs }; })); Object.keys(mon[n]).forEach(m => { const gl = {}; (ct[m] || []).forEach(q => {
     // NVL trong nhóm dùng lẫn: nhiều NVL cùng ghi định lượng cho một món thì lấy mức cao nhất, không cộng, vì mỗi phần chỉ dùng một loại
@@ -261,6 +261,15 @@ function ban_(dm) {
     return kq; };
   f.tongN = (k, n) => ra[n] && k.ds.some(y => ky(n).co[y.ma]) ? Number((ra[n]['#@' + k.ten] || 0).toPrecision(10)) : null;
   f.nhom = n => nhom(n).map(k => ({ ten: k.ten, tu: k.tu, tong: f.tongN(k, n), co: k.ds.some(y => ky(n).co[y.ma]), ds: k.ds.map(y => ({ ma: y.ma, ten: dm.m[y.ma].ten, hs: y.hs, chon: y.dung })) }));
+  // Cho Đặt hàng: số món bán từng ngày, và định lượng từng món theo cốc, nhóm dùng lẫn đang chọn ở ngày n (dùng nhiều loại thì chia đều)
+  f.mon = mon; f.ten = tenM;
+  f.dl = n => { const { ct, co2 } = ky(n), tv = {}, kq = {}; nhom(n).forEach(k => k.ds.forEach(y => { tv[y.ma] = { k, hs: y.hs }; }));
+    Object.keys(ct).forEach(m => { const o = {}, gl = {}, nh = {}; ct[m].forEach(q => {
+      const v = tv[q[0]]; if (v) { const z = gl[v.k.ten] = gl[v.k.ten] || {}; nh[v.k.ten] = v.k; z[q[0]] = (z[q[0]] || 0) + q[1] * v.hs; return; }
+      const s = co2[q[0]], c = s ? chon(s, n) : [], l = c.length ? c : [q[0]]; l.forEach(a => { o[a] = (o[a] || 0) + q[1] / l.length; }); });
+      Object.keys(gl).forEach(k => { const l = nh[k].ds.filter(y => y.dung), v = Math.max(...Object.values(gl[k])); l.forEach(y => { o[y.ma] = (o[y.ma] || 0) + v / l.length / y.hs; }); });
+      kq[m] = o; });
+    return kq; };
   return f;
 }
 
@@ -315,6 +324,83 @@ function gomTon_(dm, dong, ngay) {
 }
 
 const gomHuy_ = (dm, dong, nay) => [lui_(nay, 1), nay].reduce((a, k) => a.concat(dm.ds.filter(x => so_(x.tt) > 0 && dong[k] && canHuy_(x, dong[k], k, dm.ban.hai(x.ma, k))).map(x => ({ ngay: k, ma: x.ma, lech: dong[k][x.ma].lech }))), []);
+
+// ---------- Đặt hàng ----------
+// Công thức, định lượng BOOM, MOQ, số ngày, lịch đặt đọc thẳng từ file NT_Đặt Hàng nên file đó đổi thì app đổi theo (chậm nhất 10 phút). App không ghi gì vào file đó.
+// Tồn lấy ở TỒN HÀNG, số món bán ở Item Sale; ngày nào Item Sale chưa có mà tab UPLOAD DATA có đủ cả ngày thì lấy ở đó.
+// MOQ, số ngày, % backup sửa trong app và số hàng đang về nằm ở tab CÀI ĐẶT ĐẶT HÀNG của file này
+const DAT_FILE = '__DAT__', BACKUP = '% BACKUP';
+TAB.dat = ['CÀI ĐẶT ĐẶT HÀNG', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', moq: 'MOQ', ngay: 'SỐ NGÀY CẦN SỬ DỤNG', ve: 'ĐANG VỀ', luc: 'NGÀY GHI ĐANG VỀ' }];
+function nguonDat_() {
+  const cache = CacheService.getScriptCache(), c = cache.get('nguondat'); if (c) return JSON.parse(c);
+  const ss = SpreadsheetApp.openById(DAT_FILE), doc = (ten, r, cot, rong) => { const s = ss.getSheetByName(ten); if (!s) throw new Error('File đặt hàng thiếu tab "' + ten + '"'); const n = s.getLastRow() - r + 1; return n > 0 ? s.getRange(r, cot, n, rong).getValues() : []; }, ma = v => String(v == null ? '' : v).trim();
+  const dh = ss.getSheetByName('ĐẶT HÀNG'), ds = doc('ĐẶT HÀNG', 5, 1, 13).filter(r => /^[A-Z]{2,}\d+$/.test(ma(r[0]))).map(r => [ma(r[0]), ma(r[1]), ma(r[2]), so_(r[3]), so_(r[5]), coSo_(r[9]) ? r[9] : null, ma(r[12])]);
+  const boom = {}, ten = {}; doc('BOOM', 4, 2, 6).forEach(r => { const m = ma(r[0]), a = ma(r[2]); if (!m || !a || !so_(r[5])) return; const q = boom[a] = boom[a] || {}; q[m] = Number(((q[m] || 0) + r[5]).toPrecision(8)); ten[m] = ma(r[1]); });
+  const l = ss.getSheetByName('LỊCH ĐẶT HÀNG').getRange(1, 1, 12, 12).getValues(), lich = l.slice(4).filter(r => ma(r[1]) && ma(r[3])).map(r => [ma(r[1]), String(r[3]).trim()]), them = { ngay: [l[0][9], l[0][10]].filter(coSo_), chu: ma(l[4][10]) };
+  const up = {}, us = ss.getSheetByName('UPLOAD DATA'), cua = {}; if (us && /23:59/.test(String(us.getRange(1, 1).getValue()))) doc('UPLOAD DATA', 3, 1, 7).forEach(r => { const n = khoaN_(r[0]), m = ma(r[2]); if (!n || !m) return; cua[sach_(r[1])] = 1; const q = up[n] = up[n] || {}; q[m] = (q[m] || 0) + so_(r[6]); });
+  const kq = { ds, boom, ten, lich, them, up, cua: Object.keys(cua), backup: so_(dh.getRange(1, 7).getValue()) || 1.2 }, j = JSON.stringify(kq);
+  if (j.length < 95000) cache.put('nguondat', j, 600);
+  return kq;
+}
+function caiDatDat_() { const m = {}; if (SpreadsheetApp.getActive().getSheetByName(TAB.dat[0])) bang_('dat').ds.forEach(r => { m[String(r.ma).trim()] = r; }); return m; }
+// Trả số liệu thô, trang tự tính: đổi ngày lấy trung bình hay % backup thì bảng đổi ngay
+function datHang(ngay) {
+  const nay = homNay_(), n = String(ngay) > nay ? nay : hopNgay_(ngay), g = nguonDat_(), cd = caiDatDat_(), dm = dm_(), ton = bang_('ton', DOC.ton), dong = chuoi_(dm, ton, bang_('data', DOC.data), lui_(nay, LUI), nay), ban = dm.ban, dl = ban.dl(n), tu = lui_(n, 34);
+  const s0 = SpreadsheetApp.getActive().getSheetByName(TAB.sale[0]), cua = sach_(s0.getRange(3, 2).getValue()), sale = {}, lay = (k, q) => { sale[k] = {}; Object.keys(q).forEach(m => { if (q[m]) sale[k][m] = r3_(q[m]); }); };
+  Object.keys(ban.mon).forEach(k => { if (k >= tu && k <= n) lay(k, ban.mon[k]); });
+  const uploadN = []; if (g.cua.length === 1 && g.cua[0] === cua) Object.keys(g.up).forEach(k => { if (k >= tu && k <= n && !sale[k]) { lay(k, g.up[k]); uploadN.push(k); } });
+  const app = {}; Object.keys(dl).forEach(m => Object.keys(dl[m]).forEach(a => { if (dl[m][a]) (app[a] = app[a] || {})[m] = Number(dl[m][a].toPrecision(8)); }));
+  const ngayT = Object.keys(dong).filter(k => k > MOC && k <= n).sort(), mon = {};
+  const ds = g.ds.map(([ma, ten, dvt, moq, so, sdtb, ncc]) => {
+    const x = dm.m[ma], c = cd[ma] || {}, o = { ma, ten, dvt: x ? x.dvt : dvt, ncc: ncc || (x ? x.nhom : ''), moq: moq || 1, ngay: so, ton: null, sd: null, sdN: '', tb: sdtb, tbN: 0, ve: 0, boom: g.boom[ma] || {}, app: app[ma] || {} };
+    if (coSo_(c.moq)) { o.moq = c.moq; o.sm = 1; } if (coSo_(c.ngay)) { o.ngay = c.ngay; o.sn = 1; }
+    if (x) {
+      const y = dong[n][ma], dung = [], v = so_(c.ve), vn = khoaN_(c.luc); let da = 0;
+      o.ton = y.cuoi != null ? y.cuoi : y.dau == null ? null : r2_(y.dau + so_(y.ve) + y.p.nhap - y.p.xuat - y.p.huy); o.dem = y.cuoi != null;
+      ngayT.forEach(k => { const z = dong[k][ma]; if (vn && k > vn) da += so_(z.ve); if (z.khoa || z.dem == null || z.dau == null) return; const q = r2_(z.dau + so_(z.ve) + z.p.nhap - z.p.xuat - z.p.huy - z.dem); dung.push(q); o.sd = q; o.sdN = k; });
+      if (dung.length >= 7 || (dung.length && o.tb == null)) { o.tb = Math.round(dung.reduce((a, b) => a + b, 0) / dung.length * 10) / 10; o.tbN = dung.length; }
+      if (v && vn && vn <= n) o.ve = Math.max(0, r2_(v - da)); // hàng về sau ngày ghi, nhập ở cột Nhập của Tồn kho, thì tự trừ
+    }
+    Object.keys(o.boom).concat(Object.keys(o.app)).forEach(m => { mon[m] = ban.ten[m] || g.ten[m] || (dm.m[m] || {}).ten || m; });
+    return o;
+  });
+  return { ngay: String(ngay), tonN: n, backup: cd[BACKUP] && coSo_(cd[BACKUP].moq) ? cd[BACKUP].moq : g.backup, ds, mon, sale, upload: uploadN, lich: g.lich, them: g.them };
+}
+// Bù nhìn sửa MOQ, số ngày, % backup; ai cũng ghi được hàng đang về. Để trống là bỏ số sửa, quay về số của file đặt hàng
+function luuDat(o, the) {
+  const ma = String(o && o.ma), k = String(o.k), v = o.v === '' || o.v == null ? '' : Number(o.v), ngay = hopNgay_(String(o.ngay) > homNay_() ? '' : o.ngay);
+  if (['moq', 'ngay', 've'].indexOf(k) < 0) throw new Error('Cột này không sửa được');
+  if (k !== 've' && !buNhin_(the)) throw new Error('Chỉ Bù nhìn sửa được MOQ, số ngày, % backup');
+  if (v !== '' && !(v >= 0 && v <= 100000) || (v === 0 && k !== 've')) throw new Error('Số chưa đúng');
+  const x = nguonDat_().ds.find(r => r[0] === ma); if (ma !== BACKUP && !x) throw new Error('Mã hàng không có trong bảng đặt hàng');
+  khoaMay_(() => {
+    const ss = SpreadsheetApp.getActive();
+    if (!ss.getSheetByName(TAB.dat[0])) { const s = ss.insertSheet(TAB.dat[0], ss.getNumSheets()), h = Object.values(TAB.dat[2]); s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#6b7280').setFontColor('#ffffff'); s.setFrozenRows(1); s.getRange(2, 6, 900, 1).setNumberFormat('dd/mm/yyyy'); }
+    const b = bang_('dat'), r = b.ds.find(y => String(y.ma).trim() === ma) || { _r: b.cuoi + 1, ma, ten: x ? x[1] : 'Áp dụng cho mọi NVL', moq: '', ngay: '', ve: '', luc: '' };
+    r[k] = v === '' ? '' : r3_(v); if (k === 've') r.luc = v ? ngay_(ngay) : '';
+    ghi_(b, [r], Object.keys(TAB.dat[2]));
+  });
+  return datHang(o.ngay);
+}
+// Nhập báo cáo FABI B04 (xuất theo ngày) vào Item Sale, đúng 11 cột của mẫu. Ngày nào đã có thì thay bằng số mới. dong: [['yyyy-MM-dd', cửa hàng, mã, tên, nhóm, loại, đã bán, đvt, giảm giá, net, gross]]
+const COT_SALE = ['Ngày', 'Cửa hàng', 'Mã món', 'Tên món', 'Nhóm món', 'Loại món', 'Đã bán', 'Đơn vị tính', 'Giảm giá', 'Doanh thu (net)', 'Doanh thu (gross)'];
+function luuSale(dong, the) {
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn nhập được báo cáo bán hàng');
+  if (!Array.isArray(dong) || !dong.length || dong.length > 8000) throw new Error('Báo cáo không có dòng nào');
+  const nay = homNay_(), co = {}, chu = v => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/^[=+]+/, '').trim().slice(0, 200);
+  return khoaMay_(() => {
+    const s = SpreadsheetApp.getActive().getSheetByName(TAB.sale[0]), h = s.getRange(2, 1, 1, 11).getValues()[0].map(sach_), cua = sach_(s.getRange(3, 2).getValue());
+    if (COT_SALE.some((c, i) => h[i] !== sach_(c))) throw new Error('Cột của tab Item Sale đã đổi, không khớp mẫu FABI');
+    const moi = dong.map(r => { const n = String(r[0]); if (!/^\d{4}-\d\d-\d\d$/.test(n) || isNaN(Date.parse(n)) || n > khoaN_(new Date())) throw new Error('Ngày trong báo cáo chưa đúng: ' + chu_(n, 20)); if (cua && sach_(r[1]) !== cua) throw new Error('Báo cáo của cửa hàng khác: ' + chu_(r[1], 60)); if (!coSo_(r[6])) throw new Error('Số đã bán chưa đúng: ' + chu_(r[3], 60)); co[n] = 1; return [ngay_(n)].concat([1, 2, 3, 4, 5].map(i => chu(r[i])), [r[6], chu(r[7])], [8, 9, 10].map(i => so_(r[i]))); });
+    let b = bang_('sale'); const cu = b.ds.filter(r => co[khoaN_(r.ngay)]).map(r => r._r).sort((x, y) => y - x);
+    for (let i = 0; i < cu.length;) { let j = i; while (j + 1 < cu.length && cu[j + 1] === cu[j] - 1) j++; s.deleteRows(cu[j], j - i + 1); i = j + 1; } // xóa từng khối liền nhau, từ dưới lên
+    b = bang_('sale'); const d = b.cuoi + 1, can = d + moi.length - 1; if (can > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), can - s.getMaxRows());
+    s.getRange(d, 1, moi.length, 11).setValues(moi); s.getRange(d, 1, moi.length, 1).setNumberFormat('d/m/yyyy'); s.getRange(d, 9, moi.length, 3).setNumberFormat('#,##0 ₫');
+    CacheService.getScriptCache().remove('dongbo'); SpreadsheetApp.flush();
+    const ds = Object.keys(co).sort(), dau = lui_(nay, LUI); if (ds[ds.length - 1] >= dau) noiLai_(dm_(), bang_('data', DOC.data), ds[0] > dau ? ds[0] : dau);
+    return { ngay: ds, dong: moi.length, thay: cu.length };
+  });
+}
 
 // ---------- Trang gọi ----------
 function tai(ngay) {
