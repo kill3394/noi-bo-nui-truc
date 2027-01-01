@@ -34,6 +34,7 @@ function conKiem_(id, lc) {
   const ng = m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3] + +m[4])).toISOString().slice(0, 10) : conNay_();
   Object.keys(notes).forEach(key => {
     if (id.indexOf('_' + conHs_(key) + '_') < 0) return;
+    if (/^\s*(tích|check|kiểm tra)\s*(date|hsd)/i.test(key.split('|').pop().normalize('NFC'))) return; // tích date làm bên app HSD, không cần ảnh
     const can = con_(notes[key]).filter(c => c.tu <= ng);
     if (!can.length) return;
     const anh = lc._a || (lc._a = conAnh_());

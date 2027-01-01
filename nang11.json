@@ -1,0 +1,46 @@
+{
+"html": [
+[
+"function anhCL(x){\n  if(!x.has)return '';\n  var ng=anhNgCL(x),co=conCua(x).length;\n",
+"function anhCL(x){\n  if(!x.has)return '';\n  var ng=anhNgCL(x),co=conCua(x).length;\n  if(laDate(x.it))return (ANH.ds[x.k]||[]).length?anhNut(x.k,x.it,x.a,ng,true):'';\n"
+],
+[
+"function conTinh(x){x.thieu=!x.has||lk(x.d)?0:",
+"/* Việc tích date làm bên app HSD: không cần ảnh, có nút mở thẳng app HSD */\nvar HSDL='https://script.google.com/macros/s/AKfycbzGTxJW3kd-Y_nOGbSeKUs8-e4NmhNjui-AxvyWupctEVTe4g3jQum8uSRzf-2ihQujTw/exec',CHA='';\nfunction laDate(t){return /^\\s*(tích|check|kiểm tra)\\s*(date|hsd)/i.test(String(t).normalize('NFC'))}\nfunction dateH(x){\n  return '<div class=\"dat\"><a class=\"dath\" href=\"'+HSDL+'\" target=\"_blank\" rel=\"noopener\" data-hsd=\"1\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg>Mở app HSD</a>'+\n    (S.ui==='m'&&x.has?'<button class=\"st'+(x.ok?' on':'')+'\" data-k=\"'+anhE(x.k)+'\" aria-pressed=\"'+x.ok+'\"'+(lk(x.d)?' disabled':'')+'>'+(x.ok?'✓ Hoàn thành':'Bấm khi đã tích xong')+'</button>':'')+\n    '<small>Mở app HSD không tự tính hoàn thành. Tích date xong thì '+(S.ui==='m'?'quay lại đây bấm nút màu xanh lá':'quay lại đây bấm nút ở cột Tiến độ')+'.</small></div>';\n}\naddEventListener('message',function(e){if(e.source===top&&['https://so2nuitruc.github.io','https://kill3394.github.io'].indexOf(e.origin)>=0&&e.data&&e.data.nt==='ai')CHA=e.origin});\ndocument.addEventListener('click',async function(e){\n  var a=e.target.closest&&e.target.closest('[data-hsd]');if(!a||!CHA)return; /* mở riêng ngoài app tổng thì theo link, ra tab mới */\n  e.preventDefault();\n  /* rời trang thì mất phần chưa lưu, nên lưu trước rồi mới sang app HSD */\n  if(Object.keys(ANH.gui).length)return msg('Ảnh đang được lưu, đợi xong rồi mở app HSD nhé.');\n  for(var i=0;S.sv==='saving'&&i<100;i++)await new Promise(function(r){setTimeout(r,200)});\n  if(Object.keys(S.dr).length){await saveAll();if(Object.keys(S.dr).length)return}\n  top.postMessage({nt:'mo',app:'hsd'},CHA);\n  /* app tổng bản cũ chưa hiểu tin này thì mở lại app tổng ngay tại app HSD */\n  setTimeout(function(){top.location.href=CHA+'/noi-bo-nui-truc/?mo=hsd#thongbao'},1200);\n});\nfunction conTinh(x){x.thieu=!x.has||lk(x.d)||laDate(x.it)?0:"
+],
+[
+"var ds=conCua(x),key=x.a+'|'+x.it,ng=anhNgCL(x),bb=ds.filter(function(c){return c.bb}),",
+"var ds=conCua(x),key=x.a+'|'+x.it,ng=anhNgCL(x),dt=laDate(x.it),bb=ds.filter(function(c){return c.bb}),"
+],
+[
+"  if(!ds.length&&!S.own)return '';\n",
+"  if(!ds.length&&!S.own&&!dt)return '';\n"
+],
+[
+"if(ds.length)h+='<div class=\"conh\"><b>Checklist con</b><span class=\"'+(co===",
+"if(dt)h+='<div class=\"conh\"><b>'+(ds.length?'Checklist con':'Tích date')+'</b><span class=\"du\">Không cần ảnh</span></div>';\n  else if(ds.length)h+='<div class=\"conh\"><b>Checklist con</b><span class=\"'+(co==="
+],
+[
+"return '<div class=\"coni'+(c.co?' co':'')+'\"><i aria-hidden=\"true\">'+(c.co?'✓':i+1)",
+"if(dt)c.co=x.ok;\n    return '<div class=\"coni'+(c.co?' co':'')+'\"><i aria-hidden=\"true\">'+(c.co?'✓':i+1)"
+],
+[
+"(x.has&&ng<=anhNay()?anhNut(c.ma,x.it+': '+c.t,x.a,ng,anhKhoaCL(x),true):'')+'</div></div>'}).join('');\n",
+"(x.has&&ng<=anhNay()?anhNut(c.ma,x.it+': '+c.t,x.a,ng,dt||anhKhoaCL(x),true):'')+'</div></div>'}).join('');\n  if(dt)h+=dateH(x);\n"
+],
+[
+"    if(!con.length)l.push({m:x.k,t:x.it,k:x.a,p:p,s:s});\n",
+"    if(laDate(x.it)){ /* tích date không cần ảnh: chỉ hiện ở báo cáo khi có ảnh đã chụp từ trước */\n      var co=((ANH.bc[ng]||{}).anh||[]).map(function(y){return y.m});\n      if(co.indexOf(x.k)>=0)l.push({m:x.k,t:x.it,k:x.a,p:p,s:s});\n      con=con.filter(function(c){return co.indexOf(c.ma)>=0});\n    }else if(!con.length)l.push({m:x.k,t:x.it,k:x.a,p:p,s:s});\n"
+],
+[
+".con .anhd svg{width:17px;height:17px}",
+".con .anhd svg{width:17px;height:17px}\n.dat{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin-top:.5rem;padding-top:.625rem;border-top:1px solid #ead9c2}.dath{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1 1 130px;max-width:260px;min-height:44px;padding:6px 14px;border-radius:12px;background:#1f5f99;color:#fff;font-weight:700;text-decoration:none}.dath:hover{background:#174a78}.dath svg{width:18px;height:18px;flex:none}.dat .st{flex:1 1 150px;min-height:44px;white-space:normal;border:2px solid #55763f;color:#3f5a2c;background:#fffdf9;font-weight:700}.dat .st.on{background:#55763f;color:#fff}.dat small{flex:1 0 100%}"
+]
+],
+"gs": [
+[
+"    if (id.indexOf('_' + conHs_(key) + '_') < 0) return;\n",
+"    if (id.indexOf('_' + conHs_(key) + '_') < 0) return;\n    if (/^\\s*(tích|check|kiểm tra)\\s*(date|hsd)/i.test(key.split('|').pop().normalize('NFC'))) return; // tích date làm bên app HSD, không cần ảnh\n"
+]
+]
+}
