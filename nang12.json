@@ -1,0 +1,158 @@
+{
+ "hsd": [
+  [
+   "<link rel=\"stylesheet\" href=\"https://fonts",
+   "<link rel=\"stylesheet\" media=\"print\" onload=\"this.media='all'\" href=\"https://fonts"
+  ],
+  [
+   "if(ANHT.ban||document.hidden||",
+   "if(ANHT.ban||an()||"
+  ],
+  [
+   "if(moi.length&&!rs){",
+   "if(moi.length&&!rs&&!SC){"
+  ],
+  [
+   "function use(d){D=d;truocXong();",
+   "/* SC: đang hiện số lần trước cất trong máy, chờ số mới nên chỉ xem */\nvar SC=false;\nvar CAT=false; /* app tổng báo {nt:'cat'} khi cất sẵn trang này phía sau: không gọi máy chủ nữa */\nfunction an(){return document.hidden||CAT}\nfunction layD(){try{var o=JSON.parse(localStorage.getItem('hsdluu'));if(!o||Date.now()-o.luc>2592e5||!o.d.items.length)return;\n  if(new Date(o.luc).toDateString()!==new Date().toDateString()){o.d.checks={};o.d.none={}}D=o.d;SC=true;$('upd').textContent='Đang lấy số mới…'}catch(e){}}\nfunction catD(d){try{localStorage.setItem('hsdluu',JSON.stringify({luc:Date.now(),d:d}))}catch(e){}}\nwindow.addEventListener('click',function(e){\n  if(!SC)return;var b=e.target.closest&&e.target.closest('[data-a],[data-truoc],[data-chot],[data-anh=chup],[data-anh=lai]');if(!b||/^khanx?$/.test(b.dataset.a))return;\n  e.preventDefault();e.stopImmediatePropagation();$('msg').textContent='Đang lấy số mới, đợi một chút rồi bấm lại nhé.';\n},true);\nwindow.addEventListener('message',function(e){\n  if(e.source!==top||['https://so2nuitruc.github.io','https://kill3394.github.io'].indexOf(e.origin)<0||!e.data)return;\n  if(e.data.nt==='cat')CAT=true;\n  if(e.data.nt!=='ve0')return;\n  CAT=false;\n  if(!e.data.giu){rs=null;popOpen=false;asking=null;moving='';more={};seen={};noOnly=false;area='';$('q').value='';shift=view=shiftView();if(ANH.xem){ANH.xem=null;anhVeXem()}window.scrollTo(0,0)}\n  SC=true;ver='';$('upd').textContent='Đang lấy số mới…';render();load();\n});\nfunction use(d){D=d;SC=false;catD(d);truocXong();"
+  ],
+  [
+   "if(document.hidden)return next();",
+   "if(an())return next();"
+  ],
+  [
+   "function(){if(!document.hidden){if(shiftView()",
+   "function(){if(!an()){if(shiftView()"
+  ],
+  [
+   "}else{render();load();poll();setInterval(function(){if(!document.hidden)load()},300000)}",
+   "}else{layD();render();load();setTimeout(poll,2500);setInterval(function(){if(!an())load()},300000)}"
+  ]
+ ],
+ "hgs": [
+  [
+   "  const ms = v => new Date(v).getTime(), today = day_(new Date());",
+   "  const kl = 'dl' + day_(new Date()) + v, nho = cache.get(kl); // cùng số phiên bản thì trả lại số vừa đọc, khỏi mở bảng\n  if (nho) try { return JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(nho), 'application/x-gzip')).getDataAsString()); } catch (e) { console.error(e); }\n  const ms = v => new Date(v).getTime(), today = day_(new Date());"
+  ],
+  [
+   "check_().getDataRange().getDisplayValues().slice(1).slice(-600)",
+   "duoi_(check_(), 600)"
+  ],
+  [
+   "  return { v: v, mk: !!",
+   "  const kq = { v: v, mk: !!"
+  ],
+  [
+   "none: none, log: log };",
+   "none: none, log: log };\n  try { cache.put(kl, Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(kq))).getBytes()), 240); } catch (e) { console.error(e); }\n  return kq;"
+  ],
+  [
+   "function getData() {",
+   "// Chỉ đọc n dòng cuối của một tab\nfunction duoi_(s, n) {\n  const c = s.getLastRow(), d = Math.max(2, c - n + 1);\n  return c < 2 ? [] : s.getRange(d, 1, c - d + 1, s.getLastColumn()).getDisplayValues();\n}\nfunction getData() {"
+  ]
+ ],
+ "cl": [
+  [
+   "<link rel=\"stylesheet\" href=\"https://fonts",
+   "<link rel=\"stylesheet\" media=\"print\" onload=\"this.media='all'\" href=\"https://fonts"
+  ],
+  [
+   "if(ANHT.ban||document.hidden||",
+   "if(ANHT.ban||an()||"
+  ],
+  [
+   "if(b.ban||document.hidden||(!gap&&b.luc&&Date.now()-b.luc<6e4))",
+   "if(b.ban||an()||(!gap&&b.luc&&Date.now()-b.luc<6e4))"
+  ],
+  [
+   "setTimeout(function(){top.location.href=CHA+'/noi-bo-nui-truc/?mo=hsd#thongbao'},1200)",
+   "henMo=setTimeout(function(){top.location.href=CHA+'/noi-bo-nui-truc/?mo=hsd#thongbao'},1200)"
+  ],
+  [
+   "function anhTaiCL(){if(typeof S.tab==='number')",
+   "function anhTaiCL(){if(S.sync&&!SC&&typeof S.tab==='number')"
+  ],
+  [
+   "  const exN=S.res.reduce(",
+   "  $('dangmoi').hidden=!SC;\n  const exN=S.res.reduce("
+  ],
+  [
+   "<div id=\"sum\"></div>",
+   "<div class=\"mut\" id=\"dangmoi\" role=\"status\" hidden>⏳ Đang lấy số mới…</div><div id=\"sum\"></div>"
+  ],
+  [
+   "let busy=false,again=false,lastW='';",
+   "let busy=false,again=false,LST=null,TKL=null,henPoll=0;\nconst pollSom=()=>{clearTimeout(henPoll);henPoll=setTimeout(()=>poll(true),0)}; /* nhiều chỗ cùng cần số thì gọi một lần */\nfunction giao(s,st){\n  let j,pl;\n  if(s.kind==='doc'){const d=s.name==='plan/cur'?st.cur:st.over;pl={exists:!!d,data:()=>d};j=JSON.stringify(d||null)}\n  else{\n    const all=st[s.name]||{};if(!(s.w in all))return;\n    const m=all[s.w];pl={docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))};j=JSON.stringify(m);\n  }\n  if(j!==s.last){s.last=j;s.cb(pl)}\n}\n/* Đăng ký nhận số: đã có sẵn thì đưa luôn, chưa có mới hỏi máy chủ */\nfunction them(s){\n  subs.push(s);\n  if(LST&&(s.kind==='doc'||s.w in(LST[s.name]||{})))queueMicrotask(()=>{if(subs.includes(s))try{giao(s,LST)}catch(e){LST=null;ver=-1;poll(true)}});\n  else pollSom();\n}\nfunction chung(st){\n  const nt=st.notes||{};if(JSON.stringify(nt)!==JSON.stringify(S.notes||{})){S.notes=nt;renderSoon()}\n  const cn={};(st.con||[]).forEach(m=>{cn[m]=1});if(JSON.stringify(cn)!==JSON.stringify(S.con||{})){S.con=cn;renderSoon()}\n}\nconst catL=()=>{if(LST&&ver!==-1)try{localStorage.setItem('clluu',JSON.stringify({luc:Date.now(),st:LST,tk:TKL}))}catch(e){}};\nfunction layL(){try{const o=JSON.parse(localStorage.getItem('clluu'));if(!o||Date.now()-o.luc>6048e5||!o.st.cur)return;if(o.tk)napTk(o.tk);chung(o.st);LST=o.st;ver=o.st.v;SC=true}catch(e){LST=null;ver=-1}}\nconst thu2=()=>{const d=new Date();return iso(addD(new Date(d.getFullYear(),d.getMonth(),d.getDate()),-(d.getDay()+6)%7))};"
+  ],
+  [
+   "    const weeks=[...new Set(subs.filter(s=>s.w).map(s=>s.w))].sort(),key=weeks.join(',');\n    const st=await rpc('apiState',force||key!==lastW?-1:ver,weeks);",
+   "    const weeks=[...new Set(subs.filter(s=>s.w).map(s=>s.w).concat(ver===-1?thu2():[]))].sort(); /* lần đầu chưa biết tuần nào thì hỏi luôn tuần này */\n    const st=await rpc('apiState',force===2||!LST||!weeks.every(w=>w in LST.prog)?-1:ver,weeks);\n    if(!pend&&st.same){S.sync=S.sync||{t:new Date(),n:Object.keys(LST.prog[S.w]||{}).length};S.syncErr='';if(SC){SC=false;renderSoon()}}"
+  ],
+  [
+   "ver=st.v;lastW=key;S.sync=",
+   "ver=st.v;LST=st;const cu=SC;SC=false;catL();S.sync="
+  ],
+  [
+   "      const nt=st.notes||{};if(JSON.stringify(nt)!==JSON.stringify(S.notes||{})){S.notes=nt;renderSoon()}\n      const cn={};(st.con||[]).forEach(m=>{cn[m]=1});if(JSON.stringify(cn)!==JSON.stringify(S.con||{})){S.con=cn;renderSoon()}\n      subs.slice().forEach(s=>{\n        let j,pl;\n        if(s.kind==='doc'){const d=s.name==='plan/cur'?st.cur:st.over;pl={exists:!!d,data:()=>d};j=JSON.stringify(d||null)}\n        else{\n          const all=st[s.name]||{};if(!(s.w in all))return;\n          const m=all[s.w];pl={docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))};j=JSON.stringify(m);\n        }\n        if(j!==s.last){s.last=j;s.cb(pl)}\n      });",
+   "      chung(st);subs.slice().forEach(s=>{if(subs.includes(s))giao(s,st)});if(cu)renderSoon();"
+  ],
+  [
+   "subs.push({kind:'doc',name:path,cb,last:null});poll(true);return",
+   "them({kind:'doc',name:path,cb,last:null});return"
+  ],
+  [
+   "subs.push(s);poll(true);return",
+   "them(s);return"
+  ],
+  [
+   "$('rf').onclick=()=>{poll(true)};",
+   "$('rf').onclick=()=>{poll(2)};"
+  ],
+  [
+   "D.refresh&&typeof poll==='function'){poll(true);",
+   "D.refresh&&typeof poll==='function'){poll(2);"
+  ],
+  [
+   "let lastTk=0;\n",
+   "let lastTk=0;\nfunction napTk(r){\n  let d=false;\n  if(r.alloc&&(JSON.stringify(r.alloc.w)!==JSON.stringify(LVW)||r.alloc.q!==QUOTA)){LVW=r.alloc.w;QUOTA=r.alloc.q;d=true}\n  if(JSON.stringify(r.ban||{})!==JSON.stringify(BAN)){BAN=r.ban||{};d=true}\n  if(JSON.stringify(r.tasks)!==JSON.stringify(TASKS)){TASKS.length=0;r.tasks.forEach(g=>TASKS.push(g));AREAS=[...new Set(TASKS.map(t=>t[0]))];d=true}\n  if(d)build();\n}\n"
+  ],
+  [
+   "    if(r.alloc&&(JSON.stringify(r.alloc.w)!==JSON.stringify(LVW)||r.alloc.q!==QUOTA)){LVW=r.alloc.w;QUOTA=r.alloc.q;build()}\n    if(JSON.stringify(r.ban||{})!==JSON.stringify(BAN)){BAN=r.ban||{};build()}\n    if(JSON.stringify(r.tasks)!==JSON.stringify(TASKS)){TASKS.length=0;r.tasks.forEach(g=>TASKS.push(g));AREAS=[...new Set(TASKS.map(t=>t[0]))];build()}\n",
+   "    TKL={tasks:r.tasks,alloc:r.alloc,ban:r.ban};napTk(r);catL();\n"
+  ],
+  [
+   "  S.db=gdb;subWeek();\n",
+   "  S.db=gdb;layL();pollSom();subWeek();\n"
+  ],
+  [
+   "loadTasks();ping();setInterval(()=>{if(!document.hidden)ping()},25000);",
+   "loadTasks();setTimeout(ping,4000);setInterval(()=>{if(!an())ping()},25000);"
+  ],
+  [
+   "()=>{if(!document.hidden&&Date.now()-lastTk>120000)loadTasks()}",
+   "()=>{if(!an()&&Date.now()-lastTk>120000)loadTasks()}"
+  ],
+  [
+   "setInterval(()=>{if(!document.hidden)poll(false)},6000);",
+   "setInterval(()=>{if(!an())poll(false)},6000);"
+  ],
+  [
+   "function applyQ(){\n",
+   "/* SC: đang hiện số lần trước cất trong máy, chờ số mới nên chỉ xem */\nvar SC=false;\nvar CAT=false,henMo=0; /* app tổng báo {nt:'cat'} khi cất sẵn trang này phía sau: không gọi máy chủ nữa */\nfunction an(){return document.hidden||CAT}\n['click','change'].forEach(k=>window.addEventListener(k,e=>{\n  if(!SC||!e.target.closest||!e.target.closest('#view button:not([data-me]):not([data-replay]):not([data-w]):not([data-f]):not([data-anh^=xem]),#view input:not(#q):not(.anh-ngay),#view select,#sv button,#cfg button,#cfg select'))return;\n  e.preventDefault();e.stopImmediatePropagation();msg('Đang lấy số mới, đợi một chút rồi bấm lại nhé.');if(k==='change')render();\n},true));\nwindow.addEventListener('message',e=>{\n  if(e.source!==top||!['https://so2nuitruc.github.io','https://kill3394.github.io'].includes(e.origin)||!e.data)return;\n  if(e.data.nt==='cat'){CAT=true;clearTimeout(henMo)} /* đã sang app HSD, khỏi dùng đường dự phòng */\n  if(e.data.nt!=='ve0')return;\n  CAT=false;\n  if(!e.data.giu){\n    const n=Math.round((new Date(new Date().setHours(0,0,0,0))-S.start)/864e5);S.tab=n>=0&&n<7?n:0;S.who=null;S.f='all';S.mt=S.own&&!S.me?'all':'me';S.q='';S.col={};S.ao=false;S.adj=null;S.sw={a:null,b:null,sel:{}};S.anim=1;\n    if(ANH.xem){ANH.xem=null;anhVeXem()}scrollTo(0,0);\n  }\n  SC=true;render();poll(true);if(Date.now()-lastTk>30000)loadTasks();\n});\nfunction applyQ(){\n"
+  ]
+ ],
+ "cgs": [
+  [
+   "function bump_() { const p",
+   "function bump_() { SpreadsheetApp.flush(); const p"
+  ],
+  [
+   "rows_('prog').forEach(r => { const w = wk_(r[1]), d = js_(r[2]); if (d && out.prog[w])",
+   "rows_('prog').forEach(r => { const w = wk_(r[1]), d = out.prog[w] && js_(r[2]); if (d)"
+  ],
+  [
+   "rows_('lock').forEach(r => { const w = wk_(r[1]), d = js_(r[2]); if (d && out.lock[w])",
+   "rows_('lock').forEach(r => { const w = wk_(r[1]), d = out.lock[w] && js_(r[2]); if (d)"
+  ]
+ ]
+}
