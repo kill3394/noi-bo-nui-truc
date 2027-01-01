@@ -22,7 +22,8 @@ window.APPS = [
     mota: "Góp ý ẩn danh và bình luận",
     icon: "ykien",
     link: "https://script.google.com/macros/s/AKfycbwLy-RHh1fgL9zuMBqnB00N5aoeWn-lZrNVUY5MGu0v-axQOoFJlcTAAsq_f-cqk4Z63Q/exec",
-    gopy: true // app này báo khi có ý kiến hoặc bình luận mới
+    gopy: true, // app này báo khi có ý kiến hoặc bình luận mới
+    giu: true
   },
   {
     ten: "Tài liệu hướng dẫn",

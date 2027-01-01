@@ -330,7 +330,7 @@ function catSan(){
   if(!a||!a.giu||CHUA||!con.w||!thuoc(con.w,f))return di('');
   if(san)san.f.remove();
   const m=f.cloneNode();m.removeAttribute('src');f.removeAttribute('id');f.style.display='none';f.inert=true;f.after(m);
-  san={f,link:a.link,w:con.w,o:con.o,luc:Date.now()};CHUA=sauDo=null;con={n:0};tagGiau();
+  san={f,link:a.link,w:con.w,o:con.o,luc:Date.now()};san.w.postMessage({nt:'cat'},san.o);CHUA=sauDo=null;con={n:0};tagGiau();
 }
 function laySan(link){
   if(!san||san.link!==link)return false;
@@ -341,7 +341,10 @@ function laySan(link){
   duaLai(s.w,s.o);s.w.postMessage({nt:'ve0'},s.o);return true;
 }
 function close_(){veLai=null;if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');catSan();tagXem()}
-function open_(a,ve){veLai=ve||null;$('title').textContent=a.ten;$('ext').href=a.link;if(!laySan(a.link))di(a.link);$('view').classList.add('on')}
+// Ném đá giấu tay: hỏi danh sách ngay lúc bấm, song song với lúc trang app con đang mở, để trang mở xong là có bài
+let ykSom=null;
+const ykHoiSom=()=>{let may='';try{may=JSON.parse(localStorage.getItem('ykluu')).may}catch(e){}return ykGoi({type:'ds',may}).then(r=>r.ds).catch(()=>null)};
+function open_(a,ve){veLai=ve||null;$('title').textContent=a.ten;$('ext').href=a.link;if(!laySan(a.link)){di(a.link);ykSom=YK&&a.link===YK.link?ykHoiSom():null}$('view').classList.add('on')}
 APPS.forEach(a=>{
   const b=document.createElement('button');b.className='card'+(a.link?'':' off');
   for(const[t,v]of[['span',a.icon],['b',a.ten],['small',a.link?a.mota:'Chưa gắn link']]){
@@ -556,7 +559,11 @@ if(YK){
   addEventListener('message',e=>{
     if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||$('ext').href!==YK.link)return;
     if(e.data.yk==='ghi')localStorage.setItem('ykluu',JSON.stringify(e.data.luu));
-    else if(e.data.yk==='lay')e.source.postMessage({yk:'luu',luu:JSON.parse(localStorage.getItem('ykluu')||'{}'),den:tagDen},e.origin),tagDen='';
+    else if(e.data.yk==='lay'){
+      const s=ykSom;ykSom=null;
+      e.source.postMessage({yk:'luu',luu:JSON.parse(localStorage.getItem('ykluu')||'{}'),den:tagDen,som:!!s},e.origin);tagDen='';
+      if(s)s.then(ds=>e.source.postMessage({yk:'ds',ds},e.origin));
+    }
   });
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='ykien')ykMo();else if(e.data==='ykmoi')ykXem();else if(e.data==='tag')tagVe();else if(e.data==='tagmoi')tagXem()});
   // Bấm vào thông báo tag thì về trang chủ, popup hiện ở đó
