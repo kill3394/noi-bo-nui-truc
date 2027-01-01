@@ -75,6 +75,10 @@ function lui(){
 var doi=function(){if(!hen)hen=setTimeout(xem,0)};
 new MutationObserver(doi).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','class','aria-expanded']});
 addEventListener('input',doi);
-addEventListener('message',function(e){if(e.source===top&&HOST.indexOf(e.origin)>=0&&e.data&&e.data.nt==='lui')lui()});
+addEventListener('message',function(e){
+  if(e.source!==top||HOST.indexOf(e.origin)<0||!e.data)return;
+  if(e.data.nt==='lui')lui();
+  if(e.data.nt==='ve0')setTimeout(function(){if(!e.data.giu){vet=[];cu=A.trang?A.trang():'';giuCu=giu(lop())}bao=-1;xem()},0); // app tổng vừa mở lại trang cất sẵn
+});
 xem();
 })();

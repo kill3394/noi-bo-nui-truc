@@ -8,6 +8,7 @@ window.APPS = [
     mota: "Tem hạn sử dụng nguyên liệu",
     icon: "hsd",
     link: "https://script.google.com/macros/s/AKfycbzGTxJW3kd-Y_nOGbSeKUs8-e4NmhNjui-AxvyWupctEVTe4g3jQum8uSRzf-2ihQujTw/exec",
+    giu: true,
     thongbao: true // app này gửi thông báo điện thoại
   },
   {
@@ -15,6 +16,7 @@ window.APPS = [
     mota: "Phân công và đánh dấu vệ sinh",
     icon: "vesinh",
     link: "https://script.google.com/macros/s/AKfycbxMfvA0T0uz8sX5jOHMZHSxOoIuwE8xkQtp6bjHkzv8QPkEazUjEZJxMJ7PQvULLdl0/exec",
+    giu: true,
     nhansu: true // app này đọc file Lịch làm, trả danh sách tên cho màn hình "Bạn là ai"
   },
   {

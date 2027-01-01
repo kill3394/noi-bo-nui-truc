@@ -287,7 +287,7 @@ addEventListener('message',e=>{
   if(san&&thuoc(e.source,san.f))return; // app đang cất sẵn phía sau thì chưa được báo gì
   const d=e.data;
   if(d.nt==='lop'){con={w:e.source,o:e.origin,n:Math.min(99,Math.max(0,d.n|0))};khop()}
-  else if(d.nt==='mo'&&d.app==='hsd'&&TB){const cu=APPS.find(a=>a.link===$('ext').href);if(cu!==TB)roi(()=>{open_(TB,cu);khop()})} // app con mở thẳng app HSD, lùi thì về lại app đó
+  else if(d.nt==='mo'&&d.app==='hsd'&&TB){const cu=APPS.find(a=>a.link===$('ext').href);if(cu!==TB)roi(()=>{catSan();if(san)san.cho=true;open_(TB,cu);khop()})} // app con mở thẳng app HSD, lùi thì về lại app đó
   else if(d.nt==='chualuu')CHUA=d.co?{w:e.source,o:e.origin}:null;
   else if(d.nt==='dahoi')daHoi=true;
   else if(d.nt==='thoat'){const f=sauDo;sauDo=null;if(d.di){CHUA=null;if(f)f()}}
@@ -338,7 +338,7 @@ function laySan(link){
   if(Date.now()-s.luc>12e5||!s.f.isConnected){s.f.remove();return false}
   CHUA=sauDo=null;con={w:s.w,o:s.o,n:0};tagGiau();
   $('frame').remove();s.f.id='frame';s.f.style.display='';s.f.inert=false;
-  duaLai(s.w,s.o);s.w.postMessage({nt:'ve0'},s.o);return true;
+  duaLai(s.w,s.o);s.w.postMessage({nt:'ve0',giu:!!s.cho},s.o);return true; // giu: lùi từ app HSD về thì ở nguyên chỗ đang xem
 }
 function close_(){veLai=null;if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');catSan();tagXem()}
 // Ném đá giấu tay: hỏi danh sách ngay lúc bấm, song song với lúc trang app con đang mở, để trang mở xong là có bài
