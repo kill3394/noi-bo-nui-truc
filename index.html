@@ -133,6 +133,7 @@ details p{margin-top:10px}
 #aids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 #ai button{border:0;border-radius:14px;padding:13px 14px;min-height:50px;font:inherit;font-weight:600;color:inherit;background:#fffdf9;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(74,44,29,.12)}
 #ai button[aria-pressed=true]{background:var(--nau);color:#fff7ea}
+#wg{background:#fffdf9;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 4px 12px rgba(74,44,29,.12)}#wg[hidden]{display:none}#wg p{font-size:14px;line-height:1.5;margin-top:4px;color:#7b5f4e}#wg div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#wg p:empty{display:none}#wg a{color:inherit;font-weight:600}#wg button{border:0;border-radius:12px;padding:13px 8px;min-height:50px;font:inherit;font-weight:600;color:inherit;background:#f3e3cc;cursor:pointer}
 #toi:has(img){gap:4px;padding-right:12px;white-space:nowrap}#toi img,#aiql img{width:50px;height:50px;margin:-9px -6px -9px -9px;flex:none}
 #ai #aiql{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}#aiql img{width:72px;height:72px;margin:-8px 0}
 #aimk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -223,6 +224,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
     <label id="vtnhan"><input type="checkbox" id="vt"><svg class="i" aria-hidden="true"><use href="#i-vitri"/></svg><span>Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button>
     <button id="thu"><svg class="i" aria-hidden="true"><use href="#i-chuong"/></svg>Nghe thử chuông</button><p id="thuchu" role="status"></p></div>
+  <section id="wg" hidden><b>Chụp hủy nhanh ngoài màn hình</b><p>Đặt nút ra màn hình điện thoại, bấm là mở máy ảnh ngay.</p><div><button>Nút vuông</button><button>Thanh ngang</button></div><p id="wgchu" role="status"></p></section>
   <details id="cai"><summary><svg class="i" aria-hidden="true"><use href="#i-may"/></svg><span>Cài app lên điện thoại</span><svg class="i" aria-hidden="true"><use href="#i-xuong"/></svg></summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
     <p><b>Android:</b> mở bằng Chrome → ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính.</p>
@@ -265,6 +267,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <i aria-hidden="true"><svg class="i" style="width:100%;height:100%" aria-hidden="true"><use href="#i-baothuc"/></svg></i><h2 id="chten"></h2><p id="chbody"></p>
   <button id="chtat">Tắt chuông</button><button id="chxem">Xem tem</button>
 </div></section>
+<script src="anhhuy.js"></script>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -568,6 +571,30 @@ if(MAY){
   xem();document.addEventListener('visibilitychange',xem);setInterval(xem,3e4);
   const tem=e=>{if(TB&&location.hash==='#thongbao'){boHash(e);roi(()=>open_(TB))}};
   tem();addEventListener('hashchange',tem);
+}
+// Chụp hủy nhanh: widget của app Android hoặc trang huy.html cất ảnh trong máy rồi mở trang này với #huy. Ảnh chờ được đưa cho app Hàng hóa, phiếu chốt xong thì app đó báo để xoá
+const HH=APPS.find(a=>a.icon==='hanghoa'&&a.link);
+if(HH){
+  const CU=MAY&&MAY.anhHuy;let den=false,khung=null;
+  const lay=async()=>[...(CU?JSON.parse(MAY.anhHuy()).map(m=>({id:'m'+m,luc:+m,anh:'data:image/jpeg;base64,'+MAY.docAnhHuy(m)})).filter(a=>a.anh.length>99):[]),...await AnhHuy.ds().catch(()=>[])];
+  addEventListener('message',async e=>{
+    if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||!$('view').classList.contains('on')||$('ext').href!==HH.link)return;
+    const d=e.data,tra=o=>e.source.postMessage(o,e.origin);
+    if(d.nt==='ai'){khung=e;if(den){den=false;tra({nt:'huy'})}}
+    else if(d.nt==='chohuy')tra({nt:'chohuy',ds:await lay()});
+    else if(d.nt==='themhuy'&&/^w[a-z0-9]{8,40}$/.test(d.a.id))AnhHuy.luu(d.a).catch(()=>{});
+    else if(d.nt==='bohuy')for(const i of d.ds){if(CU&&i[0]==='m')MAY.xoaAnhHuy(i.slice(1));else AnhHuy.xoa(i).catch(()=>{})}
+  });
+  const moHuy=()=>{if($('view').classList.contains('on')&&$('ext').href===HH.link&&khung&&!khung.source.closed)khung.source.postMessage({nt:'huy'},khung.origin);else roi(()=>{den=true;open_(HH);khop()})};
+  const xem=e=>{if(location.hash==='#huy'){boHash(e);moHuy()}};
+  xem();addEventListener('hashchange',xem);
+  const wn=[...$('wg').querySelectorAll('button')];
+  if(!MAY&&matchMedia('(pointer:coarse)').matches){ // web trên điện thoại: trang máy ảnh riêng, tự đặt icon ra màn hình
+    $('wg').hidden=false;wn[0].textContent='Mở máy ảnh';wn[1].textContent='Cách đặt nút';
+    wn[0].onclick=()=>location.href='huy.html';
+    wn[1].onclick=()=>{$('wgchu').innerHTML=/iPhone|iPad|Mac/.test(navigator.userAgent)?'Mở <a href="huy.html">trang Chụp hủy</a> bằng Safari, bấm Chia sẻ rồi Thêm vào MH chính. Lần đầu mở nút mới, app hỏi lại tên bạn một lần.':'Nhấn giữ icon Núi Trúc ngoài màn hình, giữ dòng Chụp hủy rồi kéo ra. Chưa thấy dòng đó thì mở <a href="huy.html">trang Chụp hủy</a> bằng Chrome, bấm ⋮ rồi Thêm vào màn hình chính.'};
+  }
+  if(MAY&&MAY.themWidget){$('wg').hidden=false;wn.forEach((b,i)=>b.onclick=()=>{$('wgchu').textContent=MAY.themWidget(!!i)?'Bấm Thêm trong bảng vừa hiện ra.':'Máy không cho đặt từ đây. Nhấn giữ chỗ trống ngoài màn hình, chọn Widget, tìm Núi Trúc.'})}
 }
 const tbHien=(chu,nut)=>{$('tb').classList.add('on');$('tbchu').textContent=chu;$('tbnut').hidden=!nut};
 const tbGoi=o=>fetch(TB.link,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(r=>{if(!r.ok)throw Error('Máy chủ từ chối');return r});

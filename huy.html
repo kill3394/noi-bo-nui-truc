@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chụp hủy</title>
+<meta name="theme-color" content="#17100c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Chụp hủy">
+<link rel="apple-touch-icon" href="icon-huy-180.png">
+<link rel="icon" href="icon-huy-192.png">
+<link rel="manifest" href="huy.webmanifest">
+<style>
+@font-face{font-family:BVP;src:local("Be Vietnam Pro")}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#17100c;color:#fff3dc;font-family:BVP,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
+button:focus-visible{outline:3px solid #ffd67a;outline-offset:3px}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#kinh{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:0 0 26px 26px;background:#0c0806}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#chop{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#chop.on{animation:c .25s}@keyframes c{0%{opacity:.85}}
+#nha{position:absolute;top:12px;left:12px;height:44px;padding:0 16px;border-radius:99px;background:#17100cb3;font-weight:600;font-size:15px}
+#loi{position:relative;max-width:330px;padding:20px;text-align:center;line-height:1.55;font-size:16px}
+#loi button{margin-top:16px;width:100%;min-height:54px;border-radius:16px;background:linear-gradient(#ef6a55,#b3261e);font-weight:700}
+#tam{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 0;min-height:76px}#tam:empty::before{content:'Ảnh chụp sẽ nằm ở đây';margin:auto;color:#b79f8c;font-size:14px}
+#tam div{position:relative;flex:none}#tam img{width:64px;height:64px;border-radius:13px;object-fit:cover;display:block}
+#tam button{position:absolute;top:-8px;right:-8px;width:32px;height:32px;display:grid;place-items:center}#tam button i{width:22px;height:22px;border-radius:50%;background:#fff3dc;color:#3d2316;font:700 12px/22px system-ui}
+#duoi{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 16px 18px}
+#chup{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#ff8a72,#b3261e 70%);border:5px solid #fff3dc;box-shadow:0 4px 0 #7c1a14}#chup:active{transform:translateY(3px) scale(.96);box-shadow:none}#chup:disabled{opacity:.35}
+#xong{justify-self:end;min-height:52px;padding:0 16px;border-radius:16px;background:#ffd67a;color:#3d2316;font-weight:700;font-size:15px}
+@media(prefers-reduced-motion:reduce){#chop.on{animation:none}}
+</style></head><body>
+<div id="kinh"><video id="v" autoplay playsinline muted></video><div id="chop"></div><button id="nha">Trang chủ</button>
+<div id="loi" hidden><p id="chu"></p><button id="may">Mở máy ảnh</button></div></div>
+<div id="tam" aria-live="polite"></div>
+<div id="duoi"><span></span><button id="chup" aria-label="Chụp" disabled></button><button id="xong" hidden></button></div>
+<input id="f" type="file" accept="image/*" capture="environment" hidden>
+<script src="anhhuy.js"></script>
+<script>
+// Trang máy ảnh riêng để chụp hủy nhanh: mở ra là thấy ống kính, chụp xong thì sang phiếu Hủy hàng trong app
+const $=i=>document.getElementById(i),v=$('v');let luong=null,dangMo=false,ds=[];
+const tat=()=>{if(luong)luong.getTracks().forEach(t=>t.stop());luong=v.srcObject=null;$('chup').disabled=true};
+async function mo(){
+  if(luong||dangMo||document.hidden)return;dangMo=true;
+  try{luong=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});
+    v.srcObject=luong;await v.play().catch(()=>{});$('loi').hidden=true;$('chup').disabled=false;luong.getTracks()[0].onended=()=>{tat();mo()};
+    if(document.hidden)tat()}
+  catch(e){$('loi').hidden=false;$('chu').textContent=e&&e.name==='NotAllowedError'?'Máy ảnh chưa được cho phép. Bấm nút dưới để chụp, hoặc mở Cài đặt của trình duyệt và cho phép Máy ảnh.':'Không mở được ống kính ngay trên trang. Bấm nút dưới để dùng máy ảnh của điện thoại.'}
+  dangMo=false}
+const ve=()=>{$('tam').replaceChildren(...ds.map(a=>{const o=document.createElement('div'),i=new Image,b=document.createElement('button'),x=document.createElement('i');i.src=a.anh;i.alt='Ảnh lúc '+new Date(a.luc).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});x.textContent='✕';b.append(x);b.setAttribute('aria-label','Bỏ ảnh');b.onclick=async()=>{await AnhHuy.xoa(a.id);ds=ds.filter(y=>y!==a);ve()};o.append(i,b);return o}));
+  $('tam').scrollLeft=1e6;$('xong').hidden=!ds.length;$('xong').textContent='Nhập số ('+ds.length+')'};
+async function cat(nguon,w,h){
+  const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(nguon,0,0,c.width,c.height);
+  const a={id:'w'+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x+256).toString(16).slice(1)).join(''),luc:Date.now(),anh:c.toDataURL('image/jpeg',.85)};
+  ds.push(a);ve();
+  try{await AnhHuy.luu(a)}catch(e){ds=ds.filter(y=>y!==a);ve();$('loi').hidden=false;$('chu').textContent='Máy không cất được ảnh. Kiểm tra bộ nhớ, hoặc tắt chế độ duyệt ẩn danh.'}}
+$('chup').onclick=()=>{if(!v.videoWidth)return;$('chop').classList.remove('on');void $('chop').offsetWidth;$('chop').classList.add('on');cat(v,v.videoWidth,v.videoHeight)};
+$('may').onclick=()=>{$('f').value='';$('f').click()};
+$('f').onchange=async()=>{const t=$('f').files[0];if(!t)return;
+  const gio=((await t.slice(0,262144).text()).match(/20\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/g)||[]).sort()[0],luc=gio?new Date(gio.slice(0,10).replace(/:/g,'-')+'T'+gio.slice(11)).getTime():t.lastModified||Date.now();
+  if(Math.abs(Date.now()-luc)>9e5){$('chu').textContent='Ảnh này không phải vừa chụp. Hãy chụp trực tiếp.';return}
+  try{const b=await createImageBitmap(t,{imageOrientation:'from-image'});await cat(b,b.width,b.height)}catch(e){$('chu').textContent='Không đọc được ảnh, bạn chụp lại nhé.'}};
+$('xong').onclick=()=>{tat();location.href='./#huy'};
+$('nha').onclick=()=>{tat();location.href='./'};
+document.addEventListener('visibilitychange',()=>document.hidden?tat():mo());addEventListener('pageshow',mo);addEventListener('pagehide',tat);
+AnhHuy.ds().then(l=>{ds=l.concat(ds);ve()}).catch(()=>{});mo();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
