@@ -6,7 +6,7 @@ const TRON = { '0,5': 'Tròn 0,5', len: 'Tròn lên', xuong: 'Tròn xuống' };
 const TAB = {
   data: ['DATA XUẤT NHẬP HỦY', 1, { ngay: 'NGÀY', loai: 'LOẠI', diem: 'CỬA HÀNG', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', sl: 'SỐ LƯỢNG', ghi: 'LÝ DO / GHI CHÚ', nguoi: 'NGƯỜI TẠO', luc: 'GIỜ TẠO', anh: 'ẢNH', id: 'MÃ PHIẾU' }],
   ton: ['TỒN HÀNG', 1, { ngay: 'NGÀY', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dau: 'TỒN ĐẦU', ve: 'NHẬP', nhap: 'NHẬP ĐC', xuat: 'XUẤT ĐC', huy: 'HỦY', kho: 'KHU VỰC KHO', quay: 'KHU VỰC QUẦY BAR', le: 'CÁCH ĐO LẺ', can: 'SỐ LẺ', cuoi: 'TỒN CUỐI', nguoi: 'NGƯỜI KIỂM', luc: 'GIỜ KIỂM', anh: 'ẢNH HỦY', ban: 'SỐ BÁN', lech: 'CHÊNH LỆCH', n1: 'NSX 1', t1: 'TỒN NSX 1', n2: 'NSX 2', t2: 'TỒN NSX 2', kho2: 'KHO (NSX 2)', quay2: 'QUẦY BAR (NSX 2)', can2: 'SỐ LẺ (NSX 2)' }],
-  dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN', coc: 'CỐC ĐANG BÁN' }],
+  dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN', coc: 'CỐC ĐANG BÁN', kv: 'KHU VỰC' }],
   sale: ['Item Sale', 2, { ngay: 'Ngày', mon: 'Mã món', sl: 'Đã bán' }],
   dl: ['ĐỊNH LƯỢNG', 3, { ma: 'CODE', mon: 'MÃ HÀNG', dl: 'ĐỊNH LƯỢNG', btp: 'BTP', qd: 'QUY ĐỔI BTP', doi: 'ĐỔI ĐƠN VỊ (/)' }],
   anh: ['ẢNH', 1, { id: 'MÃ ẢNH', luc: 'GIỜ CHỤP', ma: 'MÃ HÀNG', nguoi: 'NGƯỜI CHỤP', link: 'LINK', file: 'MÃ FILE' }],
@@ -129,11 +129,13 @@ function dm_() {
   ds.forEach(x => {
     x.ten = String(x.ten).trim(); x.dvt = String(x.dvt).trim(); x.nhom = String(x.nhom).trim(); x.le = String(x.le).trim() || 'Đếm'; x.doi = so_(x.doi) > 0 ? x.doi : 1; x.vo = so_(x.vo); x.duoi = so_(x.duoi); x.canh = so_(x.canh); x.dl = String(x.dl).trim();
     x.tron = Object.keys(TRON).find(k => sach_(TRON[k]) === sach_(x.tron)) || '';
-    x.ks = docKhoa_(x.khoa); x.cs = (String(x.coc).match(/Bán từ \d\d\/\d\d\/\d{4}/g) || []).map(t => khoaN_(t.slice(-10))).sort();
+    x.kv = docKv_(x.kv); x.ks = docKhoa_(x.khoa); x.cs = (String(x.coc).match(/Bán từ \d\d\/\d\d\/\d{4}/g) || []).map(t => khoaN_(t.slice(-10))).sort();
   });
   b.ds = ds; b.m = co; ds.forEach(x => { co[x.ma] = x; });
   return b;
 }
+// Cột KHU VỰC: "Kho", "Quầy bar" hoặc "Kho, Quầy bar". Để trống là cả hai. Trong app: k, q, kq
+const KV = { k: 'Kho', q: 'Quầy bar', kq: 'Kho, Quầy bar' }, docKv_ = v => { const s = sach_(v), k = s.indexOf('KHO') >= 0, q = s.indexOf('QUẦY') >= 0; return k === q ? 'kq' : k ? 'k' : 'q'; };
 // Cột KHÓA THEO SỐ BÁN ghi cả lịch sử: "Khóa từ 31/12/2026; Mở từ 05/01/2027"
 const docKhoa_ = v => (String(v).match(/(Khóa|Mở) từ \d\d\/\d\d\/\d{4}/g) || []).map(t => ({ khoa: t[0] === 'K', ngay: khoaN_(t.slice(-10)) })).sort((a, b) => a.ngay < b.ngay ? -1 : 1);
 const khoaO_ = (x, ngay) => { let k = false; x.ks.forEach(y => { if (y.ngay <= ngay) k = y.khoa; }); return k; };
@@ -227,7 +229,7 @@ function gomTon_(dm, dong, ngay) {
   const ds = dm.ds.filter(x => so_(x.tt) > 0).sort((a, b) => a.tt - b.tt).map(x => {
     const y = dong[ngay][x.ma], r = y.r, L = luat_(x), v = k => r && coSo_(r[k]) ? r[k] : '', han = i => { const k = r && !y.khoa && (r.n1 || r.n2) ? khoaN_(r['n' + i]) : y.loDau[i - 1]; return L && k ? lui_(k, -L) : ''; };
     const s0 = y.dau == null ? null : r2_(y.dau + so_(y.ve) + y.p.nhap - y.p.xuat - y.p.huy);
-    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? r2_(y.dem - so_(v('t2'))) : v('kho'), quay: v('quay'), can: v('can'), kho2: ngay === MOC ? v('t2') : v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
+    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, kv: x.kv, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? r2_(y.dem - so_(v('t2'))) : v('kho'), quay: v('quay'), can: v('can'), kho2: ngay === MOC ? v('t2') : v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
   });
   return { ngay, ds, coc: dm.ban.coc(ngay) };
 }
@@ -240,7 +242,7 @@ function tai(ngay) {
   try { layMoc_(); } catch (e) { console.error(e); }
   try {
     const dm = dm_(), ton = bang_('ton', DOC.ton), data = bang_('data', DOC.data), dong = chuoi_(dm, ton, data, lui_(nay, LUI), nay);
-    const kq = { ngay: nay, moc: MOC, ton: gomTon_(dm, dong, n), dm: dm.ds.map(x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt })), diem: diem_(data), phieu: phieu_(data, n), loi: '', canHuy: gomHuy_(dm, dong, nay) };
+    const kq = { ngay: nay, moc: MOC, ton: gomTon_(dm, dong, n), dm: dm.ds.map(x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, kv: x.kv })), diem: diem_(data), phieu: phieu_(data, n), loi: '', canHuy: gomHuy_(dm, dong, nay) };
     try { boSung_(); } catch (e) { console.error(e); }
     return kq;
   } catch (e) { console.error(e); return { ngay: nay, ton: { ngay: n, ds: [] }, dm: [], diem: DIEM.map(ma => ({ ma, ten: '' })), phieu: [], loi: String(e.message || e) + '.' }; }
@@ -367,6 +369,44 @@ function khoaNVL(c, the) {
     noiLai_(dm_(), bang_('data', DOC.data), ngay);
     return true;
   });
+}
+// Sửa bảng Tồn kho, chỉ Bù nhìn: thứ tự dòng, khu vực của từng NVL, thêm dòng. Chỉ ghi vào DANH MỤC NVL, không đụng số đã kiểm
+// o: { ngay, dong: [{ ma, kv } hoặc { moi: 1, ma, ten, dvt, nhom, kv }] } theo đúng thứ tự muốn hiện
+function luuBang(o, the) {
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn sửa được bảng');
+  if (!o || !Array.isArray(o.dong) || !o.dong.length || o.dong.length > 400) throw new Error('Bảng chưa có dòng nào');
+  khoaMay_(() => {
+    const b = dm_(), co = {}, ds = [], moi = [], cot = k => b.cuoi < b.dau ? [] : b.s.getRange(b.dau, b.c[k] + 1, b.cuoi - b.dau + 1, 1).getValues(); let so = 0;
+    o.dong.forEach(d => {
+      if (!KV[d.kv]) throw new Error('Chọn khu vực cho ' + chu_(d.ten || d.ma, 60));
+      let x = b.m[String(d.ma || '').trim()];
+      if (d.moi) {
+        const ten = chu_(d.ten, 150), dvt = chu_(d.dvt, 20), nhom = chu_(d.nhom, 40); let ma = chu_(d.ma, 30).toUpperCase();
+        if (!ten || !dvt) throw new Error('NVL mới cần có tên và đơn vị tính');
+        if (nhom && !b.ds.some(y => y.nhom === nhom)) throw new Error('Nhóm hàng không có trong danh mục');
+        const cu = b.ds.find(y => sach_(y.ten) === sach_(ten)); // bấm Lưu lại sau khi mất mạng thì không tạo NVL thứ hai
+        if (x && x !== cu) throw new Error('Mã ' + ma + ' đã dùng cho ' + x.ten);
+        if (cu) x = cu; else {
+          if (ma && !/^[A-Z0-9._-]{2,30}$/.test(ma)) throw new Error('Mã hàng chỉ gồm chữ không dấu và số');
+          while (!ma) { const t = 'NT' + String(++so).padStart(4, '0'); if (!b.m[t]) ma = t; }
+          if (b.m[ma]) throw new Error('Mã ' + ma + ' đã dùng cho ' + b.m[ma].ten);
+          x = b.m[ma] = { _r: b.cuoi + 1 + moi.length, ma, ten, dvt, nhom, doi: 1, le: 'Đếm' }; b.ds.push(x); moi.push(x);
+        }
+      }
+      if (!x) throw new Error('Mã hàng không hợp lệ: ' + chu_(d.ma, 20));
+      if (co[x.ma]) return; co[x.ma] = 1; x.kvm = d.kv; ds.push(x);
+    });
+    b.ds.filter(x => so_(x.tt) > 0 && !co[x.ma]).sort((p, q) => p.tt - q.tt).forEach(x => { x.kvm = x.kv; ds.push(x); }); // dòng trang chưa biết thì để cuối, không mất
+    const tt = cot('tt'), kv = cot('kv'); let dt = false, dk = false;
+    ds.forEach((x, i) => {
+      if (moi.indexOf(x) >= 0) { x.tt = i + 1; x.kv = KV[x.kvm]; return; }
+      const r = x._r - b.dau; if (tt[r][0] !== i + 1) { tt[r][0] = i + 1; dt = true; } if (x.kv !== x.kvm) { kv[r][0] = KV[x.kvm]; dk = true; }
+    });
+    if (dt) b.s.getRange(b.dau, b.c.tt + 1, tt.length, 1).setValues(tt);
+    if (dk) b.s.getRange(b.dau, b.c.kv + 1, kv.length, 1).setValues(kv);
+    ghi_(b, moi, ['ma', 'ten', 'dvt', 'doi', 'nhom', 'le', 'tt', 'kv']);
+  });
+  return tai(o.ngay);
 }
 // Chọn 1 cốc đang bán, hoặc 2 cốc dùng lẫn, của một cỡ, từ ngày đang xem trở đi. c: { ma: [mã, mã], ngay }. Các ngày trước giữ nguyên
 function chonCoc(c, the) {
