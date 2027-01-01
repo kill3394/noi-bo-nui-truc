@@ -1,5 +1,5 @@
 <meta charset=utf-8><meta name=viewport content="width=device-width"><body style="margin:0;font:30px sans-serif">
 <button style="width:100%;height:28vh" onclick="l('vuong-'+NuiTruc.themWidget(false))">WIDGET VUONG</button><button style="width:100%;height:28vh" onclick="l('ngang-'+NuiTruc.themWidget(true))">WIDGET NGANG</button><button style="width:100%;height:28vh" onclick="NuiTruc.xoaAnhHuy(JSON.parse(NuiTruc.anhHuy())[0]);l('con-'+JSON.parse(NuiTruc.anhHuy()).length)">XOA</button>
 <script>function l(k){new Image().src='/bao-huy-'+k}
-function h(){if(location.hash!=='#huy')return;const d=JSON.parse(NuiTruc.anhHuy());history.replaceState(null,'','./');const i=new Image;i.onload=()=>l('anh-'+d.length+'-'+(i.width>9));i.onerror=()=>l('loi');i.src='data:image/jpeg;base64,'+NuiTruc.docAnhHuy(d[d.length-1])}
+function h(){if(location.hash!=='#huy')return;const d=JSON.parse(NuiTruc.anhHuy());history.replaceState(null,'','./');const i=new Image;i.onload=()=>{l('anh-'+d.length+'-'+(i.width>9));let n=0;const o=()=>{const q=NuiTruc.oQuan();if(q===''&&n++<40)return setTimeout(o,1000);l('quan-'+q+'-'+NuiTruc.noiAnhHuy(d[d.length-1]))};o()};i.onerror=()=>l('loi');i.src='data:image/jpeg;base64,'+NuiTruc.docAnhHuy(d[d.length-1])}
 h();addEventListener('hashchange',h)</script>

@@ -5,6 +5,8 @@ touch "$R/thu-huy"; lich ""
 truoc() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -d '\r'; }
 for _ in 1 2 3 4; do adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 1; adb shell input text 1111; adb shell input keyevent ENTER; sleep 2; adb shell dumpsys window | grep -q "mDreamingLockscreen=true\|isKeyguardShowing=true" || break; done
 adb shell pm disable-user --user 0 com.google.android.gms; sleep 2
+adb shell settings put secure location_mode 3; for q in FINE COARSE; do adb shell pm grant $P android.permission.ACCESS_${q}_LOCATION; done
+(while sleep 2; do adb emu geo fix 105.8212364 21.0315238; done) >/dev/null 2>&1 & GEO=$!
 nut() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml "$R/u.xml" >/dev/null
   python3 - "$R/u.xml" "$1" <<'PY' | xargs -r adb shell input tap
 import re,sys
@@ -26,6 +28,8 @@ nut 'NEXT|permission_allow|NO THANKS|While using|Got it'; nut 'NEXT|permission_a
 nut 'shutter_button'; sleep 6; nut 'done_button'; sleep 8; T=$(truoc); echo "Sau khi chụp: $T"; chup e6-ve-trang
 xet "chụp xong mở app" "$(echo "$T" | grep -q "$P/.MainActivity" && echo co)" co
 xet "trang đọc được ảnh" "$(grep -c 'GET /bao-huy-anh-1-true' /tmp/may.log)" 1
+for _ in $(seq 20); do grep -q 'GET /bao-huy-quan' /tmp/may.log && break; sleep 2; done; grep -o 'GET /bao-huy-quan[^ ]*' /tmp/may.log
+xet "biết ảnh chụp ở quán" "$(grep -c 'GET /bao-huy-quan-1-true' /tmp/may.log)" 1
 adb shell input keyevent HOME; sleep 4; chup e7-co-so
 adb shell am start -n $P/.ChupActivity >/dev/null; sleep 5; adb shell input keyevent BACK; sleep 3; T=$(truoc); echo "Bấm lùi ở máy ảnh: $T"
 xet "bấm lùi ở máy ảnh thì về màn hình chính" "$(echo "$T" | grep -qi launcher && echo co)" co
@@ -33,4 +37,4 @@ adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; adb shell input t
 xet "nhập xong thì xoá ảnh chờ" "$(grep -c 'GET /bao-huy-con-0' /tmp/may.log)" 1
 adb shell input keyevent HOME; sleep 4; chup e8-het-so
 adb logcat -d | grep -E 'ChuongNVL|AndroidRuntime' | tail -20
-exit $HONG
+kill $GEO; exit $HONG

@@ -184,6 +184,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String docAnhHuy(String ma) {
             try { return AnhHuy.doc(getApplicationContext(), ma); } catch (Exception | OutOfMemoryError e) { android.util.Log.w("ChuongNVL", "anhHuy", e); return ""; }
         }
+        @JavascriptInterface public boolean noiAnhHuy(String ma) { return AnhHuy.trong(getApplicationContext(), ma); }
+        @JavascriptInterface public String oQuan() { return ViTri.oQuan(getApplicationContext()); }
         @JavascriptInterface public void xoaAnhHuy(String ma) { AnhHuy.xoa(getApplicationContext(), ma); }
         @JavascriptInterface public boolean themWidget(boolean ngang) { return Widget.them(getApplicationContext(), ngang); }
         @JavascriptInterface public void caiDat() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, CaiDatActivity.class))); }

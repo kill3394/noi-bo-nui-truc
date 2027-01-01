@@ -11,6 +11,7 @@ public class ChupActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (b != null) return; // máy ảnh đang mở, chỉ đợi kết quả
+        ViTri.oQuan(getApplicationContext());
         AnhTam.tep(this).delete();
         try { startActivityForResult(MainActivity.mayAnh(), 1); }
         catch (ActivityNotFoundException | SecurityException e) {

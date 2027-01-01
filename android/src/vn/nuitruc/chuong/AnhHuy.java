@@ -35,6 +35,7 @@ final class AnhHuy {
             v.delete();
         }
         Widget.ve(c);
+        if (ViTri.oQuan(c).equals("1")) danhTrong(c);
         return true;
     }
     static String[] ds(Context c) {
@@ -76,6 +77,13 @@ final class AnhHuy {
         b.compress(Bitmap.CompressFormat.JPEG, 85, r);
         return Base64.encodeToString(r.toByteArray(), Base64.NO_WRAP);
     }
+    /** Máy đang ở quán: ghi nhớ cho các ảnh chụp trong 2 phút vừa rồi, để trang in địa chỉ quán lên ảnh. */
+    static synchronized void danhTrong(Context c) {
+        java.util.Set<String> s = new java.util.HashSet<>(Kho.nho(c).getStringSet("huytrong", new java.util.HashSet<>())), con = new java.util.HashSet<>();
+        for (String t : ds(c)) if (s.contains(t) || Math.abs(System.currentTimeMillis() - Long.parseLong(t)) < 120000) con.add(t);
+        if (!con.equals(s)) Kho.nho(c).edit().putStringSet("huytrong", con).apply();
+    }
+    static boolean trong(Context c, String ma) { return Kho.nho(c).getStringSet("huytrong", new java.util.HashSet<>()).contains(ma); }
     static void xoa(Context c, String ma) {
         File f = tep(c, ma);
         if (f != null) f.delete();

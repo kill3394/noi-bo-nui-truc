@@ -42,6 +42,30 @@ final class ViTri {
         Kho.nho(c).edit().putString("vitri", chu).commit();
     }
 
+    private static String oKq = "";
+    private static long oLuc;
+    private static boolean oDang;
+    /** "1" máy ở quán, "0" ở ngoài, "" chưa biết (đang xem, hỏi lại sau một giây). Kết quả chỉ nằm trong bộ nhớ app, dùng để ghi địa chỉ quán lên ảnh. */
+    static synchronized String oQuan(Context c) {
+        if (!oKq.isEmpty() && SystemClock.elapsedRealtime() - oLuc < 60000) return oKq;
+        if (!oDang) {
+            oDang = true;
+            new Thread(() -> {
+                Location l = null;
+                try { l = lay(c); } catch (RuntimeException e) { android.util.Log.w("ChuongNVL", "oQuan", e); }
+                String k = "";
+                if (l != null && SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos() < 300000000000L) {
+                    float[] d = new float[1];
+                    Location.distanceBetween(l.getLatitude(), l.getLongitude(), CauHinh.LAT, CauHinh.LNG, d);
+                    k = l.getAccuracy() <= CauHinh.BAN_KINH && d[0] <= CauHinh.BAN_KINH ? "1" : d[0] - l.getAccuracy() > CauHinh.BAN_KINH ? "0" : "";
+                }
+                synchronized (ViTri.class) { oKq = k; oLuc = SystemClock.elapsedRealtime(); oDang = false; }
+                if (k.equals("1")) AnhHuy.danhTrong(c);
+            }).start();
+        }
+        return "";
+    }
+
     private static Location lay(Context c) {
         boolean tinh = quyen(c, Manifest.permission.ACCESS_FINE_LOCATION);
         if (!tinh && !quyen(c, Manifest.permission.ACCESS_COARSE_LOCATION)) return null;
