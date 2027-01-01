@@ -686,8 +686,20 @@ function luuAnh(o) {
 function xemAnh(id, co) {
   id = String(id); const cache = CacheService.getScriptCache(), k = cache.get('n' + id);
   if (co === 'nho' && k) return 'data:image/jpeg;base64,' + k;
-  const a = bang_('anh').ds.find(x => x.file === id || x.id === id); if (!a) return null;
-  const f = DriveApp.getFileById(a.file); let b = null;
+  const a = bang_('anh').ds.find(x => x.file === id || x.id === id); return a ? anh_(id, a.file, co) : null;
+}
+// Lưu trữ ảnh của app Hủy: lấy nhiều ảnh một lượt. Ảnh nào không đọc được thì trả null, các ảnh khác vẫn có
+function xemNhieuAnh(ids, co) {
+  if (!Array.isArray(ids)) throw new Error('Danh sách ảnh không đúng');
+  const kq = {}, cache = CacheService.getScriptCache(), con = [];
+  ids.slice(0, co === 'nho' ? 12 : 4).map(String).forEach(id => { const k = co === 'nho' && cache.get('n' + id); if (k) kq[id] = 'data:image/jpeg;base64,' + k; else con.push(id); });
+  if (!con.length) return kq;
+  const co1 = {}; bang_('anh').ds.forEach(a => { co1[a.file] = 1; });
+  con.forEach(id => { kq[id] = null; if (co1[id]) try { kq[id] = anh_(id, id, co); } catch (e) { console.error(e); } });
+  return kq;
+}
+function anh_(id, file, co) {
+  const cache = CacheService.getScriptCache(), f = DriveApp.getFileById(file); let b = null;
   if (co === 'nho') try { b = f.getThumbnail(); } catch (e) { console.error(e); }
   b = b || f.getBlob(); const t = Utilities.base64Encode(b.getBytes());
   if (co === 'nho' && t.length < 9e4) cache.put('n' + id, t, 21600);
