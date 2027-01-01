@@ -133,8 +133,8 @@ details p{margin-top:10px}
 #aids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 #ai button{border:0;border-radius:14px;padding:13px 14px;min-height:50px;font:inherit;font-weight:600;color:inherit;background:#fffdf9;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(74,44,29,.12)}
 #ai button[aria-pressed=true]{background:var(--nau);color:#fff7ea}
-#toi img,#aiql img{width:28px;height:28px;flex:none}
-#ai #aiql{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}#aiql img{width:34px;height:34px}
+#toi:has(img){gap:4px;padding-right:12px;white-space:nowrap}#toi img,#aiql img{width:50px;height:50px;margin:-9px -6px -9px -9px;flex:none}
+#ai #aiql{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}#aiql img{width:72px;height:72px;margin:-8px 0}
 #aimk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 #aimk input{flex:1;min-width:0;border:1px solid #d9c5a8;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;color:inherit;background:#fff}
 #ai #aimk button{background:var(--nau);color:#fff7ea}#aimk button:disabled{opacity:.55}
@@ -246,7 +246,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <div id="aids"></div>
   <button class="phu" id="ailai" hidden>Tải lại danh sách</button>
   <button class="phu" id="aitam" hidden>Vào tạm, chọn tên sau</button>
-  <button class="phu" id="aiql" aria-expanded="false" aria-controls="aimk"><img src="bunhin.svg" alt="">Bù nhìn</button>
+  <button class="phu" id="aiql" aria-expanded="false" aria-controls="aimk"><img src="emoji/bunhin.webp" alt="">Bù nhìn</button>
   <form id="aimk" hidden><input type="password" id="aipin" autocomplete="off" aria-label="Mật khẩu Bù nhìn" placeholder="Mật khẩu"><button>Vào</button><p id="ailoi" role="alert"></p></form>
   <button class="phu" id="aidong" hidden>Quay lại</button>
 </div></section>
@@ -343,7 +343,7 @@ if(NS){
   let la=doc(),tagBaoMay=()=>{};
   const nen=co=>{for(const e of[document.querySelector('header'),document.querySelector('main'),$('view')])e.inert=co};
   const dua=(w,o)=>w.postMessage({nt:'ai',ten:la&&la.ten||'',bn:la&&la.bn||''},o);
-  const hien=()=>{$('toi').hidden=!la;if(!la)return;$('toi').textContent=(la.bn?'Bù nhìn':la.ten)+' · Đổi';if(la.bn){const i=new Image;i.alt='';i.src='bunhin.svg';$('toi').prepend(i)}};
+  const hien=()=>{$('toi').hidden=!la;if(!la)return;$('toi').textContent=(la.bn?'Bù nhìn':la.ten)+' · Đổi';if(la.bn){const i=new Image;i.alt='';i.src='emoji/bunhin.webp';$('toi').prepend(i)}};
   const dong=()=>{$('ai').hidden=true;nen(false);tagXem()};
   const chon=o=>{la=o;localStorage.setItem('toi',JSON.stringify(o));hien();dong();tagBaoMay();if(YK)ykDangKy().catch(()=>{});if($('view').classList.contains('on'))di($('ext').href)};
   const tai=async()=>{
