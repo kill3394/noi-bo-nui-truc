@@ -18,6 +18,7 @@ button:focus-visible{outline:3px solid #ffd67a;outline-offset:3px}
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #kinh{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:0 0 26px 26px;background:#0c0806}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dau{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #chop{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#chop.on{animation:c .25s}@keyframes c{0%{opacity:.85}}
 #nha{position:absolute;top:12px;left:12px;height:44px;padding:0 16px;border-radius:99px;background:#17100cb3;font-weight:600;font-size:15px}
 #loi{position:relative;max-width:330px;padding:20px;text-align:center;line-height:1.55;font-size:16px}
@@ -30,12 +31,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #xong{justify-self:end;min-height:52px;padding:0 16px;border-radius:16px;background:#ffd67a;color:#3d2316;font-weight:700;font-size:15px}
 @media(prefers-reduced-motion:reduce){#chop.on{animation:none}}
 </style></head><body>
-<div id="kinh"><video id="v" autoplay playsinline muted></video><div id="chop"></div><button id="nha">Trang chủ</button>
+<div id="kinh"><video id="v" autoplay playsinline muted></video><canvas id="dau" aria-hidden="true"></canvas><div id="chop"></div><button id="nha">Trang chủ</button>
 <div id="loi" hidden><p id="chu"></p><button id="may">Mở máy ảnh</button></div></div>
 <div id="tam" aria-live="polite"></div>
 <div id="duoi"><span></span><button id="chup" aria-label="Chụp" disabled></button><button id="xong" hidden></button></div>
 <input id="f" type="file" accept="image/*" capture="environment" hidden>
-<script src="anhhuy.js"></script>
+<script src="anhhuy.js"></script><script src="config.js"></script><script src="dauanh.js"></script><script src="oquan.js"></script>
 <script>
 // Trang máy ảnh riêng để chụp hủy nhanh: mở ra là thấy ống kính, chụp xong thì sang phiếu Hủy hàng trong app
 const $=i=>document.getElementById(i),v=$('v');let luong=null,dangMo=false,ds=[];
@@ -49,17 +50,21 @@ async function mo(){
   dangMo=false}
 const ve=()=>{$('tam').replaceChildren(...ds.map(a=>{const o=document.createElement('div'),i=new Image,b=document.createElement('button'),x=document.createElement('i');i.src=a.anh;i.alt='Ảnh lúc '+new Date(a.luc).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});x.textContent='✕';b.append(x);b.setAttribute('aria-label','Bỏ ảnh');b.onclick=async()=>{await AnhHuy.xoa(a.id);ds=ds.filter(y=>y!==a);ve()};o.append(i,b);return o}));
   $('tam').scrollLeft=1e6;$('xong').hidden=!ds.length;$('xong').textContent='Nhập số ('+ds.length+')'};
-async function cat(nguon,w,h){
-  const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(nguon,0,0,c.width,c.height);
-  const a={id:'w'+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x+256).toString(16).slice(1)).join(''),luc:Date.now(),anh:c.toDataURL('image/jpeg',.85)};
+// Giờ, ngày và địa chỉ quán hiện sẵn trên ống kính, rồi in vào ảnh lúc chụp. Ngoài quán hoặc chưa rõ vị trí thì không ghi địa chỉ
+let quan=false;const veDau=()=>{const c=$('dau'),k=devicePixelRatio||1;c.width=c.clientWidth*k;c.height=c.clientHeight*k;if(luong)DauAnh.ve(c.getContext('2d'),c.width,c.height,Date.now(),quan)};
+const xemQuan=()=>{if(!document.hidden)oQuan(true).then(r=>{quan=!!r;veDau()})};
+v.addEventListener('playing',()=>{veDau();xemQuan()});addEventListener('resize',veDau);setInterval(veDau,5e3);setInterval(xemQuan,9e4);
+async function cat(nguon,w,h,luc=Date.now()){
+  const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.drawImage(nguon,0,0,c.width,c.height);DauAnh.ve(g,c.width,c.height,luc,quan);
+  const a={id:'w'+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x+256).toString(16).slice(1)).join(''),luc,dau:1,anh:c.toDataURL('image/jpeg',.85)};
   ds.push(a);ve();
   try{await AnhHuy.luu(a)}catch(e){ds=ds.filter(y=>y!==a);ve();$('loi').hidden=false;$('chu').textContent='Máy không cất được ảnh. Kiểm tra bộ nhớ, hoặc tắt chế độ duyệt ẩn danh.'}}
 $('chup').onclick=()=>{if(!v.videoWidth)return;$('chop').classList.remove('on');void $('chop').offsetWidth;$('chop').classList.add('on');cat(v,v.videoWidth,v.videoHeight)};
-$('may').onclick=()=>{$('f').value='';$('f').click()};
+$('may').onclick=()=>{DauAnh.san(true);$('f').value='';$('f').click()};
 $('f').onchange=async()=>{const t=$('f').files[0];if(!t)return;
   const gio=((await t.slice(0,262144).text()).match(/20\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/g)||[]).sort()[0],luc=gio?new Date(gio.slice(0,10).replace(/:/g,'-')+'T'+gio.slice(11)).getTime():t.lastModified||Date.now();
   if(Math.abs(Date.now()-luc)>9e5){$('chu').textContent='Ảnh này không phải vừa chụp. Hãy chụp trực tiếp.';return}
-  try{const b=await createImageBitmap(t,{imageOrientation:'from-image'});await cat(b,b.width,b.height)}catch(e){$('chu').textContent='Không đọc được ảnh, bạn chụp lại nhé.'}};
+  try{const b=await createImageBitmap(t,{imageOrientation:'from-image'});quan=await DauAnh.oQuan(4e3);await cat(b,b.width,b.height,luc)}catch(e){$('chu').textContent='Không đọc được ảnh, bạn chụp lại nhé.'}};
 $('xong').onclick=()=>{tat();location.href='./#huy'};
 $('nha').onclick=()=>{tat();location.href='./'};
 document.addEventListener('visibilitychange',()=>document.hidden?tat():mo());addEventListener('pageshow',mo);addEventListener('pagehide',tat);

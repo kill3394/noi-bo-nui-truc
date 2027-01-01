@@ -269,7 +269,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <button id="chtat">Tắt chuông</button><button id="chxem">Xem tem</button>
 </div></section>
 <script src="anhhuy.js"></script>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="dauanh.js"></script><script src="oquan.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 $('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'});
@@ -601,10 +601,15 @@ if(MAY){
   tem();addEventListener('hashchange',tem);
 }
 // Chụp hủy nhanh: widget của app Android hoặc trang huy.html cất ảnh trong máy rồi mở trang này với #huy. Ảnh chờ được đưa cho app Hàng hóa, phiếu chốt xong thì app đó báo để xoá
+// App con hỏi máy có đang ở quán không để ghi địa chỉ lên ảnh ({nt:'oquan',xin}), trả {nt:'oquan',co}: chỉ có hoặc không, không gửi tọa độ
+addEventListener('message',async e=>{
+  if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||e.data.nt!=='oquan'||'co'in e.data)return;
+  const co=await oQuan(!!e.data.xin);if(co!==null)e.source.postMessage({nt:'oquan',co},e.origin);
+});
 const HH=APPS.find(a=>a.icon==='hanghoa'&&a.link);
 if(HH){
   const CU=MAY&&MAY.anhHuy;let den=false,khung=null;
-  const lay=async()=>[...(CU?JSON.parse(MAY.anhHuy()).map(m=>({id:'m'+m,luc:+m,anh:'data:image/jpeg;base64,'+MAY.docAnhHuy(m)})).filter(a=>a.anh.length>99):[]),...await AnhHuy.ds().catch(()=>[])];
+  const lay=async()=>[...(CU?JSON.parse(MAY.anhHuy()).map(m=>({id:'m'+m,luc:+m,anh:'data:image/jpeg;base64,'+MAY.docAnhHuy(m),trong:!!MAY.noiAnhHuy&&MAY.noiAnhHuy(m)})).filter(a=>a.anh.length>99):[]),...await AnhHuy.ds().catch(()=>[])];
   addEventListener('message',async e=>{
     if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||!$('view').classList.contains('on')||$('ext').href!==HH.link)return;
     const d=e.data,tra=o=>e.source.postMessage(o,e.origin);
