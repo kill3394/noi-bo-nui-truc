@@ -6,7 +6,7 @@ const TRON = { '0,5': 'Tròn 0,5', len: 'Tròn lên', xuong: 'Tròn xuống' };
 const TAB = {
   data: ['DATA XUẤT NHẬP HỦY', 1, { ngay: 'NGÀY', loai: 'LOẠI', diem: 'CỬA HÀNG', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', sl: 'SỐ LƯỢNG', ghi: 'LÝ DO / GHI CHÚ', nguoi: 'NGƯỜI TẠO', luc: 'GIỜ TẠO', anh: 'ẢNH', id: 'MÃ PHIẾU' }],
   ton: ['TỒN HÀNG', 1, { ngay: 'NGÀY', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dau: 'TỒN ĐẦU', ve: 'NHẬP', nhap: 'NHẬP ĐC', xuat: 'XUẤT ĐC', huy: 'HỦY', kho: 'KHU VỰC KHO', quay: 'KHU VỰC QUẦY BAR', le: 'CÁCH ĐO LẺ', can: 'SỐ LẺ', cuoi: 'TỒN CUỐI', nguoi: 'NGƯỜI KIỂM', luc: 'GIỜ KIỂM', anh: 'ẢNH HỦY', ban: 'SỐ BÁN', lech: 'CHÊNH LỆCH', n1: 'NSX 1', t1: 'TỒN NSX 1', n2: 'NSX 2', t2: 'TỒN NSX 2', kho2: 'KHO (NSX 2)', quay2: 'QUẦY BAR (NSX 2)', can2: 'SỐ LẺ (NSX 2)' }],
-  dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN', coc: 'CỐC ĐANG BÁN', kv: 'KHU VỰC' }],
+  dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN', coc: 'CỐC ĐANG BÁN', kv: 'KHU VỰC', tk: 'THỨ TỰ KHO', tq: 'THỨ TỰ QUẦY BAR', tl: 'THỨ TỰ LẺ' }],
   sale: ['Item Sale', 2, { ngay: 'Ngày', mon: 'Mã món', sl: 'Đã bán' }],
   dl: ['ĐỊNH LƯỢNG', 3, { ma: 'CODE', mon: 'MÃ HÀNG', dl: 'ĐỊNH LƯỢNG', btp: 'BTP', qd: 'QUY ĐỔI BTP', doi: 'ĐỔI ĐƠN VỊ (/)' }],
   anh: ['ẢNH', 1, { id: 'MÃ ẢNH', luc: 'GIỜ CHỤP', ma: 'MÃ HÀNG', nguoi: 'NGƯỜI CHỤP', link: 'LINK', file: 'MÃ FILE' }],
@@ -63,6 +63,8 @@ function caiDat() {
     if (s.getMaxColumns() < n + thieu.length) s.insertColumnsAfter(s.getMaxColumns(), n + thieu.length - s.getMaxColumns());
     s.getRange(1, 1).copyTo(s.getRange(1, n + 1, 1, thieu.length), { formatOnly: true });
     s.getRange(1, n + 1, 1, thieu.length).setValues([thieu]);
+    const c = co.indexOf('KHU VỰC'), m = s.getLastRow() - 1; // khu vực lưu từ trước khi có Lẻ: khi đó cột Lẻ luôn hiện, nên thêm Lẻ vào
+    if (k === 'dm' && c >= 0 && thieu.indexOf('THỨ TỰ LẺ') >= 0 && m > 0) { const r = s.getRange(2, c + 1, m, 1), v = r.getValues(); if (v.some(x => x[0] !== '')) r.setValues(v.map(x => [x[0] === '' ? '' : ghiKv_(docKv_(x[0]) + 'l')])); }
   });
   const t = bang_('ton', 1), r = s => t.s.getRange(2, t.c[s] + 1, t.s.getMaxRows() - 1, 1);
   ['n1', 'n2'].forEach(k => r(k).setNumberFormat('dd/mm/yyyy')); ['t1', 't2', 'kho2', 'quay2', 'can2', 'ban', 'lech'].forEach(k => r(k).setNumberFormat('#,##0.###'));
@@ -134,8 +136,9 @@ function dm_() {
   b.ds = ds; b.m = co; ds.forEach(x => { co[x.ma] = x; });
   return b;
 }
-// Cột KHU VỰC: "Kho", "Quầy bar" hoặc "Kho, Quầy bar". Để trống là cả hai. Trong app: k, q, kq
-const KV = { k: 'Kho', q: 'Quầy bar', kq: 'Kho, Quầy bar' }, docKv_ = v => { const s = sach_(v), k = s.indexOf('KHO') >= 0, q = s.indexOf('QUẦY') >= 0; return k === q ? 'kq' : k ? 'k' : 'q'; };
+// Cột KHU VỰC: 1 đến 3 trong "Kho, Quầy bar, Lẻ". Để trống là cả ba. Trong app: k, q, l ghép lại, ví dụ kq
+// THỨ TỰ KHO, QUẦY BAR, LẺ: thứ tự riêng khi lọc khu vực đó; để trống thì theo THỨ TỰ KIỂM
+const KV = { k: ['Kho', 'KHO'], q: ['Quầy bar', 'QUẦY'], l: ['Lẻ', 'LẺ'] }, KV3 = Object.keys(KV), ghiKv_ = v => KV3.filter(k => v.indexOf(k) >= 0).map(k => KV[k][0]).join(', '), docKv_ = v => { const s = sach_(v); return KV3.filter(k => s.indexOf(KV[k][1]) >= 0).join('') || 'kql'; };
 // Cột KHÓA THEO SỐ BÁN ghi cả lịch sử: "Khóa từ 31/12/2026; Mở từ 05/01/2027"
 const docKhoa_ = v => (String(v).match(/(Khóa|Mở) từ \d\d\/\d\d\/\d{4}/g) || []).map(t => ({ khoa: t[0] === 'K', ngay: khoaN_(t.slice(-10)) })).sort((a, b) => a.ngay < b.ngay ? -1 : 1);
 const khoaO_ = (x, ngay) => { let k = false; x.ks.forEach(y => { if (y.ngay <= ngay) k = y.khoa; }); return k; };
@@ -229,7 +232,7 @@ function gomTon_(dm, dong, ngay) {
   const ds = dm.ds.filter(x => so_(x.tt) > 0).sort((a, b) => a.tt - b.tt).map(x => {
     const y = dong[ngay][x.ma], r = y.r, L = luat_(x), v = k => r && coSo_(r[k]) ? r[k] : '', han = i => { const k = r && !y.khoa && (r.n1 || r.n2) ? khoaN_(r['n' + i]) : y.loDau[i - 1]; return L && k ? lui_(k, -L) : ''; };
     const s0 = y.dau == null ? null : r2_(y.dau + so_(y.ve) + y.p.nhap - y.p.xuat - y.p.huy);
-    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, kv: x.kv, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? r2_(y.dem - so_(v('t2'))) : v('kho'), quay: v('quay'), can: v('can'), kho2: ngay === MOC ? v('t2') : v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
+    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, kv: x.kv, tk: so_(x.tk), tq: so_(x.tq), tl: so_(x.tl), khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? r2_(y.dem - so_(v('t2'))) : v('kho'), quay: v('quay'), can: v('can'), kho2: ngay === MOC ? v('t2') : v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
   });
   return { ngay, ds, coc: dm.ban.coc(ngay) };
 }
@@ -371,14 +374,15 @@ function khoaNVL(c, the) {
   });
 }
 // Sửa bảng Tồn kho, chỉ Bù nhìn: thứ tự dòng, khu vực của từng NVL, thêm dòng. Chỉ ghi vào DANH MỤC NVL, không đụng số đã kiểm
-// o: { ngay, dong: [{ ma, kv } hoặc { moi: 1, ma, ten, dvt, nhom, kv }] } theo đúng thứ tự muốn hiện
+// o: { ban: 2, ngay, dong: [{ ma, kv, tk, tq, tl } hoặc thêm { moi: 1, ten, dvt, nhom }] } theo đúng thứ tự chung; tk, tq, tl là thứ tự riêng, 0 là theo thứ tự chung
 function luuBang(o, the) {
   if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn sửa được bảng');
   if (!o || !Array.isArray(o.dong) || !o.dong.length || o.dong.length > 400) throw new Error('Bảng chưa có dòng nào');
+  const b2 = o.ban === 2, RI = ['tk', 'tq', 'tl'];
   khoaMay_(() => {
     const b = dm_(), co = {}, ds = [], moi = [], cot = k => b.cuoi < b.dau ? [] : b.s.getRange(b.dau, b.c[k] + 1, b.cuoi - b.dau + 1, 1).getValues(); let so = 0;
     o.dong.forEach(d => {
-      if (!KV[d.kv]) throw new Error('Chọn khu vực cho ' + chu_(d.ten || d.ma, 60));
+      if (!/^k?q?l?$/.test(d.kv || '-')) throw new Error('Chọn khu vực cho ' + chu_(d.ten || d.ma, 60));
       let x = b.m[String(d.ma || '').trim()];
       if (d.moi) {
         const ten = chu_(d.ten, 150), dvt = chu_(d.dvt, 20), nhom = chu_(d.nhom, 40); let ma = chu_(d.ma, 30).toUpperCase();
@@ -394,17 +398,18 @@ function luuBang(o, the) {
         }
       }
       if (!x) throw new Error('Mã hàng không hợp lệ: ' + chu_(d.ma, 20));
-      if (co[x.ma]) return; co[x.ma] = 1; x.kvm = d.kv; ds.push(x);
+      if (co[x.ma]) return; co[x.ma] = 1; x.kvm = b2 ? d.kv : KV3.filter(k => k === 'l' || d.kv.indexOf(k) >= 0).join(''); // trang cũ chưa biết khu vực Lẻ
+      x.m = b2 ? RI.map((k, i) => d.kv.indexOf(KV3[i]) >= 0 && d[k] > 0 && d[k] <= 400 ? Math.round(d[k]) : '') : RI.map(k => so_(x[k]) || ''); ds.push(x);
     });
-    b.ds.filter(x => so_(x.tt) > 0 && !co[x.ma]).sort((p, q) => p.tt - q.tt).forEach(x => { x.kvm = x.kv; ds.push(x); }); // dòng trang chưa biết thì để cuối, không mất
-    const tt = cot('tt'), kv = cot('kv'); let dt = false, dk = false;
+    b.ds.filter(x => so_(x.tt) > 0 && !co[x.ma]).sort((p, q) => p.tt - q.tt).forEach(x => { x.kvm = x.kv; x.m = RI.map(k => so_(x[k]) || ''); ds.push(x); }); // dòng trang chưa biết thì để cuối, không mất
+    const C = ['tt', 'kv'].concat(RI), v = C.map(cot), doi = C.map(() => false);
     ds.forEach((x, i) => {
-      if (moi.indexOf(x) >= 0) { x.tt = i + 1; x.kv = KV[x.kvm]; return; }
-      const r = x._r - b.dau; if (tt[r][0] !== i + 1) { tt[r][0] = i + 1; dt = true; } if (x.kv !== x.kvm) { kv[r][0] = KV[x.kvm]; dk = true; }
+      const moc = [i + 1, x.kv === x.kvm && x._r <= b.cuoi ? null : ghiKv_(x.kvm)].concat(x.m);
+      if (moi.indexOf(x) >= 0) { C.forEach((k, j) => { x[k] = moc[j]; }); return; }
+      moc.forEach((q, j) => { const r = v[j][x._r - b.dau]; if (q !== null && r[0] !== q) { r[0] = q; doi[j] = true; } });
     });
-    if (dt) b.s.getRange(b.dau, b.c.tt + 1, tt.length, 1).setValues(tt);
-    if (dk) b.s.getRange(b.dau, b.c.kv + 1, kv.length, 1).setValues(kv);
-    ghi_(b, moi, ['ma', 'ten', 'dvt', 'doi', 'nhom', 'le', 'tt', 'kv']);
+    C.forEach((k, j) => { if (doi[j]) b.s.getRange(b.dau, b.c[k] + 1, v[j].length, 1).setValues(v[j]); });
+    ghi_(b, moi, ['ma', 'ten', 'dvt', 'doi', 'nhom', 'le'].concat(C));
   });
   return tai(o.ngay);
 }
