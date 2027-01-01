@@ -282,6 +282,7 @@ addEventListener('message',e=>{
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||!$('view').classList.contains('on'))return;
   const d=e.data;
   if(d.nt==='lop'){con={w:e.source,o:e.origin,n:Math.min(99,Math.max(0,d.n|0))};khop()}
+  else if(d.nt==='mo'&&d.app==='hsd'&&TB){const cu=APPS.find(a=>a.link===$('ext').href);if(cu!==TB)roi(()=>{open_(TB,cu);khop()})} // app con mở thẳng app HSD, lùi thì về lại app đó
   else if(d.nt==='chualuu')CHUA=d.co?{w:e.source,o:e.origin}:null;
   else if(d.nt==='dahoi')daHoi=true;
   else if(d.nt==='thoat'){const f=sauDo;sauDo=null;if(d.di){CHUA=null;if(f)f()}}
@@ -289,13 +290,13 @@ addEventListener('message',e=>{
 addEventListener('beforeunload',e=>{if(CHUA)e.preventDefault()});
 // Nút lùi, vuốt lùi: mỗi lần chỉ đóng lớp trên cùng (popup ở đây, rồi popup và trang bên trong app con, rồi app con).
 // Lịch sử của máy luôn có đúng bấy nhiêu bước như số lớp đang mở; app con báo số lớp của nó qua lui.js
-let con={n:0},sau=(history.state&&history.state.lop)||0,choLui=0;
+let veLai=null,con={n:0},sau=(history.state&&history.state.lop)||0,choLui=0;
 const mo_=i=>!$(i).hidden;
 const lopTren=()=>[ // từ trên xuống: đang mở không, cách đóng
   [$('chuong').classList.contains('on'),()=>$('chtat').click()],
   [mo_('ai')&&(mo_('aidong')||mo_('aitam')),()=>$(mo_('aidong')?'aidong':'aitam').click()],
   [mo_('tag')||mo_('tagmoi'),()=>tagGiau()]].filter(l=>l[0]);
-const soLop=()=>lopTren().length+($('view').classList.contains('on')?1+con.n:0);
+const soLop=()=>lopTren().length+($('view').classList.contains('on')?1+con.n+(veLai?1:0):0);
 function khop(){
   if(choLui)return;
   const c=soLop();
@@ -307,6 +308,7 @@ function lui(){
   if(l)l[1]();
   else if($('view').classList.contains('on')){
     if(con.n){con.n--;con.w.postMessage({nt:'lui'},con.o)}
+    else if(veLai)roi(()=>{open_(veLai);khop()});
     else roi(close_);
   }
 }
@@ -315,8 +317,8 @@ function boHash(e){if(e)sau++;history.replaceState({lop:sau},'','./')}
 // Mỗi lần đổi trang là một khung mới: không thêm bước lịch sử, và lúc lùi trình duyệt không tự nạp lại app đã mở trước đó
 let tagDen='',tagGiau=()=>{},tagXem=()=>{},tagMay=async()=>{}; // phần Tag thành viên bên dưới thay ba hàm này
 function di(u){CHUA=sauDo=null;con={n:0};tagGiau();const f=$('frame'),m=f.cloneNode();if(u)m.src=u;else m.removeAttribute('src');f.replaceWith(m)}
-function close_(){if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('');tagXem()}
-function open_(a){$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on')}
+function close_(){veLai=null;if(YK&&$('ext').href===YK.link)ykXem(true);$('view').classList.remove('on');di('');tagXem()}
+function open_(a,ve){veLai=ve||null;$('title').textContent=a.ten;$('ext').href=a.link;di(a.link);$('view').classList.add('on')}
 APPS.forEach(a=>{
   const b=document.createElement('button');b.className='card'+(a.link?'':' off');
   for(const[t,v]of[['span',a.icon],['b',a.ten],['small',a.link?a.mota:'Chưa gắn link']]){
