@@ -76,10 +76,13 @@ function anhKiem(r) {
   const t = anhTemBang_().find(x => String(x[0]) === dong[2]);
   if (!t) throw new Error('Không thấy tem của ảnh này');
   const items = items_(), it = items.find(i => i.key === t[1]) || items.find(i => i.name === t[2]) || { hsd: '', note: '' };
+  // Ảnh đã in giờ (mã ảnh không kết thúc bằng 0000) thì chỉ đọc bản sạch máy gửi kèm, không đọc nhầm giờ in thành chữ trên tem
+  const laAnh = x => x.length < 2e6 && /^\/9j\/[A-Za-z0-9+\/]+=*$/.test(x), ca = String(r.ca || '');
+  const caTam = () => { if (laAnh(ca)) return Utilities.newBlob(Utilities.base64Decode(ca), 'image/jpeg', 'tem'); if (!/0000$/.test(u)) throw new Error('Thiếu ảnh sạch để đọc tem'); return DriveApp.getFileById(dong[8]).getBlob(); };
   let chu = null;
   try {
     const b64 = String(r.tem || '');
-    const blob = b64.length < 2e6 && /^\/9j\/[A-Za-z0-9+\/]+=*$/.test(b64) ? Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'tem') : DriveApp.getFileById(dong[8]).getBlob();
+    const blob = laAnh(b64) ? Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'tem') : caTam();
     chu = temDoc_(blob);
   } catch (e) { console.error(e); }
   const mau = r.mau === 0 || (r.mau > 0 && r.mau < 7) ? Number(r.mau) : -1;
@@ -88,7 +91,7 @@ function anhKiem(r) {
   const that = { ten: String(t[2]), start: new Date(t[4]).getTime(), exp: new Date(t[5]).getTime(), store: String(t[6]), hsd: it.hsd, note: it.note || '' }, tens = items.map(i => i.name);
   let kq = temSo_(chu, that, mau, tens);
   // Ảnh cắt sát chưa khớp hết thì đọc thêm cả tấm, dòng nào một lần đọc khớp là khớp
-  if (chu !== null && r.tem && kq.c !== 'Khớp') try { kq = temGop_(kq, temSo_(temDoc_(DriveApp.getFileById(dong[8]).getBlob()), that, mau, tens)); } catch (e) { console.error(e); }
+  if (chu !== null && r.tem && kq.c !== 'Khớp') try { kq = temGop_(kq, temSo_(temDoc_(caTam()), that, mau, tens)); } catch (e) { console.error(e); }
   return anhGhiKq_(u, kq.c, Object.assign({ x: kq.x, e: new Date(t[5]).getTime() }, o ? { o: o } : {}));
 }
 // Người xem chốt lại: dung = true (tem đúng) hoặc false (tem sai)
