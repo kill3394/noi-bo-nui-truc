@@ -281,7 +281,7 @@ let CHO=[],veCho=()=>{},cuonCho=false; // cuonCho: vừa chụp xong thì cuộn
 const conCho=()=>CHO.filter(a=>!P||!P.dong.some(d=>d.anh.includes(a))),noiTong=o=>{try{top.postMessage(o,'*')}catch(e){}};
 async function nhanCho(ds){if(!Array.isArray(ds))return;let them=0;for(const a of ds){if(!a||CHO.some(c=>c.cho===a.id)||!/^data:image\/jpeg;base64,/.test(a.anh))continue;
     try{const b=atob(a.anh.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const bm=await createImageBitmap(new Blob([u],{type:'image/jpeg'}));
-      if(!CHO.some(c=>c.cho===a.id)){const m={id:'a'+ma16(),luc:+a.luc||Date.now(),to:thu(bm,1280,.62),nho:thu(bm,320,.6),cho:String(a.id),chon:false};IMG.set(m.id,m);CHO.push(m);them++}bm.close()}catch(e){}}
+      if(!CHO.some(c=>c.cho===a.id)){const l=+a.luc||Date.now(),c=a.dau?bm:inDau(bm,l,a.trong===true),m={id:'a'+ma16(),luc:l,to:thu(c,1280,.62),nho:thu(c,320,.6),cho:String(a.id),chon:false};IMG.set(m.id,m);CHO.push(m);them++}bm.close()}catch(e){}}
   if(!them)return;CHO.sort((a,b)=>a.luc-b.luc);if(man==='huy'&&!xemT)veCho();else if(!man&&D)ve()}
 const bao1=a=>{const n=ngayLam(a.luc),g=new Date(a.luc).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'});return D&&n!==D.ngay?ngayV(n)+' '+g:g};
 // Lần mở sau hiện ngay số của lần trước trên máy này rồi mới lấy số mới. SC: đang hiện số cũ; khi đó bảng Tồn kho chỉ xem, chưa nhập được
@@ -404,7 +404,7 @@ function veKho(m){
 // Đổi cách dùng của mục nào thì sửa bài của mục đó. Mỗi bước: [hình, tên bước, cách làm]; chữ trong ** là tên nút trên màn hình
 const HDNgay=['lich','Chọn ngày','Mặc định là hôm nay. Ghi bù thì bấm **Hôm qua** hoặc chọn ngày trong lịch, lùi được tối đa 31 ngày. Trước 2 giờ sáng vẫn tính là ngày hôm trước.'],
  HDSl=['cong','Nhập số lượng','Bấm **+**, **−** hoặc gõ thẳng vào ô. Gõ được số lẻ như 0,5 và phép tính như 24*3.'],
- HDAnh=['may','Chụp ảnh từng mặt hàng','Bấm hình máy ảnh rồi chụp trực tiếp. Mỗi mặt hàng cần ít nhất 1 ảnh, tối đa 5 ảnh. Ảnh cũ trong máy không dùng được. Chụp nhầm thì bấm ✕ trên ảnh.'],
+ HDAnh=['may','Chụp ảnh từng mặt hàng','Bấm hình máy ảnh rồi chụp trực tiếp. Mỗi mặt hàng cần ít nhất 1 ảnh, tối đa 5 ảnh. Ảnh cũ trong máy không dùng được. Giờ, ngày chụp tự in lên ảnh. Muốn có cả địa chỉ quán thì cho app dùng vị trí khi máy hỏi. Chụp nhầm thì bấm ✕ trên ảnh.'],
  HDTim=['tim','Thêm mặt hàng','Gõ tên (không cần dấu) hoặc mã, rồi bấm vào mặt hàng. Các nút có dấu + bên dưới là hàng hay dùng, bấm một lần là thêm.'],
  HDXoa=['sai','Chốt nhầm thì xóa phiếu','Ở trang đầu Hàng hóa, mục Hôm nay, bấm vào phiếu rồi bấm **Xoá phiếu**, sau đó tạo lại. Bạn chỉ xóa được phiếu của mình trong ngày, quá ngày thì báo quản lý.'],
  HDDc=(noi,hoi,nguoc)=>[['Tạo phiếu',[HDNgay,['cua',hoi,'Bấm vào mã cửa hàng. Không thấy thì bấm **Khác** rồi gõ mã cửa hàng.'],HDTim,HDSl,HDAnh,['chot','Bấm Chốt phiếu','Hiện "Đã chốt phiếu" là xong, số tự vào cột '+noi+' của Tồn kho. Nếu báo chưa chốt được thì phiếu vẫn còn, bấm lại là được.']]],
@@ -464,7 +464,7 @@ function veForm(m){
   const hopCho=h('div.hop.cho',{hidden:''});
   veCho=()=>{if(!huy||!hopCho.isConnected&&hopCho.parentNode)return;const l=conCho();hopCho.hidden=!l.length;if(!l.length)return;if(!l.some(a=>a.chon))l[0].chon=true;const n=l.filter(a=>a.chon).length;
     hopCho.replaceChildren(dau('may','Ảnh vừa chụp ('+l.length+')'),h('div.cho2',{},...l.map(a=>h('div.tam',{},h('button.xem',{type:'button','aria-pressed':String(!!a.chon),'aria-label':'Ảnh lúc '+bao1(a),onclick:()=>{a.chon=!a.chon;if(a.chon&&l.filter(y=>y.chon).length>TOI_DA)a.chon=false;if(!l.some(y=>y.chon))a.chon=true;veCho()}},h('img',{src:a.nho,alt:''}),h('i',{},bao1(a))),h('button.bo',{type:'button','aria-label':'Xoá ảnh lúc '+bao1(a),onclick:()=>hoi('Xoá ảnh này?','Ảnh chụp lúc '+bao1(a)+' chưa nhập vào phiếu nào.','Giữ ảnh','Xoá ảnh',()=>{CHO=CHO.filter(y=>y!==a);noiTong({nt:'bohuy',ds:[a.cho]});veCho()})},'✕'))),
-      h('button.cam',{type:'button','aria-label':'Chụp thêm',onclick:()=>{nhanAnh=(a,t)=>{if(t)return $('loi').replaceChildren(tinP(t,'loi'));$('loi').replaceChildren();a.cho='w'+ma16();a.chon=false;CHO.push(a);noiTong({nt:'themhuy',a:{id:a.cho,luc:a.luc,anh:a.to}});veCho()};$('cam').value='';$('cam').click()}},hinh('may'))),
+      h('button.cam',{type:'button','aria-label':'Chụp thêm',onclick:()=>{nhanAnh=(a,t)=>{if(t)return $('loi').replaceChildren(tinP(t,'loi'));$('loi').replaceChildren();a.cho='w'+ma16();a.chon=false;CHO.push(a);noiTong({nt:'themhuy',a:{id:a.cho,luc:a.luc,anh:a.to,dau:1}});veCho()};moMay()}},hinh('may'))),
       h('p.cho3',{},n>1?'Đang chọn '+n+' ảnh. Tìm mặt hàng bên dưới để gắn.':'Tìm mặt hàng bên dưới để gắn vào ảnh đang chọn.'));
     if(cuonCho&&!P.dong.length){cuonCho=false;setTimeout(()=>hopCho.scrollIntoView({block:'start'}),50)}};
   const veHang=()=>{baoTong();veCho();$('luu').replaceChildren(hinh('chot'),P.dong.length?'Chốt phiếu ('+P.dong.length+')':'Chốt phiếu');
@@ -507,18 +507,20 @@ $('luu').onclick=async()=>{
 // Máy ảnh: bấm là mở máy ảnh, ảnh thu nhỏ ngay trên máy. Lúc lưu thì gửi từng ảnh lên trước, xong hết mới lưu phiếu nên không có phiếu thiếu ảnh
 const TOI_DA=5,IMG=new Map;let nhanAnh=null;
 const thu=(bm,canh,q)=>{const k=Math.min(1,canh/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+// In giờ chụp, ngày và địa chỉ quán vào góc ảnh (dauanh.js của app tổng, dùng chung mọi app). Ngoài quán hoặc chưa rõ vị trí thì không ghi địa chỉ
+const inDau=(bm,luc,co)=>{const c=document.createElement('canvas'),k=Math.min(1,1280/Math.max(bm.width,bm.height)),g=c.getContext('2d');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);g.drawImage(bm,0,0,c.width,c.height);if(window.DauAnh)DauAnh.ve(g,c.width,c.height,luc,co);return c},moMay=()=>{if(window.DauAnh)DauAnh.san(true);$('cam').value='';$('cam').click()};
 // Chỉ nhận ảnh vừa chụp: giờ trong ảnh (EXIF), không có thì giờ của file
 const lucChup=async f=>{const m=((await f.slice(0,262144).text()).match(/20\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/g)||[]).sort()[0];return m?new Date(m.slice(0,10).replace(/:/g,'-')+'T'+m.slice(11)).getTime():f.lastModified||Date.now()};
 $('cam').onchange=async e=>{const f=e.target.files[0],nhan=nhanAnh;if(!f||!nhan)return;
-  try{if(!window.XEM_THU&&Math.abs(Date.now()-await lucChup(f))>9e5)return nhan(null,'Ảnh này không phải vừa chụp. Hãy chụp trực tiếp.');
-    const bm=await createImageBitmap(f,{imageOrientation:'from-image'}),a={id:'a'+ma16(),luc:Date.now(),to:thu(bm,1280,.62),nho:thu(bm,320,.6)};if(bm.close)bm.close();IMG.set(a.id,a);nhan(a)}
+  try{let luc=await lucChup(f);if(window.XEM_THU)luc=Date.now();if(Math.abs(Date.now()-luc)>9e5)return nhan(null,'Ảnh này không phải vừa chụp. Hãy chụp trực tiếp.');
+    const bm=await createImageBitmap(f,{imageOrientation:'from-image'}),c=inDau(bm,luc,!!window.DauAnh&&await DauAnh.oQuan(3e3)),a={id:'a'+ma16(),luc,to:thu(c,1280,.62),nho:thu(c,320,.6)};if(bm.close)bm.close();IMG.set(a.id,a);nhan(a)}
   catch(x){nhan(null,'Không đọc được ảnh, bạn chụp lại nhé.')}};
 const layAnh=async(id,co)=>{const c=IMG.get(id)||{};if(!c[co]){const r=await goi('xemAnh',id,co);if(!r)throw 0;c[co]=r;IMG.set(id,c)}return c[co]};
 function moTo(id,ten){const d=$('to');$('toi').removeAttribute('src');$('toi').alt='Ảnh '+ten;$('top').textContent=ten;$('tod').onclick=()=>d.close();d.showModal();layAnh(id,'to').then(u=>{$('toi').src=u}).catch(()=>{$('top').textContent='Không tải được ảnh, đóng rồi mở lại để thử.'})}
 const tam=(id,ten,bo)=>{const x=h('button.xem',{type:'button','aria-label':'Xem ảnh '+ten,onclick:()=>moTo(id,ten)},'Đang tải');layAnh(id,'nho').then(u=>x.replaceChildren(h('img',{src:u,alt:''}))).catch(()=>{x.textContent='Lỗi ảnh'});return h('div.tam',{},x,bo&&h('button.bo',{type:'button','aria-label':'Bỏ ảnh '+ten,onclick:bo},'✕'))};
 // cu: mã ảnh đã lưu; ds: ảnh mới chụp, chưa lưu
 function oAnh(ten,ds,doi,cu=[]){
-  const e=h('div.anh',{}),loi=h('p.canh',{hidden:''}),v=()=>{const n=cu.length+ds.length,b=h('button.cam'+(n?'.co':''),{type:'button','aria-label':(n?'Chụp thêm ':'Chụp ảnh ')+ten,onclick:()=>{nhanAnh=(a,t)=>{loi.hidden=!t;loi.textContent=t||'';if(a){ds.push(a);v();doi()}};$('cam').value='';$('cam').click()}},hinh('may'));
+  const e=h('div.anh',{}),loi=h('p.canh',{hidden:''}),v=()=>{const n=cu.length+ds.length,b=h('button.cam'+(n?'.co':''),{type:'button','aria-label':(n?'Chụp thêm ':'Chụp ảnh ')+ten,onclick:()=>{nhanAnh=(a,t)=>{loi.hidden=!t;loi.textContent=t||'';if(a){ds.push(a);v();doi()}};moMay()}},hinh('may'));
 
     e.replaceChildren(...cu.map(i=>tam(i,ten)),...ds.map(a=>tam(a.id,ten,()=>{ds.splice(ds.indexOf(a),1);v();doi()})),...(n<TOI_DA?[b]:[]))};v();return h('div',{},e,loi);
 }
@@ -998,4 +1000,4 @@ async function lamMoi(){const nx=ngT;dangT++;try{const r=await goi('tai',nx);if(
 async function nenSau(){if(Date.now()-nenLuc<6e4)return;nenLuc=Date.now();try{if(await goi('nen'))lamMoi()}catch(e){}}
 hienAi();docD();ve();lamMoi();
 </script>
-<script src="https://so2nuitruc.github.io/noi-bo-nui-truc/lui.js"></script></body></html>
+<script src="https://so2nuitruc.github.io/noi-bo-nui-truc/dauanh.js" onload="window.DauAnh&&DauAnh.san()"></script><script src="https://so2nuitruc.github.io/noi-bo-nui-truc/lui.js"></script></body></html>
