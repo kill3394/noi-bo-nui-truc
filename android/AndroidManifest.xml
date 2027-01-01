@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.nuitruc.chuong"
-    android:versionCode="10" android:versionName="2.8">
+    android:versionCode="11" android:versionName="2.9">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -31,6 +31,17 @@
             </intent-filter>
         </activity>
         <activity android:name=".CaiDatActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ChupActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode" />
+        <receiver android:name=".Widget" android:exported="false" android:label="Chụp hủy, nút vuông">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_vuong" />
+        </receiver>
+        <receiver android:name=".Widget$Ngang" android:exported="false" android:label="Chụp hủy, thanh ngang">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_ngang" />
+        </receiver>
         <activity android:name=".ReoActivity" android:exported="false" android:launchMode="singleInstance"
             android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true"
             android:screenOrientation="portrait" android:taskAffinity="" />

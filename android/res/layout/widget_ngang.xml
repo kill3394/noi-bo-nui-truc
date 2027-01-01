@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:background="@drawable/w_nen" android:padding="7dp">
+    <LinearLayout android:id="@+id/w_chup" android:layout_width="0dp" android:layout_weight="1.7" android:layout_height="match_parent"
+        android:orientation="horizontal" android:gravity="center" android:background="@drawable/w_nut" android:contentDescription="Chụp ảnh hủy">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/w_may" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:maxLines="1"
+            android:text="Chụp hủy" android:textColor="#ffffff" android:textSize="17dp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_nhap" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center">
+        <TextView android:id="@+id/w_so" android:layout_width="wrap_content" android:layout_height="24dp" android:minWidth="24dp" android:gravity="center"
+            android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/w_so" android:textColor="#3d2316" android:textSize="13dp" android:textStyle="bold" android:visibility="gone" />
+        <TextView android:id="@+id/w_chu" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1"
+            android:text="Mở phiếu" android:textColor="#fff3dc" android:textSize="14dp" android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

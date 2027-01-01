@@ -17,8 +17,9 @@ class H(http.server.SimpleHTTPRequestHandler):
 <script>async function y(e){const f=[...e.files];let t=f.length;try{for(const a of f){const b=await createImageBitmap(a);t+='_'+b.width+'.'+a.lastModified}}catch(r){t+='_LOI_'+f.map(a=>a.size+'.'+a.type+'.'+a.lastModified).join('_')+encodeURIComponent(r+'|'+await f[0].arrayBuffer().then(b=>'doc '+b.byteLength,e=>e+''))+navigator.userAgent.match(/Chrome.[0-9]+/)[0]}k.textContent=t;fetch('/bao-nhieu-'+t)}
 async function x(e){try{const b=await createImageBitmap(e.files[0]);k.textContent='NHAN ANH '+(b.width>9);fetch('/bao-anh-'+b.width+'x'+b.height)}catch(r){k.textContent='LOI '+r}}</script>'''.encode()
             self.send_response(200); self.send_header('Content-Type', 'text/html'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
-        if self.path == '/' and os.path.exists(F.replace('lich.json', 'thu-luu')): # trang thử lưu, chia sẻ, sao chép ảnh
-            b = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luu.html'), 'rb').read()
+        thu = [k for k in ('luu', 'huy') if os.path.exists(F.replace('lich.json', 'thu-' + k))]
+        if self.path == '/' and thu: # trang thử lưu, chia sẻ, sao chép ảnh (luu) hoặc widget chụp hủy (huy)
+            b = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), thu[0] + '.html'), 'rb').read()
             self.send_response(200); self.send_header('Content-Type', 'text/html'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if self.path != '/kq': return super().do_GET()
         b = open(F, 'rb').read() if os.path.exists(F) else b'{"ok":true,"tem":[]}'

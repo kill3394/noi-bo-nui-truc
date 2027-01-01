@@ -32,7 +32,7 @@ import org.json.JSONObject;
 
 /** App tổng: mở trang web nên giao diện và danh sách app con đổi là có ngay. */
 public class MainActivity extends Activity {
-    static final String TEM = "vn.nuitruc.chuong.TEM", YKIEN = "vn.nuitruc.chuong.MO_YKIEN", TAG = "vn.nuitruc.chuong.MO_TAG";
+    static final String TEM = "vn.nuitruc.chuong.TEM", YKIEN = "vn.nuitruc.chuong.MO_YKIEN", TAG = "vn.nuitruc.chuong.MO_TAG", HUY = "vn.nuitruc.chuong.MO_HUY";
     private WebView web;
     private LinearLayout mat;
     private boolean loi;
@@ -81,11 +81,14 @@ public class MainActivity extends Activity {
 
     /** Mở máy ảnh có sẵn của điện thoại, ảnh ghi vào bộ nhớ tạm của app nên không nằm trong Thư viện. */
     private boolean chup() {
+        AnhTam.tep(this).delete();
+        return mo(mayAnh(), CHUP);
+    }
+    static Intent mayAnh() {
         Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, AnhTam.LINK)
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
         i.setClipData(ClipData.newRawUri("", AnhTam.LINK));
-        AnhTam.tep(this).delete();
-        return mo(i, CHUP);
+        return i;
     }
     private boolean chon(boolean nhieu) {
         return mo(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, nhieu), CHON);
@@ -121,12 +124,12 @@ public class MainActivity extends Activity {
 
     private void tai(Intent i) {
         loi = false;
-        web.loadUrl(CauHinh.APP + (i == null ? "" : TEM.equals(i.getAction()) ? "#thongbao" : YKIEN.equals(i.getAction()) ? "#ykien" : TAG.equals(i.getAction()) ? "#tag" : ""));
+        web.loadUrl(CauHinh.APP + (i == null ? "" : TEM.equals(i.getAction()) ? "#thongbao" : YKIEN.equals(i.getAction()) ? "#ykien" : TAG.equals(i.getAction()) ? "#tag" : HUY.equals(i.getAction()) ? "#huy" : ""));
     }
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (TEM.equals(i.getAction()) || YKIEN.equals(i.getAction()) || TAG.equals(i.getAction())) tai(i);
+        if (TEM.equals(i.getAction()) || YKIEN.equals(i.getAction()) || TAG.equals(i.getAction()) || HUY.equals(i.getAction())) tai(i);
     }
 
     private View matMang() {
@@ -176,6 +179,13 @@ public class MainActivity extends Activity {
             try { return AnhRa.lam(MainActivity.this, viec, ten, b64); }
             catch (Exception e) { android.util.Log.w("ChuongNVL", "anh", e); return "Máy chưa cho làm việc này."; }
         }
+        /** Ảnh hủy chụp từ widget: danh sách giờ chụp, đọc một ảnh (base64 JPEG), xoá ảnh đã nhập, đặt widget ra màn hình. */
+        @JavascriptInterface public String anhHuy() { return AnhHuy.json(getApplicationContext()); }
+        @JavascriptInterface public String docAnhHuy(String ma) {
+            try { return AnhHuy.doc(getApplicationContext(), ma); } catch (Exception | OutOfMemoryError e) { android.util.Log.w("ChuongNVL", "anhHuy", e); return ""; }
+        }
+        @JavascriptInterface public void xoaAnhHuy(String ma) { AnhHuy.xoa(getApplicationContext(), ma); }
+        @JavascriptInterface public boolean themWidget(boolean ngang) { return Widget.them(getApplicationContext(), ngang); }
         @JavascriptInterface public void caiDat() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, CaiDatActivity.class))); }
     }
 
