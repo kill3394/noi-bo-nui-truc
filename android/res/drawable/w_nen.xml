@@ -1,3 +1,5 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="24dp" /><gradient android:angle="270" android:startColor="#7a4a2e" android:endColor="#3d2316" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><corners android:radius="22dp" /><solid android:color="#20100a" /></shape></item>
+    <item android:bottom="3dp"><shape android:shape="rectangle"><corners android:radius="22dp" /><gradient android:angle="270" android:startColor="#e0a468" android:endColor="#5a301c" /></shape></item>
+    <item android:bottom="4dp" android:left="1dp" android:right="1dp" android:top="1dp"><shape android:shape="rectangle"><corners android:radius="21dp" /><gradient android:angle="270" android:startColor="#96592f" android:centerColor="#6b3a20" android:endColor="#3a1e12" /></shape></item>
+</layer-list>
