@@ -7,8 +7,8 @@ const TAB = {
   data: ['DATA XUẤT NHẬP HỦY', 1, { ngay: 'NGÀY', loai: 'LOẠI', diem: 'CỬA HÀNG', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', sl: 'SỐ LƯỢNG', ghi: 'LÝ DO / GHI CHÚ', nguoi: 'NGƯỜI TẠO', luc: 'GIỜ TẠO', anh: 'ẢNH', id: 'MÃ PHIẾU' }],
   ton: ['TỒN HÀNG', 1, { ngay: 'NGÀY', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dau: 'TỒN ĐẦU', ve: 'NHẬP', nhap: 'NHẬP ĐC', xuat: 'XUẤT ĐC', huy: 'HỦY', kho: 'KHU VỰC KHO', quay: 'KHU VỰC QUẦY BAR', le: 'CÁCH ĐO LẺ', can: 'SỐ LẺ', cuoi: 'TỒN CUỐI', nguoi: 'NGƯỜI KIỂM', luc: 'GIỜ KIỂM', anh: 'ẢNH HỦY', ban: 'SỐ BÁN', lech: 'CHÊNH LỆCH', n1: 'NSX 1', t1: 'TỒN NSX 1', n2: 'NSX 2', t2: 'TỒN NSX 2', kho2: 'KHO (NSX 2)', quay2: 'QUẦY BAR (NSX 2)', can2: 'SỐ LẺ (NSX 2)' }],
   dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN', coc: 'CỐC ĐANG BÁN', kv: 'KHU VỰC', tk: 'THỨ TỰ KHO', tq: 'THỨ TỰ QUẦY BAR', tl: 'THỨ TỰ LẺ', an: 'ẨN DÒNG' }],
-  sale: ['Item Sale', 2, { ngay: 'Ngày', mon: 'Mã món', sl: 'Đã bán' }],
-  dl: ['ĐỊNH LƯỢNG', 3, { ma: 'CODE', mon: 'MÃ HÀNG', dl: 'ĐỊNH LƯỢNG', btp: 'BTP', qd: 'QUY ĐỔI BTP', doi: 'ĐỔI ĐƠN VỊ (/)' }],
+  sale: ['Item Sale', 2, { ngay: 'Ngày', mon: 'Mã món', ten: 'Tên món', nhom: 'Nhóm món', sl: 'Đã bán' }],
+  dl: ['ĐỊNH LƯỢNG', 3, { ma: 'CODE', mon: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dl: 'ĐỊNH LƯỢNG', btp: 'BTP', qd: 'QUY ĐỔI BTP', doi: 'ĐỔI ĐƠN VỊ (/)' }],
   anh: ['ẢNH', 1, { id: 'MÃ ẢNH', luc: 'GIỜ CHỤP', ma: 'MÃ HÀNG', nguoi: 'NGƯỜI CHỤP', link: 'LINK', file: 'MÃ FILE' }],
   xoa: ['PHIẾU ĐÃ XÓA', 1, { ngay: 'NGÀY', loai: 'LOẠI', diem: 'CỬA HÀNG', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', sl: 'SỐ LƯỢNG', ghi: 'LÝ DO / GHI CHÚ', nguoi: 'NGƯỜI TẠO', luc: 'GIỜ TẠO', anh: 'ẢNH', id: 'MÃ PHIẾU', nguoix: 'NGƯỜI XÓA', lucx: 'GIỜ XÓA' }]
 };
@@ -376,14 +376,22 @@ function khoaNVL(c, the) {
     return true;
   });
 }
+// Các món trong Item Sale để khai báo định lượng, món bán nhiều đứng trước. Tên bỏ đuôi giá "; 54000.0", lấy theo ngày mới nhất
+function dsMon(the) {
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn xem được');
+  const m = {}, phu = o => /^(TP0103|COMBO)/.test(o.ma) ? 1 : 0; // tùy chọn (50% đá, 70% đường...), topping và combo để sau các món
+  bang_('sale', DOC.sale).ds.forEach(r => { const ma = String(r.mon).trim(), n = khoaN_(r.ngay); if (!ma || !n) return; const o = m[ma] = m[ma] || { ma, ten: '', nhom: '', n: '', sl: 0 }; o.sl += so_(r.sl); if (n >= o.n) { o.n = n; o.ten = String(r.ten).replace(/;\s*[\d.]+\s*$/, '').trim(); o.nhom = String(r.nhom).trim(); } });
+  return Object.values(m).sort((a, b) => phu(a) - phu(b) || b.sl - a.sl).map(o => ({ ma: o.ma, ten: o.ten || o.ma, nhom: o.nhom }));
+}
 // Sửa bảng Tồn kho, chỉ Bù nhìn: thứ tự dòng, khu vực của từng NVL, thêm, ẩn, xóa dòng. Chỉ ghi vào DANH MỤC NVL, không đụng số đã kiểm
 // Xóa dòng là bỏ số thứ tự: NVL vẫn nằm trong danh mục, số các ngày trước còn nguyên, thêm lại được. Ẩn dòng: cột ẨN DÒNG có chữ
-// Nguyên liệu mới: dòng moi có thêm cách đo (le, doi, vo, duoi, canh, tron, dl) và dau, nsx là tồn đầu hôm nay, ghi thành tồn cuối hôm qua
+// Nguyên liệu mới: dòng moi có thêm cách đo (le, doi, vo, duoi, canh, tron, dl) và dau, nsx là tồn đầu hôm nay, ghi thành tồn cuối hôm qua;
+// dlm: { dv, doi, mon: [{ ma, sl }] } là lượng dùng mỗi món, ghi vào tab ĐỊNH LƯỢNG (1 ĐVT = doi dv)
 // o: { ban: 3, ngay, xoa: [mã], dong: [{ ma, kv, tk, tq, tl, an } hoặc thêm { moi: 1, ten, dvt, nhom }] } theo đúng thứ tự chung; tk, tq, tl là thứ tự riêng, 0 là theo thứ tự chung
 function luuBang(o, the) {
   if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn sửa được bảng');
   if (!o || !Array.isArray(o.dong) || !o.dong.length || o.dong.length > 400) throw new Error('Bảng chưa có dòng nào');
-  const b2 = o.ban >= 2, b3 = o.ban >= 3, xoa = b3 && Array.isArray(o.xoa) ? o.xoa.map(String) : [], dauKy = [], RI = ['tk', 'tq', 'tl'];
+  const b2 = o.ban >= 2, b3 = o.ban >= 3, xoa = b3 && Array.isArray(o.xoa) ? o.xoa.map(String) : [], dauKy = [], dinhL = [], RI = ['tk', 'tq', 'tl'];
   khoaMay_(() => {
     const b = dm_(), co = {}, ds = [], moi = [], bo = [], cot = k => b.cuoi < b.dau ? [] : b.s.getRange(b.dau, b.c[k] + 1, b.cuoi - b.dau + 1, 1).getValues(); let so = 0;
     o.dong.forEach(d => {
@@ -400,6 +408,12 @@ function luuBang(o, the) {
           while (!ma) { const t = 'NT' + String(++so).padStart(4, '0'); if (!b.m[t]) ma = t; }
           if (b.m[ma]) throw new Error('Mã ' + ma + ' đã dùng cho ' + b.m[ma].ten);
           x = b.m[ma] = { _r: b.cuoi + 1 + moi.length, ma, ten, dvt, nhom, doi: 1, le: 'Đếm' }; if (d.le) Object.assign(x, cachDo_(d)); b.ds.push(x); moi.push(x);
+        }
+        if (d.dlm && Array.isArray(d.dlm.mon) && d.dlm.mon.length) {
+          const t = {}, c2 = {}, doi = Number(d.dlm.doi); dsMon(the).forEach(q => { t[q.ma] = q; });
+          if (!(doi > 0 && doi <= 1e6)) throw new Error('Quy đổi của định lượng chưa đúng');
+          if (d.dlm.mon.length > 200) throw new Error('Quá nhiều món');
+          dinhL.push({ x, doi, dv: chu_(d.dlm.dv, 12), mon: d.dlm.mon.map(q => { const ma = String(q.ma), sl = r3_(Number(q.sl)); if (!t[ma] || c2[ma]) throw new Error('Món không có trong Item Sale: ' + chu_(ma, 20)); c2[ma] = 1; if (!(sl > 0 && sl <= 1e5)) throw new Error('Định lượng của ' + t[ma].ten + ' chưa đúng'); return { ma, ten: t[ma].ten, sl }; }) });
         }
         if (d.dau != null && d.dau !== '') {
           const n = r3_(Number(d.dau)), L = luat_(x); if (!(n >= 0 && n <= 1e6)) throw new Error('Tồn đầu chưa đúng');
@@ -422,6 +436,15 @@ function luuBang(o, the) {
     bo.forEach(x => C.forEach((k, j) => { const r = v[j][x._r - b.dau]; if (k !== 'kv' && r[0] !== '') { r[0] = ''; doi[j] = true; } }));
     C.forEach((k, j) => { if (doi[j]) b.s.getRange(b.dau, b.c[k] + 1, v[j].length, 1).setValues(v[j]); });
     ghi_(b, moi, ['ma', 'ten', 'dvt', 'doi', 'nhom', 'le', 'vo', 'duoi', 'canh', 'tron', 'dl'].concat(C));
+    if (dinhL.length) {
+      const dl = bang_('dl'), da = {}, them = []; dl.ds.forEach(r => { da[String(r.ma).trim()] = 1; });
+      dinhL.forEach(k => {
+        const s = coOz_(k.x); if (da[k.x.ma] || (s && b.ds.some(y => y !== k.x && coOz_(y) === s && da[y.ma]))) return; // đã ghi rồi, hoặc cốc cùng cỡ dùng chung định lượng của cỡ
+        const o = (mon, ten, dvt, sl) => them.push({ _r: dl.cuoi + 1 + them.length, ma: k.x.ma, mon, ten, dvt, dl: sl, btp: '', qd: '', doi: k.doi });
+        o(k.x.ma, k.x.ten, k.x.dvt, k.doi); k.mon.forEach(q => o(q.ma, q.ten, k.dv, q.sl));
+      });
+      ghi_(dl, them, Object.keys(TAB.dl[2])); CacheService.getScriptCache().remove('dinhluong'); SpreadsheetApp.flush();
+    }
     if (dauKy.length) {
       const ton = bang_('ton', DOC.ton), qua = lui_(homNay_(), 1), luc = new Date(), da = {}; ton.ds.forEach(r => { da[String(r.ma).trim()] = 1; });
       const t = dauKy.filter(k => !da[k.x.ma]).map((k, i) => ({ _r: ton.cuoi + 1 + i, ngay: ngay_(qua), ma: k.x.ma, ten: k.x.ten, dvt: k.x.dvt, le: k.x.le, [k.x.kvm.indexOf('k') < 0 && k.x.kvm.indexOf('q') >= 0 ? 'quay' : 'kho']: k.n, cuoi: k.n, n1: k.nsx ? ngay_(k.nsx) : '', t1: k.nsx ? k.n : '', nguoi: 'Khai báo NVL mới', luc }));
