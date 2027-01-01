@@ -483,4 +483,5 @@ let doi=0; // tăng mỗi khi có lượt lưu, để bỏ danh sách cũ về m
 const tai=()=>sanSang.then(()=>{const luc=doi;return goi('ds',luu.may).then(d=>{if(luc===doi)ve(d);else if(!the.size)tai()})}).catch(()=>{if(!the.size)$('trang').textContent='Chưa tải được ý kiến. Kiểm tra mạng rồi mở lại.'});
 tai();
 setInterval(()=>{if(!document.hidden)tai()},6e4);
-</script></body></html>
+</script><script src="https://so2nuitruc.github.io/noi-bo-nui-truc/lui.js"></script>
+</body></html>
