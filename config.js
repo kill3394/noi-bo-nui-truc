@@ -40,7 +40,8 @@ window.APPS = [
     ten: "Hàng hóa",
     mota: "Xuất, nhập điều chuyển và tồn kho",
     icon: "hanghoa",
-    link: "https://script.google.com/macros/s/AKfycbyXgaAbTPdaLpI57cI8FTExGdS4JA7JXaNUfM506GCnXG1irTiOgYkBuA3vXum0NtCfgA/exec"
+    link: "https://script.google.com/macros/s/AKfycbyXgaAbTPdaLpI57cI8FTExGdS4JA7JXaNUfM506GCnXG1irTiOgYkBuA3vXum0NtCfgA/exec",
+    giu: true // cất sẵn phía sau khi rời, mở lại là hiện ngay; trang phải hiểu {nt:"ve0"}, xem catSan() trong index.html
   }
 ];
 // VỊ TRÍ CỬA HÀNG — máy ở trong bán kính này (mét) thì app tự chọn "Có ca", ra ngoài thì "Không có ca"
