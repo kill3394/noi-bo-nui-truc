@@ -75,6 +75,16 @@ function taoFast_(ss) {
   Object.keys(ct).forEach(o => s.getRange(o).setFormula(ct[o]));
   s.setFrozenRows(2); s.setColumnWidth(4, 211);
 }
+// Mục Hủy FAST trong app: cùng cách gom với tab HỦY FAST (theo ngày, cộng dồn từng NVL); mã kho, tk nợ lấy ở ô B1, B2 của tab đó
+function huyFast(ngay) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(String(ngay))) throw new Error('Ngày không hợp lệ');
+  const m = {}, s = SpreadsheetApp.getActive().getSheetByName(FAST), v = s ? s.getRange(1, 2, 2, 1).getValues() : [['HNI.NTC'], ['63221']];
+  bang_('data').ds.forEach(r => {
+    if (r.loai !== LOAI.huy || khoaN_(r.ngay) !== ngay) return;
+    const ma = String(r.ma).trim(), q = m[ma] = m[ma] || { ma, sl: 0 }; q.ten = String(r.ten); q.dvt = String(r.dvt); q.sl += so_(r.sl) || 0;
+  });
+  return { ngay, kho: String(v[0][0]).trim(), no: String(v[1][0]).trim(), ds: Object.keys(m).map(k => Object.assign(m[k], { sl: r3_(m[k].sl) })) };
+}
 function caiDat() {
   const ss = SpreadsheetApp.getActive();
   if (ss.getSpreadsheetTimeZone() !== GIO) ss.setSpreadsheetTimeZone(GIO);
