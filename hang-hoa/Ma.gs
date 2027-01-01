@@ -40,6 +40,7 @@ function layMoc_() {
   if (homNay_() > MOC_HET) return;
   const c = CacheService.getScriptCache(); if (c.get('moc')) return;
   const t = SpreadsheetApp.openById(MOC_FILE).getSheetByName(String(Number(MOC.slice(8)))); if (!t || !ngayP3_(t)) return;
+  let doi = false;
   const m = {}, v = t.getRange(5, 3, Math.max(1, t.getLastRow() - 4), 11).getValues(); let kiem = 0;
   v.forEach(r => { const ma = String(r[0]).trim(); if (!ma) return; if (coSo_(r[10])) m[ma] = r2_((m[ma] || 0) + r[10]); if (r[6] !== '' || r[7] !== '' || r[8] !== '') kiem++; });
   const lo = loMoc_(t), p = PropertiesService.getScriptProperties(), cu = Number(p.getProperty('MOC_KIEM')) || 0;
@@ -49,9 +50,10 @@ function layMoc_() {
     ton.ds.forEach(r => { if (khoaN_(r.ngay) === MOC) co[String(r.ma).trim()] = r; });
     dm.ds.forEach(x => { if (m[x.ma] === undefined) return; const r = co[x.ma], h = nsxMoc_(x, lo[x.ma], m[x.ma]); if (r && r.cuoi === m[x.ma] && [0, 1].every(i => khoaN_(r['n' + (i + 1)]) === (h[i] ? h[i][0] : '') && so_(r['t' + (i + 1)]) === (h[i] ? h[i][1] : 0))) return; const o = i => h[i] ? [ngay_(h[i][0]), h[i][1]] : ['', '']; sua.push({ _r: r ? r._r : n++, ngay: ngay_(MOC), ma: x.ma, ten: x.ten, dvt: x.dvt, le: x.le, cuoi: m[x.ma], nguoi: MOC_TEN, luc, n1: o(0)[0], t1: o(0)[1], n2: o(1)[0], t2: o(1)[1] }); });
     ['ngay ma ten dvt', 'le', 'cuoi nguoi luc', 'n1 t1 n2 t2'].forEach(k => ghi_(ton, sua, k.split(' ')));
-    p.setProperty('MOC_KIEM', String(Math.max(cu, kiem)));
+    p.setProperty('MOC_KIEM', String(Math.max(cu, kiem))); doi = sua.length > 0;
   });
   c.put('moc', '1', 45);
+  return doi;
 }
 
 // CHẠY MỘT LẦN trong trình soạn thảo: cấp quyền, thêm các cột và tab còn thiếu. Chạy lại không làm mất dữ liệu.
@@ -124,10 +126,14 @@ const sach_ = v => String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, '
 function bang_(k, gan) {
   const [ten, dongT, cot] = TAB[k], s = SpreadsheetApp.getActive().getSheetByName(ten);
   if (!s) throw new Error('Không thấy tab "' + ten + '" trong file');
-  const h = s.getRange(dongT, 1, 1, s.getLastColumn()).getValues()[0].map(sach_), c = {};
+  // Tab vừa phải thì đọc cả tab một lần: mỗi lần gọi Sheet tốn cỡ phần ba giây, đọc thêm vài nghìn ô thì không đáng kể
+  const dong = s.getLastRow(), ca = dong <= 4000 ? s.getRange(dongT, 1, Math.max(1, dong - dongT + 1), s.getLastColumn()).getValues() : null;
+  const h = (ca ? ca[0] : s.getRange(dongT, 1, 1, s.getLastColumn()).getValues()[0]).map(sach_), c = {};
   for (const i in cot) { c[i] = h.indexOf(sach_(cot[i])); if (c[i] < 0) throw new Error('Tab "' + ten + '" thiếu cột "' + cot[i] + '"'); }
-  const cuoi = cuoiThat_(s, c.ma === undefined ? c.mon === undefined ? 1 : c.mon + 1 : c.ma + 1, dongT), dau = gan ? Math.max(dongT + 1, cuoi - gan + 1) : dongT + 1, rong = Math.max(...Object.values(c)) + 1;
-  const v = cuoi < dau ? [] : s.getRange(dau, 1, cuoi - dau + 1, rong).getValues();
+  const chinh = c.ma === undefined ? c.mon === undefined ? 1 : c.mon + 1 : c.ma + 1;
+  let cuoi; if (ca) { let i = ca.length - 1; while (i > 0 && ca[i][chinh - 1] === '') i--; cuoi = dongT + i; } else cuoi = cuoiThat_(s, chinh, dongT);
+  const dau = gan ? Math.max(dongT + 1, cuoi - gan + 1) : dongT + 1, rong = Math.max(...Object.values(c)) + 1;
+  const v = cuoi < dau ? [] : ca ? ca.slice(dau - dongT, cuoi - dongT + 1) : s.getRange(dau, 1, cuoi - dau + 1, rong).getValues();
   return { s, c, dau, cuoi, ds: v.map((r, i) => { const o = { _r: dau + i }; for (const x in c) o[x] = r[c[x]]; return o; }) };
 }
 // Dòng cuối có dữ liệu ở cột chính (các tab có danh sách chọn hoặc định dạng kẻ sẵn tới dòng 1000)
@@ -313,13 +319,17 @@ const gomHuy_ = (dm, dong, nay) => [lui_(nay, 1), nay].reduce((a, k) => a.concat
 // ---------- Trang gọi ----------
 function tai(ngay) {
   const nay = homNay_(), n = hopNgay_(ngay);
-  try { layMoc_(); } catch (e) { console.error(e); }
   try {
     const dm = dm_(), ton = bang_('ton', DOC.ton), data = bang_('data', DOC.data), dong = chuoi_(dm, ton, data, lui_(nay, LUI), nay);
-    const kq = { ngay: nay, moc: MOC, ton: gomTon_(dm, dong, n), dm: dm.ds.map(x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, kv: x.kv })), diem: diem_(data), phieu: phieu_(data, n), loi: '', canHuy: gomHuy_(dm, dong, nay) };
-    try { boSung_(); } catch (e) { console.error(e); }
-    return kq;
+    return { ngay: nay, moc: MOC, ton: gomTon_(dm, dong, n), dm: dm.ds.map(x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, kv: x.kv })), diem: diem_(data), phieu: phieu_(data, n), loi: '', canHuy: gomHuy_(dm, dong, nay) };
   } catch (e) { console.error(e); return { ngay: nay, ton: { ngay: n, ds: [] }, dm: [], diem: DIEM.map(ma => ({ ma, ten: '' })), phieu: [], loi: String(e.message || e) + '.' }; }
+}
+// Việc nền: trang gọi sau khi đã hiện số, để lúc mở không phải chờ. Trả true nếu tồn đầu lấy từ file cũ vừa đổi, trang cần tải lại số
+function nen() {
+  let doi = false;
+  try { doi = !!layMoc_(); } catch (e) { console.error(e); }
+  try { boSung_(); } catch (e) { console.error(e); }
+  return doi;
 }
 // Có báo cáo bán mới hoặc sửa tay trong Sheet: cập nhật các cột tính sẵn, tối đa 5 phút một lần
 function boSung_() {
