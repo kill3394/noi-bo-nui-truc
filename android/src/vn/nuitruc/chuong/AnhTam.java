@@ -43,10 +43,20 @@ public class AnhTam extends ContentProvider {
         }
         return kq.toArray(new Uri[0]);
     }
+    /** Ảnh trang vẽ ra để chia sẻ hoặc dán: giữ một ngày, vì app khác có thể mở muộn. */
+    static Uri ghiRa(Context c, String ten, byte[] b) throws java.io.IOException {
+        File d = new File(c.getCacheDir(), "ra");
+        d.mkdirs();
+        long gio = System.currentTimeMillis();
+        File[] cu = d.listFiles();
+        if (cu != null) for (File f : cu) if (gio - f.lastModified() > 86400000) f.delete();
+        try (OutputStream o = new FileOutputStream(new File(d, ten))) { o.write(b); }
+        return Uri.parse("content://vn.nuitruc.chuong.anh/ra/" + ten);
+    }
     private File cua(Uri u) {
         String t = u.getPath() == null ? "" : u.getPath();
         if (LINK.equals(u)) return tep(getContext());
-        return t.matches("/chon/[0-9]+-[0-9]+\\.[a-z0-9]+") ? new File(getContext().getCacheDir(), t.substring(1)) : null;
+        return t.matches("/chon/[0-9]+-[0-9]+\\.[a-z0-9]+|/ra/[a-z0-9-]{1,80}\\.png") ? new File(getContext().getCacheDir(), t.substring(1)) : null;
     }
     @Override public boolean onCreate() { return true; }
     @Override public String getType(Uri u) {

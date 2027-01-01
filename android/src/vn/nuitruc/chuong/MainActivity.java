@@ -171,6 +171,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void tag(String chu) {
             try { Tag.nhan(getApplicationContext(), chu); } catch (Exception e) { android.util.Log.w("ChuongNVL", "tag", e); }
         }
+        /** Ảnh trang vẽ ra: viec là luu, chiase hoặc chep. Trả về "ok" hoặc câu báo lỗi. */
+        @JavascriptInterface public String anh(String viec, String ten, String b64) {
+            try { return AnhRa.lam(MainActivity.this, viec, ten, b64); }
+            catch (Exception e) { android.util.Log.w("ChuongNVL", "anh", e); return "Máy chưa cho làm việc này."; }
+        }
         @JavascriptInterface public void caiDat() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, CaiDatActivity.class))); }
     }
 
