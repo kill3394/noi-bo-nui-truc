@@ -55,10 +55,31 @@ function layMoc_() {
 }
 
 // CHẠY MỘT LẦN trong trình soạn thảo: cấp quyền, thêm các cột và tab còn thiếu. Chạy lại không làm mất dữ liệu.
+// Tab HỦY FAST: cột giống sheet Hủy FAST của file tồn cũ, mỗi NVL có hủy trong ngày ở ô B4 một dòng. Toàn công thức đọc DATA XUẤT NHẬP HỦY
+// nên thêm, xóa phiếu hủy là bảng tự đổi. Có phiếu hủy mới thì B4 về ngày của phiếu đó; muốn xem ngày khác thì sửa B4.
+const FAST = 'HỦY FAST';
+function taoFast_(ss) {
+  if (ss.getSheetByName(FAST)) return;
+  const b = bang_('data', 1), cot = k => "'" + TAB.data[0] + "'!$" + String.fromCharCode(65 + b.c[k]) + '$1:$' + String.fromCharCode(65 + b.c[k]);
+  const s = ss.insertSheet(FAST, ss.getNumSheets()), coDong = v => '=ARRAYFORMULA(IF(C3:C="";"";' + v + '))';
+  if (s.getMaxColumns() < 29) s.insertColumnsAfter(s.getMaxColumns(), 29 - s.getMaxColumns());
+  s.getRange(1, 1, 3, 2).setNumberFormat('@').setValues([['MÃ KHO', 'HNI.NTC'], ['Tk nợ', '63221'], ['Tk có', '1522']]);
+  s.getRange(4, 1, 1, 2).setValues([['NGÀY', ngay_(homNay_())]]); s.getRange(4, 2).setNumberFormat('dd/mm/yyyy').setBackground('#fff2cc');
+  s.getRange(2, 3, 1, 25).setValues([['Mã hàng', 'TÊN NVL', 'Đvt', 'Mã kho', 'Mã lô', '', '', '', '', '', '', 'Giá bán', 'Tiền bán', 'Giá đích danh', 'Giá', 'Tiền', 'Tk nợ', 'Tk có', 'Vụ việc', 'Bộ phận', 'Lsx', 'Sản phẩm', 'Hợp đồng', 'Phí', 'Khế ước']]).setFontWeight('bold').setBackground('#6b7280').setFontColor('#ffffff');
+  const loc = cot('loai') + '="' + LOAI.huy + '";' + cot('ngay') + '=$B$4', tim = k => coDong('XLOOKUP(C3:C;' + cot('ma') + ';' + cot(k) + ';"";0;-1)');
+  const ct = {
+    M2: '=DAY(B4)', C3: '=IFNA(UNIQUE(FILTER(' + cot('ma') + ';' + loc + '));"")', D3: tim('ten'), E3: tim('dvt'), F3: coDong('$B$1'), M3: coDong('SUBSTITUTE(AC3:AC;",";".")'),
+    P3: coDong('0'), Q3: coDong('0'), R3: coDong('0'), S3: coDong('$B$2'),
+    AC3: '=MAP(C3:C;LAMBDA(c;IF(c="";"";ROUND(SUMIFS(' + [cot('sl'), cot('ma'), 'c', cot('loai'), '"' + LOAI.huy + '"', cot('ngay'), '$B$4'].join(';') + ');3))))'
+  };
+  Object.keys(ct).forEach(o => s.getRange(o).setFormula(ct[o]));
+  s.setFrozenRows(2); s.setColumnWidth(4, 211);
+}
 function caiDat() {
   const ss = SpreadsheetApp.getActive();
   if (ss.getSpreadsheetTimeZone() !== GIO) ss.setSpreadsheetTimeZone(GIO);
   ['anh', 'xoa', 'dlc', 'nl'].forEach(k => { if (!ss.getSheetByName(TAB[k][0])) { const s = ss.insertSheet(TAB[k][0], ss.getNumSheets()), h = Object.values(TAB[k][2]); s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#6b7280').setFontColor('#ffffff'); s.setFrozenRows(1); } });
+  taoFast_(ss);
   ['ton', 'dm'].forEach(k => {
     const s = ss.getSheetByName(TAB[k][0]), n = s.getLastColumn(), co = s.getRange(1, 1, 1, n).getValues()[0].map(sach_), thieu = Object.values(TAB[k][2]).filter(t => co.indexOf(sach_(t)) < 0);
     if (!thieu.length) return;
@@ -336,6 +357,7 @@ function taoPhieu(o) {
       });
       ghi_(data, moi, Object.keys(TAB.data[2])); data.ds.push(...moi);
       noiLai_(dm, data, ngay);
+      if (o.loai === 'huy') { const f = SpreadsheetApp.getActive().getSheetByName(FAST); if (f) f.getRange(4, 2).setValue(ngay_(ngay)); }
     }
     return { ok: true, phieu: phieu_(data, ngay) };
   });
