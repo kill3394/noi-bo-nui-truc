@@ -38,7 +38,7 @@ const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),gia
   await p.screenshot({path:'/tmp/hsd1.png',fullPage:true});
   await khu('Quầy trà sữa');g.gia.chu=[];await chup('Sữa đặc','suadac.jpg');ok(await p.getByText(new Date(t2.exp).getDay()===4?'? Chưa đọc đủ':'! Cần xem lại').count()===1,'không đọc được chữ: vẫn so được màu');
   await p.click('[data-view=bc]');await p.waitForTimeout(1200);await p.screenshot({path:'/tmp/hsd3.png',fullPage:true});
-  ok((await p.locator('.hsdb .tem').count())===5,'báo cáo có đủ 5 tem kèm ảnh');
+  ok((await p.locator('.hsdb .tem').count())===3,'báo cáo mặc định chỉ hiện 3 tem chụp trong ngày');
   console.log('  ',(await p.innerText('.khuc')).replace(/\s+/g,' '),'|',(await p.innerText('.anhk')).replace(/\s+/g,' '));
   await p.waitForTimeout(300);const do1=async(pg,ten)=>{const l=await pg.evaluate(()=>[...document.querySelectorAll('.the')].map(c=>{c.scrollIntoView();const r=c.getBoundingClientRect(),t=getComputedStyle(document.getElementById('top')).position==='sticky'&&document.getElementById('top').offsetWidth>innerWidth*.6?document.getElementById('top').getBoundingClientRect().bottom:0,a=c.querySelector('.tem').getBoundingClientRect(),b=c.querySelector('.thea').getBoundingClientRect();return[Math.round(r.top-t),Math.round(innerHeight-r.bottom),Math.round(r.height),Math.round(b.top-a.bottom),Math.round(b.left-a.right),c.scrollWidth>c.clientWidth]}));console.log('  ',ten,JSON.stringify(l));ok(l.length&&l.every(x=>x[0]>=0&&x[1]>=0&&!x[5]),ten+': mỗi tem trọn một màn hình')};
   await do1(p,'390x844');await p.screenshot({path:'/tmp/the1.png'});await p.setViewportSize({width:360,height:660});await p.waitForTimeout(200);await do1(p,'360x660');await p.screenshot({path:'/tmp/the2.png'});await p.setViewportSize({width:1840,height:870});await p.waitForTimeout(200);await do1(p,'1840x870');await p.screenshot({path:'/tmp/the3.png'});await p.setViewportSize({width:390,height:844});
@@ -58,17 +58,17 @@ const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),gia
   await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(300);await the.scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/dat3.png'});await p.setViewportSize({width:390,height:844});
   await p.locator('[data-anh=loc][data-v=all]').click();await p.locator('[data-anh=loc][data-v=xem]').click();ok(await p.locator('.the').count()===0,'đổi bộ lọc rồi quay lại thì hết cần xem');
   await p.locator('[data-anh=loc][data-v=all]').click();
-  // đóng tem thì ảnh mất
+  // đóng tem thì ảnh vẫn giữ, báo cáo vẫn hiện ở ngày chụp
   const soAnh=()=>g.tabs['Ảnh'].rows.length-1;const truoc=soAnh();
-  await p.click('[data-view=am]');await khu('Quầy đá xay');await p.locator('[data-a=used][data-id="'+t0.id+'"]').click();await p.waitForTimeout(450);ok(await p.getByText('Ảnh đi kèm cũng bị xoá').count()===1,'hỏi lại có nhắc xoá ảnh');await p.screenshot({path:'/tmp/hsd5.png'});
+  await p.click('[data-view=am]');await khu('Quầy đá xay');await p.locator('[data-a=used][data-id="'+t0.id+'"]').click();await p.waitForTimeout(450);ok(await p.getByText('Ảnh vẫn xem được').count()===1,'hỏi lại có nhắc ảnh còn');await p.screenshot({path:'/tmp/hsd5.png'});
   await p.click('[data-a=yes]');await p.waitForTimeout(700);
-  ok(truoc===3&&soAnh()===2&&dong===1&&Object.values(g.files).filter(f=>f.rac).length===1,'dùng hết: xoá đúng 1 ảnh, còn 2');
-  await p.click('[data-view=bc]');await p.waitForTimeout(500);ok(await p.locator('.hsdb .tem').count()===1,'tem đã đóng không còn trong báo cáo');
+  ok(truoc===3&&soAnh()===3&&!Object.values(g.files).filter(f=>f.rac).length,'dùng hết: ảnh còn nguyên');
+  await p.click('[data-view=bc]');await p.waitForTimeout(500);ok(/Đã dùng hết/.test(await p.innerText('.hsdb')),'tem đã dùng hết vẫn ở ngày chụp, có ghi trạng thái');
   let c=0;const thuLoi=x=>{try{sv('anhLuu',[x])}catch(e){c++;return e.message}};console.log('  ',thuLoi({u:'zzzzzzzzzzzzz',ma:t0.id,anh:'/9j/AA'}));thuLoi({u:'zzzzzzzzzzzzz',ma:'=A1',anh:'/9j/AA'});thuLoi({u:'zzzzzzzzzzzzz',ma:'a',anh:'PHNjcmlwdD4'});ok(c===3,'chặn ảnh cho tem đã đóng và dữ liệu lạ');
   // máy khác
-  for(const k in g.cache)delete g.cache[k];g.tabs['Ảnh'].rows[1][9]='';
+  for(const k in g.cache)delete g.cache[k];g.tabs['Ảnh'].rows.find(r=>r[2]===t1.id)[9]='';
   const p2=await mk('hsd',sv,{width:1280,height:900});await p2.click('[data-view=bc]');await p2.waitForTimeout(700);await p2.locator('.the').last().scrollIntoViewIfNeeded();await p2.waitForTimeout(900);ok(await p2.locator('.anho img').count()===2,'máy khác thấy ảnh');
-  g.gia.chu=[thu(t1.exp)+' ca phe dac san 9h '+d2(t1.start)+' '+d2(t1.exp)];await p2.click('[data-kiemhet]');await p2.waitForTimeout(1500);ok(await p2.locator('.the.dat .dau').count()>=1&&await p2.getByText('Tem khớp với app').count()===1,'check các ảnh chưa check');
+  g.gia.chu=[thu(t1.exp)+' ca phe dac san 9h '+d2(t1.start)+' '+d2(t1.exp)];await p2.click('[data-kiemhet]');await p2.waitForTimeout(1500);ok(await p2.locator('.the.dat .dau').count()>=1&&await p2.getByText('Tem khớp với app').count()===2,'check các ảnh chưa check');
   await p2.screenshot({path:'/tmp/hsd4.png',fullPage:true});
   await p2.click('[data-anh=lui]');await p2.waitForTimeout(500);ok(/không có tem nào/.test(await p2.innerText('#list')),'ngày trống');
   ok(!p2.errs.length&&!p.errs.length,'không lỗi js '+p.errs+p2.errs);

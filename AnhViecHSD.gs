@@ -1,5 +1,6 @@
 // PHẦN RIÊNG CỦA APP HSD: ảnh đi cùng tem, xoá ảnh khi tem đóng, check cách ghi và màu tem.
 const anhTemBang_ = () => { const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Tem'); return s ? s.getDataRange().getValues().slice(1) : []; };
+const ANH_GIU = true; // giữ ảnh của tem đã dùng hết hoặc huỷ để báo cáo ngày nào đủ tem chụp ngày đó; false: đóng tem là xoá ảnh
 const anhDongRoi_ = st => st === 'Đã dùng hết' || st === 'Đã huỷ';
 const anhLuc_ = r => { const id = String(r[0]), n = id.indexOf('-') < 0 ? parseInt(id.slice(0, 8), 36) : 0; return n > 17e11 && n < Date.now() + 864e5 ? n : new Date(r[4]).getTime(); };
 function anhDong2_(ma) { const r = anhTemBang_().find(x => String(x[0]) === ma); return !!r && anhDongRoi_(r[8]); }
@@ -22,9 +23,9 @@ function anhChia_(dau, anh) {
       const caDau = ex - g + (g >= H13 ? H13 : 0); // đầu ca chứa giờ hết hạn, sai số dưới 1 phút
       if (mo || d >= caDau) o(ca).het.push({ m: id, t: v.t, k: v.k, ex: ex, s: s, d: d });
     }
-    if (anhDongRoi_(s)) { dong[id] = 1; return; }
+    if (anhDongRoi_(s) && !(ANH_GIU && chup[id])) { dong[id] = 1; return; }
     const ngay = Object.assign({}, chup[id]), n = f(luc);
-    if (n.indexOf(dau) === 0) ngay[n] = 1;
+    if (n.indexOf(dau) === 0 && !anhDongRoi_(s)) ngay[n] = 1;
     Object.keys(ngay).forEach(k => o(k).viec.push(Object.assign({ cu: k === n ? 0 : 1 }, v)));
   });
   anh.forEach(x => { if (!dong[x.m]) o(x.ng).anh.push(x); });
@@ -53,6 +54,7 @@ function anhGhiDong_(ma) {
 // Gọi trong act() khi tem dùng hết hoặc huỷ (đang giữ khoá script): bỏ ảnh vào thùng rác Drive, xoá dòng trong tab "Ảnh"
 function anhXoaTem_(ma) {
   anhGhiDong_(ma);
+  if (ANH_GIU) return 0;
   try {
     const s = SpreadsheetApp.openById(ANH_SHEET).getSheetByName('Ảnh'), cuoi = s ? s.getLastRow() : 0;
     if (cuoi < 2) return 0;
