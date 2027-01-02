@@ -115,11 +115,11 @@ dialog h2{font-size:25px;line-height:1.25;text-align:center}dialog ul{list-style
 <div id="bp" hidden role="group" aria-label="Bàn phím số"><div id="bpd"><span><i id="bpt" style="font-style:normal"></i><small id="bpp"></small></span><b id="bps"></b></div><div class="luoi"></div></div></div></div>
 <script>
 // ===== ĐỌC ẢNH POS (chạy ngay trên máy, ảnh không gửi đi đâu) =====
-const DONG=[ // thứ tự và tên đúng như bảng mẫu; nhan: các tên có thể gặp trên POS
+const DONG=[ // thứ tự theo bảng mẫu, tên đúng như trên máy POS; nhan: các tên có thể gặp trên POS
   {ma:'ATM',nhan:['ATM']},{ma:'Tiền mặt',nhan:['TIENMAT']},{ma:'Momo và Chuyển khoản',nhan:['MOMOVACHUYENKHOAN']},
   {ma:'MOMO_OD_ONLINE',nhan:['MOMOODONLINE']},{ma:'MOMO SCAN V2',nhan:['MOMOSCANV2','MOMOSCAN']},{ma:'ZaloPay QR',nhan:['ZALOPAYQR','ZALOPAY']},
   {ma:'Chuyển khoản(vnpay)',nhan:['CHUYENKHOANVNPAY','VNPAY']},
-  {ma:'AHA',nhan:['AHA','AHAONLINE','AHAMOVE'],giao:1},{ma:'SHOPEE',nhan:['SHOPEEPAY','SHOPEE','SHOPEEONLINE','SHOPEEFOOD'],giao:1},{ma:'GRAB',nhan:['GRABONLINE','GRAB','GRABFOOD','GRABPAY'],giao:1},
+  {ma:'AHA',nhan:['AHA','AHAONLINE','AHAMOVE'],giao:1},{ma:'Shopee Pay',nhan:['SHOPEEPAY','SHOPEE','SHOPEEONLINE','SHOPEEFOOD'],giao:1},{ma:'GRAB_ONLINE',nhan:['GRABONLINE','GRAB','GRABFOOD','GRABPAY'],giao:1},
   {ma:'BEE FOOD',nhan:['BEEFOOD','BEFOOD','BEEONLINE','BEONLINE','BEE'],giao:1},{ma:'Xanh Ngon',nhan:['XANHNGON','XANHNGONONLINE','XANHSMNGON'],giao:1}];
 const khongDau=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function lech(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
@@ -186,6 +186,36 @@ function timBang(tu){
   let cuoi=ds.length;for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]>buoc*2.4){cuoi=i;break}
   return{cao,X,X1,X2,du,ds:ds.slice(0,cuoi).map((d,i)=>({y:ys[i],t:d.t,s:d.s})),dau:!!dau};
 }
+// Màn hình POS kiểu mới: mỗi hàng có tên, ngay dưới là "Số giao dịch: N", số tiền ở bên phải
+const soGd=t=>{const m=t.trim().match(/(\d{1,4})[^\dA-Za-z]*$/);return m?+m[1]:null};
+function timBangMoi(tu){
+  tu=tu.filter(w=>/[\p{L}\d]/u.test(w.t)&&w.c>5);
+  const cao=giua(tu.filter(w=>w.c>70&&/[\p{L}\d]{3}/u.test(w.t)).map(w=>w.y1-w.y0))||22;
+  tu=tu.filter(w=>w.y1-w.y0<cao*2.6&&w.y1-w.y0>cao*.3);
+  const hang=[];
+  for(const w of [...tu].sort((a,b)=>a.x0-b.x0)){const y=(w.y0+w.y1)/2;
+    const s=hang.filter(s=>Math.abs(s.y-y)<cao*.5&&w.x0-s.x1<cao*1.5&&w.x0-s.x1>-cao).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0];
+    if(s){s.t+=' '+w.t;s.x1=Math.max(s.x1,w.x1);s.y=(s.y*s.n+y)/++s.n}else hang.push({t:w.t,x0:w.x0,x1:w.x1,y,n:1})}
+  const laGd=s=>{const k=khongDau(s.t).replace(/\d+$/,'');return k.length>6&&lech(k.slice(-10),'SOGIAODICH')<=3};
+  let gd=hang.filter(laGd);if(gd.length<2)return null;
+  const X=gd.map(s=>s.x0).sort((a,b)=>gd.filter(s=>Math.abs(s.x0-b)<cao*1.5).length-gd.filter(s=>Math.abs(s.x0-a)<cao*1.5).length)[0];
+  gd=gd.filter(s=>Math.abs(s.x0-X)<cao*2);if(gd.length<2)return null;
+  const ten=hang.filter(s=>!gd.includes(s)&&Math.abs(s.x0-X)<cao*3&&/\p{L}{2}/u.test(s.t)).map(s=>({...s,ten:s.t.replace(/^[\W_]+/,'')})).map(s=>({...s,...timDong(s.ten)}));
+  const lui=giua(gd.map(g=>ten.filter(t=>g.y-t.y>cao*.5&&g.y-t.y<cao*2.2).sort((a,b)=>b.y-a.y)[0]).map((t,i)=>t?gd[i].y-t.y:0).filter(Boolean))||cao*1.1;
+  const tren=Math.min(...gd.map(g=>g.y))-lui-cao,tien=hang.filter(s=>s.x0>X+cao*6&&/\d[\d.,\s]{3,}|^\W*0\s*\D?$/.test(s.t));
+  const gan=gd.map(g=>tien.filter(s=>Math.abs(s.y-g.y+lui/2)<cao*1.3).sort((a,b)=>a.x0-b.x0)[0]).filter(Boolean);if(!gan.length)return null;
+  const X1=giua(gan.map(s=>s.x1)),cot=tien.filter(s=>Math.abs(s.x1-X1)<cao*2),X2=Math.min(...cot.map(s=>s.x0));
+  const du=giua(cot.map(s=>gd.filter(g=>Math.abs(s.y-g.y+lui/2)<cao*1.3).map(g=>s.y-g.y+lui)[0]).filter(x=>x!==undefined));
+  // Gộp theo hàng: thấy số giao dịch, tên hoặc số tiền là có hàng, thứ còn thiếu sẽ đọc lại ở bước sau
+  const ds=[],them=(y,k,v)=>{const q=ds.find(q=>Math.abs(q.y-y)<cao*1.1);if(q){if(!q[k])q[k]=v}else ds.push({y,[k]:v})};
+  for(const g of gd)them(g.y-lui,'gd',g);for(const t of ten)if(ds.some(q=>Math.abs(q.y-t.y)<cao*1.1)||t.ma&&t.y>tren)them(t.y,'t',t);for(const s of cot)if(s.y>tren)them(s.y-du,'s',s);
+  // Hàng đầu bị đọc sót số giao dịch: lùi lên từng bước, còn số tiền thẳng cột thì vẫn là một hàng của bảng
+  ds.sort((a,b)=>a.y-b.y);const buoc=giua(ds.slice(1).map((q,i)=>q.y-ds[i].y));
+  for(let s;buoc&&(s=cot.find(s=>Math.abs(ds[0].y-buoc-(s.y-du))<cao*.9));){const y=s.y-du,t=ten.filter(t=>Math.abs(t.y-y)<cao*.8)[0];ds.unshift({y,s,...(t?{t}:{})})}
+  const rg=Math.max(...gd.map(g=>g.x1-g.x0));
+  for(const q of ds){const g=q.gd;q.gd={x0:X,x1:(g?Math.max(g.x1,X+rg):X+rg)+cao*.6,y:g?g.y:q.y+lui,doc:g?soGd(g.t):null}}
+  ds.sort((a,b)=>a.y-b.y);return{cao,X,X1,X2,du,ds,dau:true};
+}
 const LUOT=[[2,42],[0,30],[2,58],[1,30],[1,42],[0,42],[2,30],[1,58]];
 const phieu=()=>({m:new Map,n:0,nhat(k){return this.m.size===1&&this.n>=k},them(v,k=1){if(v===null||v===undefined||isNaN(v))return;this.m.set(v,(this.m.get(v)||0)+k);this.n+=k},
   kq(){let v=null,k=0;for(const[a,b]of this.m)if(b>k){v=a;k=b}return{v,chac:k>=4&&k/this.n>=.75}}});
@@ -196,7 +226,7 @@ async function docPOS(bm,doc,bao=()=>{}){
   for(const rong of [1600,2200,1200]){
     let g=0,c=lamPhang(bm,rong),d=await doc(c,'11');bao(.12+.12*buoc);
     g=nghieng(d);if(Math.abs(g)>.004){c=lamPhang(bm,rong,-g);d=await doc(c,'11')}bao(.2+.12*buoc++);
-    const b=timBang(tuCua(d));if(!b)continue;
+    const tu=tuCua(d),b=timBangMoi(tu)||timBang(tu);if(!b)continue;
     b.diem=b.ds.filter(r=>r.t&&r.s).length-b.ds.filter(r=>!r.t||!r.s).length*.5;
     if(!tot||b.diem>tot.diem)tot={...b,g,rong};
     if(b.dau&&b.ds.length>=4&&b.ds.every(r=>r.t&&r.s&&soTien(r.s.t)!==null))break;
@@ -213,8 +243,9 @@ async function docPOS(bm,doc,bao=()=>{}){
     if(r.s)P.them(soTien(r.s.t));
     // Ô số đọc bằng bộ chữ số riêng ('so'); dừng sớm khi 4 lượt đầu đều giống nhau
     for(const [k,tang] of LUOT){if(P.nhat(4))break;P.them(soTien((await doc(cat(nen[k],tot.X2-cao*2,tot.X1+cao*.7,yt,cao*1.75,tang),'7','so')).text))}
-    if(r.t)for(const [k,tang] of LUOT){if(B.nhat(4))break;B.them(soBill((await doc(cat(nen[k],r.t.x1-cao*3.2,r.t.x1+cao*.5,r.y,cao*1.75,tang),'7','so')).text))}
-    if(r.t&&!B.n)for(const [k,tang] of LUOT){if(B.nhat(4))break;B.them(soBill((await doc(cat(nen[k],r.t.x1-cao*1.2,r.t.x1+cao*4.5,r.y,cao*1.75,tang),'7','so')).text))}
+    if(r.gd){B.them(r.gd.doc);for(const [k,tang] of LUOT){if(B.nhat(4))break;B.them(soGd((await doc(cat(nen[k],r.gd.x0-cao*.3,r.gd.x1,r.gd.y,cao*1.5,tang),'7','so')).text))}}
+    else if(r.t)for(const [k,tang] of LUOT){if(B.nhat(4))break;B.them(soBill((await doc(cat(nen[k],r.t.x1-cao*3.2,r.t.x1+cao*.5,r.y,cao*1.75,tang),'7','so')).text))}
+    if(!r.gd&&r.t&&!B.n)for(const [k,tang] of LUOT){if(B.nhat(4))break;B.them(soBill((await doc(cat(nen[k],r.t.x1-cao*1.2,r.t.x1+cao*4.5,r.y,cao*1.75,tang),'7','so')).text))}
     if(!r.t||!ma)for(const tang of [30,42]){const z=await doc(cat(nen[1],tot.X-cao*.6,tot.X2-cao*2,r.y,cao*1.75,tang),'7');const m=z.text.match(/^(.*\S)\s*[(\[{](\d+)[)\]}]/);
       const n=(m?m[1]:z.text).replace(/^[\W_]+/,'').trim();if(m)B.them(+m[2]);const k=timDong(n);if(k.ma){ma=k.ma;lechTen=k.d;ten=n;break}if(!ten)ten=n}
     const p=P.kq(),b=B.kq();
@@ -242,7 +273,7 @@ const maMoi=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).to
 const caMoi=()=>({ma:maMoi(),d:{},luc:0});
 const CA=[['Ca 12h',12],['Ca 15h',15],['Ca 18h',18],['Ca 23h',23]];
 let ca=caMoi(),ten='',bn='',trongTong=false;
-try{const c=JSON.parse(localStorage.getItem('ketca'));if(c&&c.ma&&c.d){ca=c;if(!CA.some(x=>x[0]===ca.ca))delete ca.ca;if(ca.d.XANHNGON){ca.d['Xanh Ngon']=ca.d.XANHNGON;delete ca.d.XANHNGON}for(const x of Object.values(ca.d)){delete x.h;if(!x.anh){delete x.p;delete x.b;delete x.ngo}}}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('ketca'));if(c&&c.ma&&c.d){ca=c;if(!CA.some(x=>x[0]===ca.ca))delete ca.ca;for(const[cu,moi]of[['XANHNGON','Xanh Ngon'],['SHOPEE','Shopee Pay'],['GRAB','GRAB_ONLINE']])if(ca.d[cu]){ca.d[moi]=ca.d[cu];delete ca.d[cu]}for(const x of Object.values(ca.d)){delete x.h;if(!x.anh){delete x.p;delete x.b;delete x.ngo}}}}catch(e){}
 const nho=()=>{try{localStorage.setItem('ketca',JSON.stringify(ca))}catch(e){}};
 const laDong=t=>DONG.some(x=>x.ma===t),o=t=>ca.d[t]=ca.d[t]||{};
 // Cho tên dài xuống dòng ở chỗ hợp lý

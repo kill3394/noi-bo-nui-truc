@@ -8,7 +8,7 @@ const maMoi=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).to
 const caMoi=()=>({ma:maMoi(),d:{},luc:0});
 const CA=[['Ca 12h',12],['Ca 15h',15],['Ca 18h',18],['Ca 23h',23]];
 let ca=caMoi(),ten='',bn='',trongTong=false;
-try{const c=JSON.parse(localStorage.getItem('ketca'));if(c&&c.ma&&c.d){ca=c;if(!CA.some(x=>x[0]===ca.ca))delete ca.ca;if(ca.d.XANHNGON){ca.d['Xanh Ngon']=ca.d.XANHNGON;delete ca.d.XANHNGON}for(const x of Object.values(ca.d)){delete x.h;if(!x.anh){delete x.p;delete x.b;delete x.ngo}}}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('ketca'));if(c&&c.ma&&c.d){ca=c;if(!CA.some(x=>x[0]===ca.ca))delete ca.ca;for(const[cu,moi]of[['XANHNGON','Xanh Ngon'],['SHOPEE','Shopee Pay'],['GRAB','GRAB_ONLINE']])if(ca.d[cu]){ca.d[moi]=ca.d[cu];delete ca.d[cu]}for(const x of Object.values(ca.d)){delete x.h;if(!x.anh){delete x.p;delete x.b;delete x.ngo}}}}catch(e){}
 const nho=()=>{try{localStorage.setItem('ketca',JSON.stringify(ca))}catch(e){}};
 const laDong=t=>DONG.some(x=>x.ma===t),o=t=>ca.d[t]=ca.d[t]||{};
 // Cho tên dài xuống dòng ở chỗ hợp lý
