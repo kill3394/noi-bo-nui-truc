@@ -179,6 +179,11 @@ public class MainActivity extends Activity {
             try { return AnhRa.lam(MainActivity.this, viec, ten, b64); }
             catch (Exception e) { android.util.Log.w("ChuongNVL", "anh", e); return "Máy chưa cho làm việc này."; }
         }
+        /** Ảnh vừa sao chép trong máy, trang gọi khi người dùng bấm nút Dán ảnh. */
+        @JavascriptInterface public String danAnh() {
+            try { return AnhRa.dan(MainActivity.this); }
+            catch (Exception e) { android.util.Log.w("ChuongNVL", "dan", e); return "{\"loi\":\"Máy chưa cho đọc ảnh đã sao chép.\"}"; }
+        }
         /** Ảnh hủy chụp từ widget: danh sách giờ chụp, đọc một ảnh (base64 JPEG), xoá ảnh đã nhập, đặt widget ra màn hình. */
         @JavascriptInterface public String anhHuy() { return AnhHuy.json(getApplicationContext()); }
         @JavascriptInterface public String docAnhHuy(String ma) {

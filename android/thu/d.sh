@@ -13,6 +13,7 @@ adb pull "/sdcard/Pictures/Nui Truc/bao-cao-test-tra-2027-01-01.png" /tmp/l.png;
 xet "ảnh lưu đúng cỡ" "$(file /tmp/l.png | grep -c '1280 x 900')" 1
 adb shell input tap 540 1150; sleep 4; chup d2
 xet "trang báo sao chép được" "$(grep -c 'GET /bao-ra-chep-ok' /tmp/may.log)" 1
+xet "dán lại đúng ảnh vừa chép, nền trong thành trắng" "$(grep -c 'GET /bao-ra-dan-1-1280x900-den-trang' /tmp/may.log)" 1; grep -o 'GET /bao-ra-dan[^ ]*' /tmp/may.log
 adb shell "ls -l /data/data/$P/cache/ra"
 adb shell input tap 540 1750; sleep 6; chup d3; T=$(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -d '\r'); echo "$T"
 xet "trang báo chia sẻ được" "$(grep -c 'GET /bao-ra-chiase-ok' /tmp/may.log)" 1
