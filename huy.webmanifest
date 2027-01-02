@@ -1,2 +1,2 @@
-{"name":"Chụp hủy Núi Trúc","short_name":"Chụp hủy","id":"./huy.html","start_url":"./huy.html","scope":"./","display":"standalone","background_color":"#17100c","theme_color":"#17100c",
+{"name":"Chụp hàng Núi Trúc","short_name":"Chụp hàng","id":"./huy.html","start_url":"./huy.html","scope":"./","display":"standalone","background_color":"#17100c","theme_color":"#17100c",
 "icons":[{"src":"icon-huy-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-huy-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

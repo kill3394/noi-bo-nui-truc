@@ -225,7 +225,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <div id="ca"><div role="group" aria-label="Ca làm"><button id="caco">Có ca</button><button id="cakhong">Không có ca</button></div><p id="cachu" role="status"></p>
     <label id="vtnhan"><input type="checkbox" id="vt"><svg class="i" aria-hidden="true"><use href="#i-vitri"/></svg><span>Tự chuyển "Có ca" khi ở cửa hàng, "Không có ca" khi rời đi</span></label><p id="vtchu" role="status"></p><button id="vtlai" hidden>Thử lại</button>
     <button id="thu"><svg class="i" aria-hidden="true"><use href="#i-chuong"/></svg>Nghe thử chuông</button><p id="thuchu" role="status"></p></div>
-  <section id="wg" hidden><b>Chụp hủy nhanh ngoài màn hình</b><p>Đặt nút ra màn hình điện thoại, bấm là mở máy ảnh ngay.</p><div><button>Nút vuông</button><button>Thanh ngang</button></div><p id="wgchu" role="status"></p></section>
+  <section id="wg" hidden><b>Chụp hàng nhanh ngoài màn hình</b><p>Dùng cho Hủy hàng, Xuất và Nhập điều chuyển. Đặt nút ra màn hình điện thoại, bấm là mở máy ảnh ngay.</p><div><button>Nút vuông</button><button>Thanh 3 nút</button></div><p id="wgchu" role="status"></p></section>
   <details id="cai"><summary><svg class="i" aria-hidden="true"><use href="#i-may"/></svg><span>Cài app lên điện thoại</span><svg class="i" aria-hidden="true"><use href="#i-xuong"/></svg></summary>
     <p><b>iPhone:</b> mở bằng Safari → Chia sẻ → Thêm vào MH chính.</p>
     <p><b>Android:</b> mở bằng Chrome → ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính.</p>
@@ -600,7 +600,7 @@ if(MAY){
   const tem=e=>{if(TB&&location.hash==='#thongbao'){boHash(e);roi(()=>open_(TB))}};
   tem();addEventListener('hashchange',tem);
 }
-// Chụp hủy nhanh: widget của app Android hoặc trang huy.html cất ảnh trong máy rồi mở trang này với #huy. Ảnh chờ được đưa cho app Hàng hóa, phiếu chốt xong thì app đó báo để xoá
+// Chụp hàng nhanh: widget của app Android hoặc trang huy.html cất ảnh trong máy rồi mở trang này với #huy, #xuat hoặc #nhap. Mỗi ảnh có loai là mục đó, rỗng là chưa chọn. Ảnh chờ được đưa cho app Hàng hóa, phiếu chốt xong thì app đó báo để xoá
 // App con hỏi máy có đang ở quán không để ghi địa chỉ lên ảnh ({nt:'oquan',xin}), trả {nt:'oquan',co}: chỉ có hoặc không, không gửi tọa độ
 addEventListener('message',async e=>{
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||e.data.nt!=='oquan'||'co'in e.data)return;
@@ -608,24 +608,24 @@ addEventListener('message',async e=>{
 });
 const HH=APPS.find(a=>a.icon==='hanghoa'&&a.link);
 if(HH){
-  const CU=MAY&&MAY.anhHuy;let den=false,khung=null;
-  const lay=async()=>[...(CU?JSON.parse(MAY.anhHuy()).map(m=>({id:'m'+m,luc:+m,anh:'data:image/jpeg;base64,'+MAY.docAnhHuy(m),trong:!!MAY.noiAnhHuy&&MAY.noiAnhHuy(m)})).filter(a=>a.anh.length>99):[]),...await AnhHuy.ds().catch(()=>[])];
+  const CU=MAY&&MAY.anhHuy;let den='',khung=null;
+  const lay=async()=>[...(CU?JSON.parse(MAY.anhHuy()).map(m=>({id:'m'+m,luc:+m,anh:'data:image/jpeg;base64,'+MAY.docAnhHuy(m),trong:!!MAY.noiAnhHuy&&MAY.noiAnhHuy(m),loai:MAY.mucAnhHuy?MAY.mucAnhHuy(m):'huy'})).filter(a=>a.anh.length>99):[]),...await AnhHuy.ds().catch(()=>[])];
   addEventListener('message',async e=>{
     if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source.top!==window||!e.data||!$('view').classList.contains('on')||$('ext').href!==HH.link)return;
     const d=e.data,tra=o=>e.source.postMessage(o,e.origin);
-    if(d.nt==='ai'){khung=e;if(den){den=false;tra({nt:'huy'})}}
+    if(d.nt==='ai'){khung=e;if(den){tra({nt:'huy',muc:den});den=''}}
     else if(d.nt==='chohuy')tra({nt:'chohuy',ds:await lay()});
     else if(d.nt==='themhuy'&&/^w[a-z0-9]{8,40}$/.test(d.a.id))AnhHuy.luu(d.a).catch(()=>{});
     else if(d.nt==='bohuy')for(const i of d.ds){if(CU&&i[0]==='m')MAY.xoaAnhHuy(i.slice(1));else AnhHuy.xoa(i).catch(()=>{})}
   });
-  const moHuy=()=>{if($('view').classList.contains('on')&&$('ext').href===HH.link&&khung&&!khung.source.closed)khung.source.postMessage({nt:'huy'},khung.origin);else roi(()=>{den=true;open_(HH);if(den&&khung&&thuoc(khung.source,$('frame'))){den=false;khung.source.postMessage({nt:'huy'},khung.origin)}khop()})}; // app đang cất sẵn thì không hỏi tên lại, báo thẳng
-  const xem=e=>{if(location.hash==='#huy'){boHash(e);moHuy()}};
+  const moHuy=muc=>{if($('view').classList.contains('on')&&$('ext').href===HH.link&&khung&&!khung.source.closed)khung.source.postMessage({nt:'huy',muc},khung.origin);else roi(()=>{den=muc;open_(HH);if(den&&khung&&thuoc(khung.source,$('frame'))){den='';khung.source.postMessage({nt:'huy',muc},khung.origin)}khop()})}; // app đang cất sẵn thì không hỏi tên lại, báo thẳng
+  const xem=e=>{const k=location.hash.slice(1);if(['huy','xuat','nhap'].includes(k)){boHash(e);moHuy(k)}};
   xem();addEventListener('hashchange',xem);
   const wn=[...$('wg').querySelectorAll('button')];
   if(!MAY&&matchMedia('(pointer:coarse)').matches){ // web trên điện thoại: trang máy ảnh riêng, tự đặt icon ra màn hình
     $('wg').hidden=false;wn[0].textContent='Mở máy ảnh';wn[1].textContent='Cách đặt nút';
     wn[0].onclick=()=>location.href='huy.html';
-    wn[1].onclick=()=>{$('wgchu').innerHTML=/iPhone|iPad|Mac/.test(navigator.userAgent)?'Mở <a href="huy.html">trang Chụp hủy</a> bằng Safari, bấm Chia sẻ rồi Thêm vào MH chính. Lần đầu mở nút mới, app hỏi lại tên bạn một lần.':'Nhấn giữ icon Núi Trúc ngoài màn hình, giữ dòng Chụp hủy rồi kéo ra. Chưa thấy dòng đó thì mở <a href="huy.html">trang Chụp hủy</a> bằng Chrome, bấm ⋮ rồi Thêm vào màn hình chính.'};
+    wn[1].onclick=()=>{$('wgchu').innerHTML=/iPhone|iPad|Mac/.test(navigator.userAgent)?'Mở <a href="huy.html">trang Chụp hàng</a> bằng Safari, bấm Chia sẻ rồi Thêm vào MH chính. Lần đầu mở nút mới, app hỏi lại tên bạn một lần.':'Nhấn giữ icon Núi Trúc ngoài màn hình, giữ dòng Chụp hàng rồi kéo ra. Chưa thấy dòng đó thì mở <a href="huy.html">trang Chụp hàng</a> bằng Chrome, bấm ⋮ rồi Thêm vào màn hình chính.'};
   }
   if(MAY&&MAY.themWidget){$('wg').hidden=false;wn.forEach((b,i)=>b.onclick=()=>{$('wgchu').textContent=MAY.themWidget(!!i)?'Bấm Thêm trong bảng vừa hiện ra.':'Máy không cho đặt từ đây. Nhấn giữ chỗ trống ngoài màn hình, chọn Widget, tìm Núi Trúc.'})}
 }
