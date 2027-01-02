@@ -49,7 +49,7 @@ const T=(d,h,m=0,th=12)=>new Date(2026,th-1,d,h,m).getTime(),NAY=T(30,16);
   await p.click('[data-ca=am]');console.log('   ',(await p.locator('.het li').allInnerTexts()).map(x=>x.replace(/\n/g,' / ')).join(' ; '));ok(await p.locator('.het li').count()===3&&await p.locator('.het li em.xem').count()===2,'ca sáng 3 tem, 2 báo đỏ');
   await p.screenshot({path:'/tmp/'+ten+'1.png',fullPage:true});
   await p.click('[data-khu="Kho"]');ok(await p.locator('.het li').count()===0,'lọc khu áp dụng cho tem hết hạn');await p.click('[data-khu=""]');
-  await p.click('[data-kieu=thang]');await cho(500);await cho(500);
+  await p.click('[data-kieu=thang]');await cho(500);await cho(500);await p.click('[data-anh=loc][data-v=dung]');await cho(300);
   const ng=await p.locator('.ngh').allInnerTexts();console.log('   ',ng.join(' | '));
   ok(/^Thứ 4, 30\/12/.test(ng[0])&&await p.locator('.hsdb article').count()<=40&&await p.locator('[data-them]').count()===1,'cả tháng: ngày mới trước, hiện dần');
   await p.click('[data-them]');ok(await p.locator('.hsdb article').count()===63&&await p.locator('[data-them]').count()===0,'xem tiếp ra đủ 63 lượt tem có ảnh');
