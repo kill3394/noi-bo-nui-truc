@@ -1,0 +1,20 @@
+01-02 04:17:52.312  7117  7202 W ChuongNVL: java.lang.Exception: HTTP 404
+01-02 04:17:52.312  7117  7202 W ChuongNVL: 	at vn.nuitruc.chuong.CapNhat.tai(CapNhat.java:57)
+01-02 04:17:52.312  7117  7202 W ChuongNVL: 	at vn.nuitruc.chuong.CapNhat.xemBan(CapNhat.java:72)
+01-02 04:17:52.312  7117  7202 W ChuongNVL: 	at vn.nuitruc.chuong.MainActivity.lambda$onStart$0(MainActivity.java:212)
+01-02 04:17:52.312  7117  7202 W ChuongNVL: 	at vn.nuitruc.chuong.MainActivity$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+01-02 04:17:52.312  7117  7202 W ChuongNVL: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 04:18:04.585  7117  7343 W ChuongNVL: capNhat
+01-02 04:18:04.585  7117  7343 W ChuongNVL: java.lang.Exception: sai chữ ký
+01-02 04:18:04.585  7117  7343 W ChuongNVL: 	at vn.nuitruc.chuong.CapNhat.kiemChuKy(CapNhat.java:108)
+01-02 04:18:04.585  7117  7343 W ChuongNVL: 	at vn.nuitruc.chuong.CapNhat.kiemTra(CapNhat.java:91)
+01-02 04:18:04.585  7117  7343 W ChuongNVL: 	at vn.nuitruc.chuong.Hen.lambda$onReceive$0(Hen.java:32)
+01-02 04:18:04.585  7117  7343 W ChuongNVL: 	at vn.nuitruc.chuong.Hen$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+01-02 04:18:04.585  7117  7343 W ChuongNVL: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 04:18:20.400  7358  7373 W ChuongNVL: capNhat
+01-02 04:18:20.400  7358  7373 W ChuongNVL: java.lang.Exception: sai mã băm
+01-02 04:18:20.400  7358  7373 W ChuongNVL: 	at vn.nuitruc.chuong.CapNhat.kiemTra(CapNhat.java:88)
+01-02 04:18:20.400  7358  7373 W ChuongNVL: 	at vn.nuitruc.chuong.Hen.lambda$onReceive$0(Hen.java:32)
+01-02 04:18:20.400  7358  7373 W ChuongNVL: 	at vn.nuitruc.chuong.Hen$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+01-02 04:18:20.400  7358  7373 W ChuongNVL: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 04:18:37.362  7441  7441 I ChuongNVL: cai ban moi: 0 INSTALL_SUCCEEDED: Session installed

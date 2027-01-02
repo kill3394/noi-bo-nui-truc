@@ -1,0 +1,26 @@
+  players:
+(not logged)  AudioPlaybackConfiguration piid:143 deviceIds:[] type:android.media.SoundPool u/pid:1000/593 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:151 deviceIds:[] type:android.media.SoundPool u/pid:10182/1013 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:167 deviceIds:[2] type:android.media.MediaPlayer u/pid:10217/6732 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:177 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+
+  ducked players piids:
+
+  faded out players piids:
+
+  muted player piids due to call/ring:
+
+  banned uids:
+
+
+  muted players (piids) awaiting device connection:
+
+
+  current piid to portId map:
+  piid: 167 portId: 16
+
+
+Events log: playback activity as reported through PlayerBase
+01-02 04:19:22:876 player piid:167 event:started
+01-02 04:19:22:908 port updated portId:[16] mapped to player piid:167
+01-02 04:19:22:910 player piid:167 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+01-02 04:19:22:911 player piid:167 event:device updated deviceIds:[2]
