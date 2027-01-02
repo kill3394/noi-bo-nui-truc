@@ -713,8 +713,8 @@ const datNsx=(x,v,a,l,q,them)=>{const goc=[x.h1,x.h2].filter(Boolean),m={...v};l
 // Lẻ chỉ có một ô cho mọi NSX; khi tính theo NSX thì số lẻ tính vào NSX 1 (chai đang mở thường là của NSX cũ hơn)
 // NVL tồn theo HSD: mỗi NVL tối đa 2 HSD, lô 1 ở kho, quay, can, h1; lô 2 ở kho2, quay2, can2, h2. HSD = ngày SX + ng
 // Trân châu, sốt vani của xưởng nước không theo HSD
-// Trà tính cả ngày sản xuất là ngày 1 (người dùng chốt 02/01/2027): ngày dùng cuối là trước mốc h1, h2 đã lưu một ngày (tru). Giữ nguyên số lưu trong Sheet
-const luat=x=>x.nhom==='XƯỞNG NƯỚC'&&/^trà /i.test(x.ten)?{ng:6,cb:'test',tru:1}:x.nhom==='ĐƠN BÁNH'?{ng:3,cb:'huy'}:null;
+// Trà, bánh tính cả ngày sản xuất là ngày 1 (người dùng chốt 02/01/2027): ngày dùng cuối là trước mốc h1, h2 đã lưu một ngày (tru). Giữ nguyên số lưu trong Sheet
+const luat=x=>x.nhom==='XƯỞNG NƯỚC'&&/^trà /i.test(x.ten)?{ng:6,cb:'test',tru:1}:x.nhom==='ĐƠN BÁNH'?{ng:3,cb:'huy',tru:1}:null;
 const slLo=(x,l)=>{const v=(l===2?KQ2:KQ).map(k=>oNhap(x,k).trim());if(v.every(t=>!t))return null;const n=v.map(t=>t?docSo(t):0);return n.some(isNaN)?NaN:r2(n[0]+n[1]+(v[2]?tinhLe(x,n[2]):0))};
 // Báo cáo test trà chỉ lấy NSX đang có số lượng; NSX trống hoặc bằng 0 thì bỏ cả ngày lẫn ô số
 const nsxCo=x=>[1,2].filter(l=>{if(!oNhap(x,'h'+l))return false;const v=x.khoa?tinh(x):slLo(x,l);return v!=null&&v!==0});
