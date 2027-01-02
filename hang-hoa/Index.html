@@ -570,7 +570,7 @@ const HDN={
    ['canb','Xem hàng lệch','Bấm **Lệch** để xem hàng chênh với số bán. Lệch âm là dùng nhiều hơn bán. Đếm lại các hàng này, bấm vào tên hàng để xem cách tính.'],
    ['chot','Bấm Chốt số kiểm','App hỏi lại nếu còn hàng tồn sai: bấm **Kiểm lại** hoặc **Vẫn chốt**. Chưa chốt mà rời hẳn Hàng hóa thì mất số vừa nhập.'],HDChuyen]],
   ['Trà và bánh có hạn',[['gio','Chọn NSX','NSX nằm ngay trên ô số Kho và Quầy. Ô chưa nhập số thì để phẳng, bấm vào ô mới hiện NSX. Nhập số mà chưa có NSX thì app hiện khung chọn ngày, chọn đúng ngày sản xuất trên tem rồi mới nhập tiếp được. Muốn đổi thì bấm vào ngày. Kho và Quầy khác ngày thì mỗi ô chọn ngày riêng, trên quầy luôn là ngày cũ hơn. Trong kho còn cả hai ngày thì bấm ngày ở ô Kho, chọn **+ Kho còn thêm NSX khác**. Ô Lẻ chỉ có một, cộng chung vào tồn cuối. Nhãn đỏ **NSX?** là có số mà chưa chọn ngày, chưa chốt được.'],
-   ['coc','Có báo AM test','Trà dùng được 6 ngày, từ 22h30 ngày thứ 5 app báo AM test. Báo AM để test trà.'],
+   ['coc','Có báo AM test','Trà dùng được 6 ngày, từ 22h ngày thứ 5 app báo AM test. Báo AM để test trà.'],
    ['huy','Có báo hủy','Bánh tới ngày hạn cuối, hoặc trà, bánh quá hạn: bấm ngày NSX trên ô số, bấm **Xác nhận hủy**, chụp ảnh rồi **Lưu hủy**. Sau đó vẫn phải bấm Chốt số kiểm.'],
    ['bc','Gửi báo cáo test trà','Bấm hình **Báo cáo test trà** trên thanh công cụ, bấm **Chụp bảng**, chọn Trà, Bánh hoặc Cả hai, rồi sao chép hoặc chia sẻ vào nhóm.']]],
   ['Hủy ngay trong Tồn kho',[['huy','Bấm hình thùng rác ở cột Hủy','Chụp ảnh hàng, hoặc bấm **Chọn ảnh đã chụp** để lấy một hoặc nhiều ảnh có sẵn trong máy, tối đa 5 ảnh. Sau đó nhập số lượng, chọn lý do rồi bấm **Lưu hủy**. Ảnh tự vào Lưu trữ ảnh của mục Hủy hàng. Hàng đã ghi ở mục Hủy hàng thì không ghi lại.'],['may','Cân hàng hủy thì chụp luôn màn hình cân','App đọc số trên cân và điền sẵn, bạn nhìn lại cho khớp. Chưa đọc được thì chạm vào số trên ảnh hoặc tự gõ.'],['dl','Chọn đơn vị của số vừa nhập','Chọn g, kg hoặc đơn vị của NVL. App đổi ra đơn vị của NVL và ghi ngay trên nút Lưu hủy để bạn kiểm lại.'],
@@ -718,9 +718,9 @@ const slLo=(x,l)=>{const v=(l===2?KQ2:KQ).map(k=>oNhap(x,k).trim());if(v.every(t
 const coSoO=(x,k,l)=>!!oNhap(x,k+(l===2?'2':'')).trim();
 const nsx=(x,l)=>{const h=oNhap(x,'h'+l);return h?ngayV(lui(h,luat(x).ng)):''};
 const thieuHan=x=>!!luat(x)&&!x.khoa&&[1,2].some(l=>slLo(x,l)>0&&!oNhap(x,'h'+l));
-// Cảnh báo theo giờ Việt Nam: trà từ 22:30 ngày liền trước HSD đến hết HSD là AM test, bánh trong ngày HSD là hủy, qua HSD là quá hạn. Lô đã hết thì thôi
+// Cảnh báo theo giờ Việt Nam: trà từ 22:00 ngày liền trước HSD đến hết HSD là AM test, bánh trong ngày HSD là hủy, qua HSD là quá hạn. Lô đã hết thì thôi
 const gioVN=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,16),CB={test:['AM test','AM test trà'],huy:['Hủy','Hủy bánh'],qua:['Quá HSD','Quá HSD']};
-const canhHan=(x,l)=>{const L=luat(x),h=L&&oNhap(x,'h'+l);if(!h||D.ton.ngay!==D.ngay||slLo(x,l)===0)return'';const n=gioVN(),d=n.slice(0,10);return d>h?'qua':L.cb==='test'?n>=lui(h,1)+'T22:30'?'test':'':L.cb==='huy'&&d===h?'huy':''};
+const canhHan=(x,l)=>{const L=luat(x),h=L&&oNhap(x,'h'+l);if(!h||D.ton.ngay!==D.ngay||slLo(x,l)===0)return'';const n=gioVN(),d=n.slice(0,10);return d>h?'qua':L.cb==='test'?n>=lui(h,1)+'T22:00'?'test':'':L.cb==='huy'&&d===h?'huy':''};
 const coCB=(x,k)=>[1,2].some(l=>{const c=canhHan(x,l);return c===k||k==='huy'&&c==='qua'}),tenGon=t=>t.replace(/ nước BTP.*/,'').replace(/^HN - ĐN - QN - /,'');
 const tinh=x=>{if(x.khoa){const v=nhapNgay(x);return x.dau==null?null:r2(x.dau+v+(x.nhap||0)-(x.xuat||0)-(x.huy||0)-(+banC(x)||0))}const a=slLo(x,1),b=luat(x)?slLo(x,2):null;return a==null&&b==null?null:r2((a||0)+(b||0)+(Number.isNaN(a)||Number.isNaN(b)?NaN:0))};
 // Popup cài cách tính của một NVL, chỉ chủ trang thấy nút mở
