@@ -20,6 +20,8 @@ const DOC = { ton: 12000, data: 6000, sale: 8000, anh: 4000 };
 // Tồn đầu ngày 01/01/2027 = tồn cuối tab 31 của file NT_Tồn Hàng đang chạy. Mỗi lần mở app thì đọc lại để có số cuối cùng.
 // Chỉ đọc khi tab đó còn đúng ngày 31/12/2026 và chỉ tới hết 03/01/2027: đầu tháng file cũ được dùng lại cho tháng mới, số đã lấy không được bị đè.
 const MOC = '2026-12-31', MOC_FILE = '__TON_CU__', MOC_HET = '2027-01-03', MOC_TEN = 'File tồn cũ';
+// File cũ ghi thẳng số cân của hai loại sốt này, chưa chia ra shot. Người dùng chốt 02/01/2027: cacao 70 ml, caro 30 g một shot
+const MOC_DOI = { BT01020067: 70, BT01030064: 30 };
 const ngayP3_ = t => { const v = t.getRange('P3').getValue(); return !!(v && v.getTime) && Utilities.formatDate(v, t.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd') === MOC; };
 // Bảng HSD TRÀ/ BÁNH bên phải tab 31 (AE mã, AH tồn, AI ngày): ngày ghi ở đó là ngày SX. Trả { mã: [[ngày, tồn], ...] }
 function loMoc_(t) {
@@ -42,7 +44,7 @@ function layMoc_() {
   const t = SpreadsheetApp.openById(MOC_FILE).getSheetByName(String(Number(MOC.slice(8)))); if (!t || !ngayP3_(t)) return;
   let doi = false;
   const m = {}, v = t.getRange(5, 3, Math.max(1, t.getLastRow() - 4), 11).getValues(); let kiem = 0;
-  v.forEach(r => { const ma = String(r[0]).trim(); if (!ma) return; if (coSo_(r[10])) m[ma] = r2_((m[ma] || 0) + r[10]); if (r[6] !== '' || r[7] !== '' || r[8] !== '') kiem++; });
+  v.forEach(r => { const ma = String(r[0]).trim(); if (!ma) return; if (coSo_(r[10])) m[ma] = r2_((m[ma] || 0) + r[10] / (MOC_DOI[ma] || 1)); if (r[6] !== '' || r[7] !== '' || r[8] !== '') kiem++; });
   const lo = loMoc_(t), p = PropertiesService.getScriptProperties(), cu = Number(p.getProperty('MOC_KIEM')) || 0;
   if (!kiem || kiem < cu * 0.8) { console.warn('Tab 31 có vẻ đã bị xoá số, giữ số đã lấy: ' + kiem + '/' + cu); return; }
   khoaMay_(() => {
