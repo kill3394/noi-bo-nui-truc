@@ -484,6 +484,36 @@ function xoaPhieu(id, nguoi, the) {
     return { ok: true, phieu: phieu_(sau, n) };
   });
 }
+// Sửa phiếu đã chốt, ai xóa được thì sửa được. o: { id, ngay, diem, ghi, nguoi, dong: [{ ma, sl, anh: [mã ảnh mới hoặc mã file ảnh đang có] }] }
+// Giữ mã phiếu, người tạo, giờ tạo. Bản trước khi sửa chuyển sang tab "PHIẾU ĐÃ XÓA", người xóa ghi kèm "(sửa)"
+function suaPhieu(o, the) {
+  const bn = buNhin_(the), id = String(o && o.id);
+  if (!Array.isArray(o.dong) || !o.dong.length || o.dong.length > 60) throw new Error('Phiếu chưa có hàng');
+  return khoaMay_(() => {
+    const data = bang_('data', DOC.data), cu = data.ds.filter(r => r.id === id); if (!cu.length) throw new Error('Phiếu này đã bị xóa');
+    const g = cu[0], dc = g.loai !== LOAI.huy, n0 = khoaN_(g.ngay), ngay = o.ngay === n0 ? n0 : hopNgay_(o.ngay), ghi = chu_(o.ghi, 200), diem = dc ? String(o.diem || '').normalize('NFC').trim().toUpperCase() : '';
+    if (!bn && !(String(g.nguoi) === String(o.nguoi) && khoaN_(new Date(g.luc.getTime() - 2 * 36e5)) === homNay_())) throw new Error('Chỉ người tạo sửa được phiếu trong ngày');
+    if (dc && !/^[A-ZĐ]{1,8}$/.test(diem)) throw new Error('Mã điểm chỉ gồm chữ cái, tối đa 8 chữ');
+    const dm = dm_(), co = {}, an = {}, luc = new Date();
+    bang_('anh', DOC.anh).ds.forEach(a => { an[a.id] = a; });
+    const moi = o.dong.map((d, i) => {
+      const ma = String(d.ma), c = cu.find(r => String(r.ma) === ma), x = dm.m[ma] || c, sl = r3_(Number(d.sl));
+      if (!x || co[ma]) throw new Error('Mã hàng không hợp lệ: ' + chu_(d.ma, 20)); co[ma] = 1;
+      if (!(sl > 0 && sl <= 100000)) throw new Error('Số lượng không hợp lệ: ' + x.ten);
+      const giu = c ? String(c.anh).split('\n') : [], links = (d.anh || []).slice(0, 5).map(a => giu.find(l => (l.match(/[-\w]{25,}/) || [])[0] === a) || (an[a] && an[a].ma === ma ? an[a].link : '')).filter(Boolean);
+      if (!links.length) throw new Error('Thiếu ảnh của ' + x.ten);
+      return { _r: data.cuoi + 1 + i, ngay: ngay_(ngay), loai: g.loai, diem, ma, ten: c ? c.ten : x.ten, dvt: c ? c.dvt : x.dvt, sl, ghi, nguoi: g.nguoi, luc: g.luc, anh: links.join('\n'), id };
+    });
+    const x = bang_('xoa', 1);
+    ghi_(x, cu.map((r, i) => Object.assign({}, r, { _r: x.cuoi + 1 + i, nguoix: (bn ? 'Bù nhìn' : chu_(o.nguoi, 60)) + ' (sửa)', lucx: luc })), Object.keys(TAB.xoa[2]));
+    x.s.getRange(x.cuoi + 1, x.c.ngay + 1, cu.length, 1).setNumberFormat('dd/mm/yyyy');
+    ghi_(data, moi, Object.keys(TAB.data[2]));
+    cu.map(r => r._r).sort((a, b) => b - a).forEach(r => data.s.deleteRow(r));
+    const sau = bang_('data', DOC.data), n = n0 < ngay ? n0 : ngay, dau = lui_(homNay_(), LUI);
+    noiLai_(dm, sau, n < dau ? dau : n);
+    return { ok: true, phieu: phieu_(sau, ngay) };
+  });
+}
 const O_SO = ['ve', 'kho', 'quay', 'can', 'kho2', 'quay2', 'can2'];
 // o: { ngay, nguoi, dong: [{ ma, ve, kho, quay, can, h1, h2, kho2, quay2, can2 }] }
 function luuTon(o) {
