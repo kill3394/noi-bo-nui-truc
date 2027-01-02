@@ -22,18 +22,21 @@ xet "điện thoại nhận lời đặt widget" "$(grep -cE 'GET /bao-huy-(vuon
 adb shell dumpsys appwidget | grep -E "$P" | head -12
 xet "hai widget đã có trong máy" "$(adb shell dumpsys appwidget | sed -n '/^Widgets:/,/^Hosts:/p' | grep -cE "provider=.*$P/.*Widget")" 2
 adb shell input keyevent HOME; sleep 4; chup e4-man-hinh
-nut 'Chụp ảnh hủy'; sleep 4; T=$(truoc); echo "Sau khi bấm widget: $T"; chup e5-may-anh
+nut 'Chụp ảnh hàng'; sleep 4; T=$(truoc); echo "Sau khi bấm widget: $T"; chup e5-may-anh
 xet "bấm widget mở máy ảnh" "$(echo "$T" | grep -qi camera && echo co)" co
 nut 'NEXT|permission_allow|NO THANKS|While using|Got it'; nut 'NEXT|permission_allow|NO THANKS|While using|Got it'
-nut 'shutter_button'; sleep 6; nut 'done_button'; sleep 8; T=$(truoc); echo "Sau khi chụp: $T"; chup e6-ve-trang
+nut 'shutter_button'; sleep 6; nut 'done_button'; sleep 3; chup e5b-hoi-muc; nut 'Xuất điều chuyển'; sleep 6; T=$(truoc); echo "Sau khi chụp: $T"; chup e6-ve-trang
 xet "chụp xong mở app" "$(echo "$T" | grep -q "$P/.MainActivity" && echo co)" co
+xet "ảnh vào đúng mục Xuất" "$(grep -c 'GET /bao-huy-muc-xuat-xuat' /tmp/may.log)" 1
 xet "trang đọc được ảnh" "$(grep -c 'GET /bao-huy-anh-1-true' /tmp/may.log)" 1
 for _ in $(seq 20); do grep -q 'GET /bao-huy-quan' /tmp/may.log && break; sleep 2; done; grep -o 'GET /bao-huy-quan[^ ]*' /tmp/may.log
 xet "biết ảnh chụp ở quán" "$(grep -c 'GET /bao-huy-quan-1-true' /tmp/may.log)" 1
 adb shell input keyevent HOME; sleep 4; chup e7-co-so
+nut 'Chụp ảnh nhập điều chuyển'; sleep 4; nut 'shutter_button'; sleep 6; nut 'done_button'; sleep 8
+xet "nút Nhập trên thanh ngang vào thẳng mục Nhập" "$(grep -c 'GET /bao-huy-muc-nhap-nhap' /tmp/may.log)" 1
 adb shell am start -n $P/.ChupActivity >/dev/null; sleep 5; adb shell input keyevent BACK; sleep 3; T=$(truoc); echo "Bấm lùi ở máy ảnh: $T"
 xet "bấm lùi ở máy ảnh thì về màn hình chính" "$(echo "$T" | grep -qi launcher && echo co)" co
-adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; adb shell input tap 540 1750; sleep 3
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; adb shell input tap 540 1750; sleep 3; adb shell input tap 540 1750; sleep 3
 xet "nhập xong thì xoá ảnh chờ" "$(grep -c 'GET /bao-huy-con-0' /tmp/may.log)" 1
 adb shell input keyevent HOME; sleep 4; chup e8-het-so
 adb logcat -d | grep -E 'ChuongNVL|AndroidRuntime' | tail -20

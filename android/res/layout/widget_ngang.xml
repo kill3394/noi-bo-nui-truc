@@ -1,17 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="horizontal" android:background="@drawable/w_nen" android:paddingStart="6dp" android:paddingEnd="8dp" android:paddingTop="4dp" android:paddingBottom="6dp">
-    <LinearLayout android:id="@+id/w_chup" android:layout_width="0dp" android:layout_weight="1.8" android:layout_height="match_parent"
-        android:orientation="horizontal" android:gravity="center_vertical" android:contentDescription="Chụp ảnh hủy">
-        <ImageView android:layout_width="62dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/w_hinh" android:importantForAccessibility="no" />
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:maxLines="1"
-            android:text="Chụp hủy" android:textColor="#fff6e6" android:textSize="17dp" android:textStyle="bold" android:shadowColor="#a0000000" android:shadowDy="1" android:shadowRadius="3" />
+    android:orientation="horizontal" android:background="@drawable/w_nen" android:paddingStart="6dp" android:paddingEnd="1dp" android:paddingTop="6dp" android:paddingBottom="8dp">
+    <LinearLayout android:id="@+id/w_huy" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp"
+        android:orientation="vertical" android:gravity="center" android:background="@drawable/w_huy" android:contentDescription="Chụp ảnh hủy hàng">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/wi_huy" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:includeFontPadding="false" android:layout_marginTop="1dp"
+            android:text="Hủy" android:textColor="#ffffff" android:textSize="13dp" android:textStyle="bold" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/w_nhap" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginTop="5dp" android:layout_marginBottom="4dp"
-        android:orientation="vertical" android:gravity="center" android:background="@drawable/w_nut">
+    <LinearLayout android:id="@+id/w_xuat" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp"
+        android:orientation="vertical" android:gravity="center" android:background="@drawable/w_xuat" android:contentDescription="Chụp ảnh xuất điều chuyển">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/wi_xuat" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:includeFontPadding="false" android:layout_marginTop="1dp"
+            android:text="Xuất" android:textColor="#ffffff" android:textSize="13dp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_nhapdc" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp"
+        android:orientation="vertical" android:gravity="center" android:background="@drawable/w_nhap" android:contentDescription="Chụp ảnh nhập điều chuyển">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/wi_nhap" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:includeFontPadding="false" android:layout_marginTop="1dp"
+            android:text="Nhập" android:textColor="#ffffff" android:textSize="13dp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_nhap" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:visibility="gone"
+        android:orientation="vertical" android:gravity="center" android:background="@drawable/w_nut" android:contentDescription="Mở phiếu nhập số">
         <TextView android:id="@+id/w_so" android:layout_width="wrap_content" android:layout_height="22dp" android:minWidth="22dp" android:gravity="center"
-            android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/w_so" android:textColor="#3d2316" android:textSize="12dp" android:textStyle="bold" android:visibility="gone" />
-        <TextView android:id="@+id/w_chu" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="2dp" android:maxLines="1" android:includeFontPadding="false"
-            android:text="Mở phiếu" android:textColor="#4a2c1d" android:textSize="13dp" android:textStyle="bold" />
+            android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/w_so" android:textColor="#3d2316" android:textSize="12dp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:includeFontPadding="false"
+            android:text="Nhập số" android:textColor="#4a2c1d" android:textSize="12dp" android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

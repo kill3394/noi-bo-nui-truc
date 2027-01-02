@@ -32,7 +32,7 @@ import org.json.JSONObject;
 
 /** App tổng: mở trang web nên giao diện và danh sách app con đổi là có ngay. */
 public class MainActivity extends Activity {
-    static final String TEM = "vn.nuitruc.chuong.TEM", YKIEN = "vn.nuitruc.chuong.MO_YKIEN", TAG = "vn.nuitruc.chuong.MO_TAG", HUY = "vn.nuitruc.chuong.MO_HUY";
+    static final String TEM = "vn.nuitruc.chuong.TEM", YKIEN = "vn.nuitruc.chuong.MO_YKIEN", TAG = "vn.nuitruc.chuong.MO_TAG", HUY = "vn.nuitruc.chuong.MO_HUY", MUC = "muc";
     private WebView web;
     private LinearLayout mat;
     private boolean loi;
@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
 
     private void tai(Intent i) {
         loi = false;
-        web.loadUrl(CauHinh.APP + (i == null ? "" : TEM.equals(i.getAction()) ? "#thongbao" : YKIEN.equals(i.getAction()) ? "#ykien" : TAG.equals(i.getAction()) ? "#tag" : HUY.equals(i.getAction()) ? "#huy" : ""));
+        web.loadUrl(CauHinh.APP + (i == null ? "" : TEM.equals(i.getAction()) ? "#thongbao" : YKIEN.equals(i.getAction()) ? "#ykien" : TAG.equals(i.getAction()) ? "#tag" : HUY.equals(i.getAction()) ? "#" + (AnhHuy.laMuc(i.getStringExtra(MUC)) ? i.getStringExtra(MUC) : "huy") : ""));
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -184,11 +184,12 @@ public class MainActivity extends Activity {
             try { return AnhRa.dan(MainActivity.this); }
             catch (Exception e) { android.util.Log.w("ChuongNVL", "dan", e); return "{\"loi\":\"Máy chưa cho đọc ảnh đã sao chép.\"}"; }
         }
-        /** Ảnh hủy chụp từ widget: danh sách giờ chụp, đọc một ảnh (base64 JPEG), xoá ảnh đã nhập, đặt widget ra màn hình. */
+        /** Ảnh hàng chụp từ widget: danh sách giờ chụp, mục của ảnh (huy, xuat, nhap, rỗng là chưa chọn), đọc một ảnh (base64 JPEG), xoá ảnh đã nhập, đặt widget ra màn hình. */
         @JavascriptInterface public String anhHuy() { return AnhHuy.json(getApplicationContext()); }
         @JavascriptInterface public String docAnhHuy(String ma) {
             try { return AnhHuy.doc(getApplicationContext(), ma); } catch (Exception | OutOfMemoryError e) { android.util.Log.w("ChuongNVL", "anhHuy", e); return ""; }
         }
+        @JavascriptInterface public String mucAnhHuy(String ma) { return AnhHuy.muc(getApplicationContext(), ma); }
         @JavascriptInterface public boolean noiAnhHuy(String ma) { return AnhHuy.trong(getApplicationContext(), ma); }
         @JavascriptInterface public String oQuan() { return ViTri.oQuan(getApplicationContext()); }
         @JavascriptInterface public void xoaAnhHuy(String ma) { AnhHuy.xoa(getApplicationContext(), ma); }

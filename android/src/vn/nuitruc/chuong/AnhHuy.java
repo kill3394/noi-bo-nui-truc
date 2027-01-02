@@ -16,27 +16,34 @@ import java.io.OutputStream;
 import java.util.Arrays;
 import org.json.JSONArray;
 
-/** Ảnh hủy chụp từ widget, chờ nhập vào phiếu Hủy hàng. Tên file là giờ chụp. Trang nhập xong thì xoá, để quên quá 7 ngày cũng xoá. */
+/** Ảnh hàng chụp từ widget, chờ nhập vào phiếu Hủy, Xuất hoặc Nhập điều chuyển. Tên file là giờ chụp, mục của ảnh nằm trong Kho.nho với khóa "muc" + mã. Trang nhập xong thì xoá, để quên quá 7 ngày cũng xoá. */
 final class AnhHuy {
     private AnhHuy() {}
     private static final int CANH = 1600;
     private static File cho(Context c) { File d = new File(c.getFilesDir(), "huy"); d.mkdirs(); return d; }
     private static File tep(Context c, String ma) { return ma != null && ma.matches("[0-9]{10,16}") ? new File(cho(c), ma + ".jpg") : null; }
 
-    /** Cất ảnh máy ảnh vừa ghi. */
-    static boolean cat(Context c) {
-        File v = AnhTam.tep(c), r = tep(c, "" + System.currentTimeMillis());
-        if (v.length() == 0) return false;
+    static boolean laMuc(String s) { return "huy".equals(s) || "xuat".equals(s) || "nhap".equals(s); }
+    /** Mục của ảnh: huy, xuat, nhap; rỗng là người chụp chưa chọn. Ảnh của bản 2.12 trở về trước đều là ảnh hủy. */
+    static String muc(Context c, String ma) { return Kho.nho(c).getString("muc" + ma, "huy"); }
+    static void datMuc(Context c, String ma, String muc) { Kho.nho(c).edit().putString("muc" + ma, laMuc(muc) ? muc : "").apply(); }
+
+    /** Cất ảnh máy ảnh vừa ghi, trả về mã ảnh, hoặc null nếu không có ảnh. */
+    static String cat(Context c, String muc) {
+        String ma = "" + System.currentTimeMillis();
+        File v = AnhTam.tep(c), r = tep(c, ma);
+        if (v.length() == 0) return null;
         if (!v.renameTo(r)) {
             try (InputStream i = new FileInputStream(v); OutputStream o = new FileOutputStream(r)) {
                 byte[] b = new byte[65536];
                 for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);
-            } catch (IOException e) { r.delete(); return false; }
+            } catch (IOException e) { r.delete(); return null; }
             v.delete();
         }
+        datMuc(c, ma, muc);
         Widget.ve(c);
         if (ViTri.oQuan(c).equals("1")) danhTrong(c);
-        return true;
+        return ma;
     }
     static String[] ds(Context c) {
         File[] l = cho(c).listFiles();
@@ -45,7 +52,7 @@ final class AnhHuy {
         java.util.List<String> k = new java.util.ArrayList<>();
         for (File f : l) {
             String t = f.getName().replace(".jpg", "");
-            if (tep(c, t) == null || f.length() == 0 || Long.parseLong(t) < han) f.delete(); else k.add(t);
+            if (tep(c, t) == null || f.length() == 0 || Long.parseLong(t) < han) { f.delete(); Kho.nho(c).edit().remove("muc" + t).apply(); } else k.add(t);
         }
         String[] s = k.toArray(new String[0]);
         Arrays.sort(s);
@@ -86,7 +93,7 @@ final class AnhHuy {
     static boolean trong(Context c, String ma) { return Kho.nho(c).getStringSet("huytrong", new java.util.HashSet<>()).contains(ma); }
     static void xoa(Context c, String ma) {
         File f = tep(c, ma);
-        if (f != null) f.delete();
+        if (f != null) { f.delete(); Kho.nho(c).edit().remove("muc" + ma).apply(); }
         Widget.ve(c);
     }
 }
