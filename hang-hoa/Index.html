@@ -1097,7 +1097,7 @@ async function luuKiem(bo){
   if(!nguoi())return loi('Chưa có tên của bạn. Mở app từ trang chủ Núi Trúc và chọn Bạn là ai.');
   const m=new Map(D.ton.ds.map(x=>[x.ma,x])),sai=soKiem().find(k=>Number.isNaN(tinh(m.get(k)))||Number.isNaN(nhapNgay(m.get(k))));if(sai)return loi('Số của '+m.get(sai).ten+' chưa đúng.');
   const th=soKiem().find(k=>thieuHan(m.get(k)));if(th)return loi('Chọn NSX cho '+m.get(th).ten+' trước khi chốt.');
-  const bb=D.ton.ds.filter(canHuyC);if(bb.length)return loi(bb.map(x=>x.ten+' '+sd(lech(x))+' '+x.dvt).join('; ')+'. Nhập Hủy và chụp ảnh các loại cốc này trước khi chốt.');
+  const bb=D.ton.ds.filter(x=>K.has(x.ma)&&canHuyC(x));if(bb.length)return loi(bb.map(x=>x.ten+' '+sd(lech(x))+' '+x.dvt).join('; ')+'. Nhập Hủy và chụp ảnh các loại cốc này trước khi chốt.');
   const td=theoDoi(),lc=soKiem().map(k=>m.get(k)).filter(x=>td(x)&&loiTon(x));
   if(lc.length&&bo!==true)return hoi(lc.length+' NVL tồn sai',lc.slice(0,4).map(x=>x.ten+': '+loiTon(x)[1].replace(/^./,c=>c.toLowerCase())).join('; ')+(lc.length>4?'; …':'')+'.','Kiểm lại','Vẫn chốt',()=>luuKiem(true),()=>{moSai(moKT.toi)});
   dangLuu=true;const n=K.size;$('luu').disabled=true;$('luu').textContent='Đang chốt…';$('m').inert=$('lui').inert=$('ngn').inert=true;
