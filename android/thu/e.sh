@@ -34,7 +34,7 @@ xet "biết ảnh chụp ở quán" "$(grep -c 'GET /bao-huy-quan-1-true' /tmp/m
 adb shell input keyevent HOME; sleep 4; chup e7-co-so
 nut 'Chụp ảnh nhập điều chuyển'; sleep 4; nut 'shutter_button'; sleep 6; nut 'done_button'; sleep 8
 xet "nút Nhập trên thanh ngang vào thẳng mục Nhập" "$(grep -c 'GET /bao-huy-muc-nhap-nhap' /tmp/may.log)" 1
-adb shell am start -n $P/.ChupActivity >/dev/null; sleep 5; adb shell input keyevent BACK; sleep 3; T=$(truoc); echo "Bấm lùi ở máy ảnh: $T"
+adb shell input keyevent HOME; sleep 3; adb shell am start -n $P/.ChupActivity >/dev/null; sleep 5; adb shell input keyevent BACK; sleep 3; T=$(truoc); echo "Bấm lùi ở máy ảnh: $T"
 xet "bấm lùi ở máy ảnh thì về màn hình chính" "$(echo "$T" | grep -qi launcher && echo co)" co
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; adb shell input tap 540 1750; sleep 3; adb shell input tap 540 1750; sleep 3
 xet "nhập xong thì xoá ảnh chờ" "$(grep -c 'GET /bao-huy-con-0' /tmp/may.log)" 1
