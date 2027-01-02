@@ -402,6 +402,12 @@ function luuSale(dong, the) {
   });
 }
 
+// Ngày nào đã có số bán trong Item Sale và tổng đã bán, để màn nhập báo cáo biết ngày còn thiếu, ngày sẽ bị thay
+function saleNgay(the) {
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn xem được phần này');
+  const c = {}; bang_('sale', DOC.sale).ds.forEach(r => { const n = khoaN_(r.ngay); if (n) c[n] = r2_((c[n] || 0) + so_(r.sl)); }); return c;
+}
+
 // ---------- Trang gọi ----------
 function tai(ngay) {
   const nay = homNay_(), n = hopNgay_(ngay);
