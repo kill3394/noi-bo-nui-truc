@@ -469,14 +469,13 @@ function taoPhieu(o) {
   });
 }
 function noiLai_(dm, data, tu) { const ton = bang_('ton', DOC.ton); dongBo_(ton, chuoi_(dm, ton, data, tu, homNay_())); }
-// Người tạo xoá phiếu của mình trong ngày làm việc, Bù nhìn xoá được mọi phiếu. Dòng chuyển sang tab "PHIẾU ĐÃ XÓA"
+// Chỉ Bù nhìn xoá được phiếu, nhân sự chỉ sửa phiếu của mình trong ngày (suaPhieu). Dòng chuyển sang tab "PHIẾU ĐÃ XÓA"
 function xoaPhieu(id, nguoi, the) {
-  const bn = buNhin_(the);
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn xoá được phiếu');
   return khoaMay_(() => {
     const data = bang_('data', DOC.data), ds = data.ds.filter(r => r.id === id); if (!ds.length) return { ok: true, phieu: phieu_(data, homNay_()) };
-    if (!bn && !(String(ds[0].nguoi) === String(nguoi) && khoaN_(new Date(ds[0].luc.getTime() - 2 * 36e5)) === homNay_())) throw new Error('Chỉ người tạo xoá được phiếu trong ngày');
     const x = bang_('xoa', 1), luc = new Date();
-    ghi_(x, ds.map((r, i) => Object.assign({}, r, { _r: x.cuoi + 1 + i, nguoix: bn ? 'Bù nhìn' : chu_(nguoi, 60), lucx: luc })), Object.keys(TAB.xoa[2]));
+    ghi_(x, ds.map((r, i) => Object.assign({}, r, { _r: x.cuoi + 1 + i, nguoix: 'Bù nhìn', lucx: luc })), Object.keys(TAB.xoa[2]));
     const nx = x.s.getRange(x.cuoi + 1, x.c.ngay + 1, ds.length, 1); nx.setNumberFormat('dd/mm/yyyy');
     ds.map(r => r._r).sort((a, b) => b - a).forEach(r => data.s.deleteRow(r));
     const sau = bang_('data', DOC.data), n = khoaN_(ds[0].ngay);
@@ -484,7 +483,7 @@ function xoaPhieu(id, nguoi, the) {
     return { ok: true, phieu: phieu_(sau, n) };
   });
 }
-// Sửa phiếu đã chốt, ai xóa được thì sửa được. o: { id, ngay, diem, ghi, nguoi, dong: [{ ma, sl, anh: [mã ảnh mới hoặc mã file ảnh đang có] }] }
+// Sửa phiếu đã chốt: người tạo sửa trong ngày làm việc, Bù nhìn sửa mọi phiếu. o: { id, ngay, diem, ghi, nguoi, dong: [{ ma, sl, anh: [mã ảnh mới hoặc mã file ảnh đang có] }] }
 // Giữ mã phiếu, người tạo, giờ tạo. Bản trước khi sửa chuyển sang tab "PHIẾU ĐÃ XÓA", người xóa ghi kèm "(sửa)"
 function suaPhieu(o, the) {
   const bn = buNhin_(the), id = String(o && o.id);
