@@ -6,7 +6,7 @@ const TRON = { '0,5': 'Tròn 0,5', len: 'Tròn lên', xuong: 'Tròn xuống' };
 const TAB = {
   data: ['DATA XUẤT NHẬP HỦY', 1, { ngay: 'NGÀY', loai: 'LOẠI', diem: 'CỬA HÀNG', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', sl: 'SỐ LƯỢNG', ghi: 'LÝ DO / GHI CHÚ', nguoi: 'NGƯỜI TẠO', luc: 'GIỜ TẠO', anh: 'ẢNH', id: 'MÃ PHIẾU' }],
   ton: ['TỒN HÀNG', 1, { ngay: 'NGÀY', ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dau: 'TỒN ĐẦU', ve: 'NHẬP', nhap: 'NHẬP ĐC', xuat: 'XUẤT ĐC', huy: 'HỦY', kho: 'KHU VỰC KHO', quay: 'KHU VỰC QUẦY BAR', le: 'CÁCH ĐO LẺ', can: 'SỐ LẺ', cuoi: 'TỒN CUỐI', nguoi: 'NGƯỜI KIỂM', luc: 'GIỜ KIỂM', anh: 'ẢNH HỦY', ban: 'SỐ BÁN', lech: 'CHÊNH LỆCH', n1: 'NSX 1', t1: 'TỒN NSX 1', n2: 'NSX 2', t2: 'TỒN NSX 2', kho2: 'KHO (NSX 2)', quay2: 'QUẦY BAR (NSX 2)', can2: 'SỐ LẺ (NSX 2)' }],
-  dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN', coc: 'CỐC ĐANG BÁN', kv: 'KHU VỰC', tk: 'THỨ TỰ KHO', tq: 'THỨ TỰ QUẦY BAR', tl: 'THỨ TỰ LẺ', an: 'ẨN DÒNG' }],
+  dm: ['DANH MỤC NVL', 1, { ma: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', doi: 'ĐỔI ĐV', vo: 'ĐỊNH LƯỢNG HỘP ĐỰNG', nhom: 'NCC', le: 'CÁCH ĐO LẺ', dl: 'ĐẾM THEO', duoi: 'TÍNH 0 NẾU DƯỚI', tron: 'LÀM TRÒN', canh: 'BÁO LỆCH TỪ', tt: 'THỨ TỰ KIỂM', khoa: 'KHÓA THEO SỐ BÁN', coc: 'CỐC ĐANG BÁN', kv: 'KHU VỰC', tk: 'THỨ TỰ KHO', tq: 'THỨ TỰ QUẦY BAR', tl: 'THỨ TỰ LẺ', an: 'ẨN DÒNG', kt: 'BÁO TỒN SAI' }],
   sale: ['Item Sale', 2, { ngay: 'Ngày', mon: 'Mã món', ten: 'Tên món', nhom: 'Nhóm món', sl: 'Đã bán' }],
   dl: ['ĐỊNH LƯỢNG', 3, { ma: 'CODE', mon: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dl: 'ĐỊNH LƯỢNG', btp: 'BTP', qd: 'QUY ĐỔI BTP', doi: 'ĐỔI ĐƠN VỊ (/)' }],
   dlc: ['ĐỊNH LƯỢNG CŨ', 1, { ma: 'CODE', mon: 'MÃ HÀNG', ten: 'TÊN NVL', dvt: 'ĐVT', dl: 'ĐỊNH LƯỢNG', btp: 'BTP', qd: 'QUY ĐỔI BTP', doi: 'ĐỔI ĐƠN VỊ (/)', den: 'DÙNG ĐẾN NGÀY' }],
@@ -129,7 +129,7 @@ function bang_(k, gan) {
   // Tab vừa phải thì đọc cả tab một lần: mỗi lần gọi Sheet tốn cỡ phần ba giây, đọc thêm vài nghìn ô thì không đáng kể
   const dong = s.getLastRow(), ca = dong <= 4000 ? s.getRange(dongT, 1, Math.max(1, dong - dongT + 1), s.getLastColumn()).getValues() : null;
   const h = (ca ? ca[0] : s.getRange(dongT, 1, 1, s.getLastColumn()).getValues()[0]).map(sach_), c = {};
-  for (const i in cot) { c[i] = h.indexOf(sach_(cot[i])); if (c[i] < 0) throw new Error('Tab "' + ten + '" thiếu cột "' + cot[i] + '"'); }
+  for (const i in cot) { c[i] = h.indexOf(sach_(cot[i])); if (c[i] < 0 && i !== 'kt') throw new Error('Tab "' + ten + '" thiếu cột "' + cot[i] + '"'); }
   const chinh = c.ma === undefined ? c.mon === undefined ? 1 : c.mon + 1 : c.ma + 1;
   let cuoi; if (ca) { let i = ca.length - 1; while (i > 0 && ca[i][chinh - 1] === '') i--; cuoi = dongT + i; } else cuoi = cuoiThat_(s, chinh, dongT);
   const dau = gan ? Math.max(dongT + 1, cuoi - gan + 1) : dongT + 1, rong = Math.max(...Object.values(c)) + 1;
@@ -172,7 +172,7 @@ function dm_() {
   ds.forEach(x => {
     x.ten = String(x.ten).trim(); x.dvt = String(x.dvt).trim(); x.nhom = String(x.nhom).trim(); x.le = String(x.le).trim() || 'Đếm'; x.doi = so_(x.doi) > 0 ? x.doi : 1; x.vo = so_(x.vo); x.duoi = so_(x.duoi); x.canh = so_(x.canh); x.dl = String(x.dl).trim();
     x.tron = Object.keys(TRON).find(k => sach_(TRON[k]) === sach_(x.tron)) || '';
-    x.kv = docKv_(x.kv); x.an = sach_(x.an) !== ''; x.ks = docKhoa_(x.khoa); x.cs = (String(x.coc).match(/Bán từ \d\d\/\d\d\/\d{4}/g) || []).map(t => khoaN_(t.slice(-10))).sort();
+    x.kv = docKv_(x.kv); x.an = sach_(x.an) !== ''; x.kt = x.kt != null && sach_(x.kt) !== ''; x.ks = docKhoa_(x.khoa); x.cs = (String(x.coc).match(/Bán từ \d\d\/\d\d\/\d{4}/g) || []).map(t => khoaN_(t.slice(-10))).sort();
   });
   b.ds = ds; b.m = co; ds.forEach(x => { co[x.ma] = x; });
   return b;
@@ -318,7 +318,7 @@ function gomTon_(dm, dong, ngay) {
   const ds = dm.ds.filter(x => so_(x.tt) > 0).sort((a, b) => a.tt - b.tt).map(x => {
     const y = dong[ngay][x.ma], r = y.r, L = luat_(x), v = k => r && coSo_(r[k]) ? r[k] : '', han = i => { const k = r && !y.khoa && (r.n1 || r.n2) ? khoaN_(r['n' + i]) : y.loDau[i - 1]; return L && k ? lui_(k, -L) : ''; };
     const s0 = y.dau == null ? null : r2_(y.dau + so_(y.ve) + y.p.nhap - y.p.xuat - y.p.huy);
-    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, kv: x.kv, tk: so_(x.tk), tq: so_(x.tq), tl: so_(x.tl), an: x.an, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? r2_(y.dem - so_(v('t2'))) : v('kho'), quay: v('quay'), can: v('can'), kho2: ngay === MOC ? v('t2') : v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
+    return { ma: x.ma, ten: x.ten, dvt: x.dvt, nhom: x.nhom, le: x.le, doi: x.doi, vo: x.vo, duoi: x.duoi, tron: x.tron, dl: x.dl, canh: x.canh, kv: x.kv, tk: so_(x.tk), tq: so_(x.tq), tl: so_(x.tl), an: x.an, kt: x.kt, khoa: y.khoa, dau: y.dau, ve: y.ve, nhap: y.p.nhap, xuat: y.p.xuat, huy: y.p.huy, kho: ngay === MOC && y.dem != null ? r2_(y.dem - so_(v('t2'))) : v('kho'), quay: v('quay'), can: v('can'), kho2: ngay === MOC ? v('t2') : v('kho2'), quay2: v('quay2'), can2: v('can2'), h1: han(1), h2: han(2), ban: y.ban, ton: y.cuoi == null ? s0 : y.cuoi };
   });
   return { ngay, ds, coc: dm.ban.coc(ngay), nhomL: dm.ban.nhom(ngay) };
 }
@@ -558,6 +558,16 @@ function caiNVL(c, the) {
     ghi_(b, [Object.assign({ _r: x._r }, v)], Object.keys(v)); SpreadsheetApp.flush();
     const dm = dm_(), ton = bang_('ton', DOC.ton), nay = homNay_(), r = ton.ds.find(t => String(t.ma).trim() === x.ma && khoaN_(t.ngay) === nay);
     if (r) { r.moi = true; r.le = c.le; const d = chuoi_(dm, ton, bang_('data', DOC.data), nay, nay), m = {}; m[nay] = {}; m[nay][x.ma] = d[nay][x.ma]; dongBo_(ton, m, TINH.concat('le')); }
+    return true;
+  });
+}
+// NVL nào thì báo tồn sai, chỉ Bù nhìn chọn. Cột BÁO TỒN SAI để trống hết là mọi NVL đều báo. Cột chưa có thì tự thêm vào cuối tab
+function luuKT(ds, the) {
+  if (!buNhin_(the)) throw new Error('Chỉ Bù nhìn chọn được');
+  return khoaMay_(() => {
+    let b = dm_(); const c = {}; (Array.isArray(ds) ? ds : []).forEach(m => { if (!b.m[String(m)]) throw new Error('Mã hàng không hợp lệ'); c[m] = 1; });
+    if (b.c.kt < 0) { if (b.s.getLastColumn() >= b.s.getMaxColumns()) b.s.insertColumnsAfter(b.s.getMaxColumns(), 1); b.s.getRange(TAB.dm[1], b.s.getLastColumn() + 1).setValue(TAB.dm[2].kt); SpreadsheetApp.flush(); b = dm_(); }
+    ghi_(b, b.ds.filter(x => x.kt !== !!c[x.ma]).map(x => ({ _r: x._r, kt: c[x.ma] ? 'Có' : '' })), ['kt']);
     return true;
   });
 }
