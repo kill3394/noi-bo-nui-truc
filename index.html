@@ -143,6 +143,13 @@ details p{margin-top:10px}
 #ai #aimk p{flex-basis:100%;margin:0;color:#c4160c}
 #ai .phu{width:100%;margin-bottom:10px;background:#f3e3cc;font-weight:400;text-align:center;box-shadow:none}
 iframe{flex:1;width:100%;border:0;background:#fff}
+/* Máy tính: thanh chuyển thẳng giữa các app con. Bỏ khối này là về như cũ (#doiapp) */
+#doiapp{display:none}
+@media(min-width:760px) and (min-height:480px){#doiapp{display:flex;flex:1;min-width:0;gap:4px}#title{display:none}
+#bar #doiapp button{display:flex;align-items:center;gap:9px;height:44px;padding:0 8px;background:none;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}#bar #doiapp button:hover{background:rgba(255,255,255,.12)}
+#doiapp svg,#doiapp i{flex:none;width:28px;height:28px;border-radius:8px;overflow:hidden;font-style:normal;font-size:20px;line-height:28px;text-align:center}#doiapp span{display:none}
+#bar #doiapp [aria-current]{background:#f8f0e3;color:var(--nau);padding-right:14px;cursor:default}#doiapp [aria-current] span{display:inline}#bar #doiapp button:focus-visible{outline-color:#f0c48a;outline-offset:-3px}}
+@media(min-width:1400px) and (min-height:480px){#doiapp span{display:inline}#bar #doiapp button{padding:0 14px 0 9px}}
 /* Tag thành viên: nút @ trong mọi app con (#tag) và popup ở trang chủ (#tagmoi) */
 @media(max-width:480px){#bar{gap:6px;padding-left:8px;padding-right:8px}#bar #back{padding:0 10px 0 8px;font-size:14px;gap:5px}#title{font-size:13px}}
 .hop{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:rgba(59,34,23,.6)}
@@ -235,7 +242,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 <section id="view">
   <div id="bar">
     <button id="back" aria-label="Về trang chủ"><svg class="i" aria-hidden="true"><use href="#i-nha"/></svg>Trang chủ</button>
-    <div id="title"></div>
+    <nav id="doiapp" aria-label="Chuyển app"></nav><div id="title"></div>
     <button id="tagnut" aria-label="Tag thành viên" hidden><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg></button>
     <button id="reload" aria-label="Tải lại"><svg class="i" aria-hidden="true"><use href="#i-tai"/></svg></button>
     <a id="ext" target="_blank" rel="noopener" aria-label="Mở riêng"><svg class="i" aria-hidden="true"><use href="#i-ngoai"/></svg></a>
@@ -359,6 +366,13 @@ APPS.forEach(a=>{
   b.onclick=()=>a.link?open_(a):alert('App này chưa được gắn link.');
   $('grid').append(b);
 });
+
+// Thanh chuyển app trên máy tính. App đang rời được cất nguyên chỗ đang xem, nên qua lại giữa hai app là hiện ngay
+function chuyenApp(a){roi(()=>{const s=san&&san.link===a.link?san:null;if(s){san=null;s.cho=true}if(YK&&$('ext').href===YK.link)ykXem(true);catSan();const c=s?san:null;if(s)san=s;open_(a);if(c)san=c;khop();scrollTo(0,0)})}
+APPS.filter(a=>a.link).forEach(a=>{const b=document.createElement('button'),t=document.createElement('span');t.textContent=a.ten;b.title=a.ten;b.setAttribute('aria-label',a.ten);b.dataset.link=a.link;
+  if($('app-'+a.icon)){const v='http://www.w3.org/2000/svg',g=document.createElementNS(v,'svg'),u=document.createElementNS(v,'use');u.setAttribute('href','#app-'+a.icon);g.append(u);g.setAttribute('viewBox','0 0 68 68');g.setAttribute('aria-hidden','true');b.append(g)}else{const i=document.createElement('i');i.textContent=a.icon;b.append(i)}
+  b.append(t);b.onclick=()=>{if($('ext').href!==a.link)chuyenApp(a)};$('doiapp').append(b)});
+new MutationObserver(()=>{for(const b of $('doiapp').children)b.dataset.link===$('ext').href?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}).observe($('ext'),{attributes:true,attributeFilter:['href']});
 
 // Bạn là ai: bắt buộc chọn một lần, tên lấy từ file Lịch làm qua app có nhansu: true, lưu trên máy và đưa cho các app con
 // Bù nhìn là chủ trang: máy chủ Ném đá giấu tay (tên cũ: Chưng cầu dân ý) kiểm tra mật khẩu rồi trả một thẻ, máy chỉ giữ thẻ; các app con dùng chung thẻ này
