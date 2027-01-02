@@ -159,16 +159,41 @@ $('ht').onclose=async()=>{
 $('kt').onclose=()=>{$('ktx').textContent='Đóng';if(roiTrang)traLoi(true)};
 // Mở riêng ngoài app tổng thì trình duyệt tự hỏi khi đóng trang
 addEventListener('beforeunload',e=>{if(!trongTong&&chuaLuu())e.preventDefault()});
-// Các ca đã lưu: chỉ Bù nhìn xem được, máy chủ kiểm tra lại
-$('ls').onclick=async()=>{
-  $('ls').disabled=true;$('ls').textContent='Đang tải…';
-  try{const r=await goi('lichSu',bn);
-    $('lsds').replaceChildren(...!r.ok?[h('p.tin.loi',{},'Mật khẩu Bù nhìn đã đổi. Hãy chọn lại Bù nhìn ở trang chủ.')]:!r.ds.length?[h('p.tin',{},'Chưa có ca nào được lưu.')]:r.ds.map(c=>h('details',{},
-      h('summary',{},h('span',{},gio(c.luc),h('small',{},[c.ca,c.nguoi].filter(Boolean).join(', '))),h('b'+(c.chenh>0?'.du':c.chenh<0?'.am':''),{},(c.chenh>0?'Dư ':c.chenh<0?'Thiếu ':'Khớp ')+so(c.chenh)+' đ')),
-      h('table',{},document.querySelector('colgroup').cloneNode(true),h('tbody',{},c.dong.filter(x=>x.pos||x.dt||x.bill).map(x=>h('tr',{},h('th.ten',{scope:'row'},ngat(x.ten)),h('td',{},so(x.pos)),h('td',{},so(x.dt)),h('td'+(x.dt>x.pos?'.du':x.dt<x.pos?'.am':''),{},dau(x.dt-x.pos)),h('td',{},x.bill))))))));
-  }catch(e){$('lsds').replaceChildren(h('p.tin.loi',{},'Không tải được. Kiểm tra mạng rồi thử lại.'))}
-  $('ls').disabled=false;$('ls').textContent='Tải lại các ca đã lưu';
-};
+// Báo cáo theo ngày, chia theo giờ ca: chỉ Bù nhìn xem được, máy chủ kiểm tra lại
+const chuCl=c=>(c>0?'Dư ':c<0?'Thiếu ':'Khớp')+(c?so(c)+' đ':''),lopCl=c=>c>0?'.du':c<0?'.am':'';
+const tenNgay=n=>new Date(n+'T12:00:00+07:00').toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+const tenCu={SHOPEE:'Shopee Pay',GRAB:'GRAB_ONLINE',XANHNGON:'Xanh Ngon'},tenMoi=t=>tenCu[t]||t;
+function bangCa(c){ // bảng đầy đủ của một ca
+  const d=c.dong.filter(x=>x.pos||x.dt||x.bill),t=k=>d.reduce((s,x)=>s+x[k],0);
+  return h('table',{},document.querySelector('colgroup').cloneNode(true),document.querySelector('thead').cloneNode(true),
+    h('tbody',{},d.map(x=>h('tr',{},h('th.ten',{scope:'row'},ngat(tenMoi(x.ten))),h('td',{},so(x.pos)),h('td',{},so(x.dt)),h('td'+lopCl(x.dt-x.pos),{},dau(x.dt-x.pos)),h('td.b',{},x.bill)))),
+    h('tfoot',{},h('tr',{},h('td',{},'Tổng'),h('td',{},so(t('pos'))),h('td',{},so(t('dt'))),h('td'+lopCl(c.chenh),{},dau(c.chenh)),h('td',{},t('bill')))));
+}
+const gioNgan=(n,ngay)=>new Date(n).toLocaleDateString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'})===ngay?new Date(n).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'}):gio(n);
+function veNgay(r){
+  const moi={},cu=[];for(const c of r.ds){const k=CA.some(x=>x[0]===c.ca)?c.ca:'';if(!k)cu.push(c);else{if(moi[k])cu.push(moi[k]);moi[k]=c}}
+  const i=r.ngays.indexOf(r.ngay),nut=(chu,nhan,n)=>h('button.phim',{'aria-label':nhan,disabled:!n,onclick(){xemNgay(n)}},chu);
+  const mot=(c,ghi)=>h('details',{},h('summary',{},h('span',{},h('strong',{},c.ca||'Chưa rõ ca'),h('small',{},[ghi,c.nguoi,'lưu '+gioNgan(c.luc,r.ngay)].filter(Boolean).join(', '))),h('b'+lopCl(c.chenh),{},chuCl(c.chenh))),bangCa(c));
+  // So sánh chênh lệch từng phương thức giữa bốn ca. Không cộng bốn ca vì POS đang xem theo ngày, số ca sau có thể đã gồm ca trước
+  const ten=[...new Set([...DONG.map(x=>x.ma),...CA.flatMap(([k])=>moi[k]?moi[k].dong.map(x=>tenMoi(x.ten)):[])])],lech=(c,t)=>{const a=c?c.dong.filter(x=>tenMoi(x.ten)===t&&(x.pos||x.dt||x.bill)):[];return a.length?a.reduce((s,x)=>s+x.dt-x.pos,0):null};
+  const o=(c,v)=>h('td'+(v?lopCl(v):'')+(v&&dau(v).length>8?'.dai':''),{},v==null?'–':dau(v));
+  $('lsds').replaceChildren(
+    h('div.ngay',{},nut('‹','Ngày trước',r.ngays[i-1]),h('label',{},h('select',{'aria-label':'Chọn ngày',onchange(e){xemNgay(e.target.value)}},[...r.ngays].reverse().map(n=>h('option',{value:n,selected:n===r.ngay},tenNgay(n))))),nut('›','Ngày sau',r.ngays[i+1])),
+    h('section.sosanh',{},h('h2',{},'Chênh lệch theo ca'),h('table',{},h('thead',{},h('tr',{},h('th',{scope:'col'}),CA.map(([k,g])=>h('th',{scope:'col'},g+'h')))),
+      h('tbody',{},ten.filter(t=>CA.some(([k])=>lech(moi[k],t)!=null)).map(t=>h('tr',{},h('th.ten',{scope:'row'},ngat(t)),CA.map(([k])=>o(moi[k],lech(moi[k],t)))))),
+      h('tfoot',{},h('tr',{},h('td',{},'Cả ca'),CA.map(([k])=>o(moi[k],moi[k]?moi[k].chenh:null)))))),
+    ...CA.map(([k])=>moi[k]?mot(moi[k]):h('p.trong',{},h('b',{},k),'Chưa có báo cáo')),
+    ...(cu.length?[h('h2.cu',{},'Bản lưu khác trong ngày'),...cu.reverse().map(c=>mot(c,CA.some(x=>x[0]===c.ca)?'bản trước':''))]:[]));
+}
+let luotNgay=0;
+async function xemNgay(n){
+  const l=++luotNgay,b=$('lsds');b.inert=true;b.classList.add('tai');$('ls').textContent='Đang tải…';$('ls').disabled=true;
+  try{const r=await goi('theoNgay',bn,n||'');if(l!==luotNgay)return;
+    if(!r.ok)b.replaceChildren(h('p.tin.loi',{},'Mật khẩu Bù nhìn đã đổi. Hãy chọn lại Bù nhìn ở trang chủ.'));else if(!r.ds.length)b.replaceChildren(h('p.tin',{},'Chưa có ca nào được lưu.'));else veNgay(r);
+  }catch(e){console.error(e);if(l===luotNgay)b.replaceChildren(h('p.tin.loi',{},'Không tải được. Kiểm tra mạng rồi thử lại.'))}
+  if(l===luotNgay){b.inert=false;b.classList.remove('tai');$('ls').textContent='Xem báo cáo theo ngày';$('ls').disabled=false;if(!n)b.scrollIntoView({block:'start',behavior:'smooth'})}
+}
+$('ls').onclick=()=>xemNgay('');
 // Tên người kết ca lấy từ app tổng
 const hienAi=()=>{$('ai').textContent=bn||ten?'Người kết ca: '+(bn?'Bù nhìn':ten):'Chưa có người kết ca. Mở app từ trang chủ Núi Trúc và chọn Bạn là ai.';$('bn').hidden=!bn};
 addEventListener('message',e=>{if(HOST.includes(e.origin)&&e.data&&e.data.nt==='thoat')hoiThoat();else if(HOST.includes(e.origin)&&e.data&&e.data.nt==='ai'){trongTong=true;ten=String(e.data.ten||'');bn=String(e.data.bn||'');hienAi()}});

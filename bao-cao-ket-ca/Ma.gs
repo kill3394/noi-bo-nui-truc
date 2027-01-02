@@ -68,11 +68,20 @@ function ghi_(s, rows) {
   s.getRange(r, 1, rows.length, rows[0].length).setValues(rows);
 }
 
-// Lịch sử 60 ca gần nhất, chỉ Bù nhìn xem được
-function lichSu(the) {
+// Ngày làm việc của một ca: lưu trước 5 giờ sáng thì vẫn tính cho hôm trước, vì ca 23h có thể chốt qua nửa đêm
+const ngayCa_ = d => Utilities.formatDate(new Date(new Date(d).getTime() - 5 * 36e5), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+// Các ca của một ngày (bỏ trống ngay: ngày mới nhất có báo cáo), kèm danh sách mọi ngày có báo cáo. Chỉ Bù nhìn xem được
+function theoNgay(the, ngay) {
   if (!buNhin_(the)) return { ok: false };
-  const doc = (k, n) => { const s = tab_(k), c = s.getLastRow(), dau = Math.max(2, c - n + 1); return c < 2 ? [] : s.getRange(dau, 1, c - dau + 1, TAB[k][1].length).getValues(); };
-  const ct = {};
-  doc('ct', 60 * 40).forEach(r => (ct[r[0]] = ct[r[0]] || []).push({ ten: String(r[3]), pos: r[4], dt: r[5], bill: r[7] }));
-  return { ok: true, ds: doc('ca', 60).reverse().map(r => ({ luc: new Date(r[1]).getTime(), nguoi: String(r[2]), ca: String(r[7] || ''), chenh: r[5], dong: ct[r[0]] || [] })) };
+  const ca = tab_('ca'), n = ca.getLastRow(), v = n < 2 ? [] : ca.getRange(2, 1, n - 1, TAB.ca[1].length).getValues().filter(r => r[0] && r[1]).map(r => r.concat(ngayCa_(r[1])));
+  const k = TAB.ca[1].length, ngays = v.map(r => r[k]).filter((x, i, a) => a.indexOf(x) === i).sort();
+  if (ngays.indexOf(ngay) < 0) ngay = ngays[ngays.length - 1] || '';
+  const chon = v.filter(r => r[k] === ngay).sort((a, b) => new Date(a[1]) - new Date(b[1])), ct = {};
+  if (chon.length) {
+    const s = tab_('ct'), c = s.getLastRow(), ma = {}; chon.forEach(r => ma[r[0]] = 1);
+    let dau = 0, cuoi = 0;
+    if (c > 1) s.getRange(2, 1, c - 1, 1).getValues().forEach((r, i) => { if (ma[r[0]]) { dau = dau || i + 2; cuoi = i + 2; } });
+    if (dau) s.getRange(dau, 1, cuoi - dau + 1, TAB.ct[1].length).getValues().forEach(r => { if (ma[r[0]]) (ct[r[0]] = ct[r[0]] || []).push({ ten: String(r[3]), pos: r[4], dt: r[5], bill: r[7] }); });
+  }
+  return { ok: true, ngay: ngay, ngays: ngays, ds: chon.map(r => ({ luc: new Date(r[1]).getTime(), nguoi: String(r[2]), ca: String(r[7] || ''), chenh: r[5], dong: ct[r[0]] || [] })) };
 }
