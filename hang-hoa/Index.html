@@ -570,7 +570,7 @@ const HDN={
    ['canb','Xem hàng lệch','Bấm **Lệch** để xem hàng chênh với số bán. Lệch âm là dùng nhiều hơn bán. Đếm lại các hàng này, bấm vào tên hàng để xem cách tính.'],
    ['chot','Bấm Chốt số kiểm','App hỏi lại nếu còn hàng tồn sai: bấm **Kiểm lại** hoặc **Vẫn chốt**. Chưa chốt mà rời hẳn Hàng hóa thì mất số vừa nhập.'],HDChuyen]],
   ['Trà và bánh có hạn',[['gio','Chọn NSX','NSX nằm ngay trên ô số Kho và Quầy. Ô chưa nhập số thì để phẳng, bấm vào ô mới hiện NSX. Nhập số mà chưa có NSX thì app hiện khung chọn ngày, chọn đúng ngày sản xuất trên tem rồi mới nhập tiếp được. Muốn đổi thì bấm vào ngày. Kho và Quầy khác ngày thì mỗi ô chọn ngày riêng, trên quầy luôn là ngày cũ hơn. Trong kho còn cả hai ngày thì bấm ngày ở ô Kho, chọn **+ Kho còn thêm NSX khác**. Ô Lẻ chỉ có một, cộng chung vào tồn cuối. Nhãn đỏ **NSX?** là có số mà chưa chọn ngày, chưa chốt được.'],
-   ['coc','Có báo AM test','Trà dùng được 6 ngày, từ 22h ngày thứ 5 app báo AM test. Báo AM để test trà.'],
+   ['coc','Có báo AM test','Trà dùng được 6 ngày, tính cả ngày sản xuất. Từ 22h ngày thứ 5 app báo AM test. Báo AM để test trà.'],
    ['huy','Có báo hủy','Bánh tới ngày hạn cuối, hoặc trà, bánh quá hạn: bấm ngày NSX trên ô số, bấm **Xác nhận hủy**, chụp ảnh rồi **Lưu hủy**. Sau đó vẫn phải bấm Chốt số kiểm.'],
    ['bc','Gửi báo cáo test trà','Bấm hình **Báo cáo test trà** trên thanh công cụ, bấm **Chụp bảng**, chọn Trà, Bánh hoặc Cả hai, rồi sao chép hoặc chia sẻ vào nhóm.']]],
   ['Hủy ngay trong Tồn kho',[['huy','Bấm hình thùng rác ở cột Hủy','Chụp ảnh hàng, hoặc bấm **Chọn ảnh đã chụp** để lấy một hoặc nhiều ảnh có sẵn trong máy, tối đa 5 ảnh. Sau đó nhập số lượng, chọn lý do rồi bấm **Lưu hủy**. Ảnh tự vào Lưu trữ ảnh của mục Hủy hàng. Hàng đã ghi ở mục Hủy hàng thì không ghi lại.'],['may','Cân hàng hủy thì chụp luôn màn hình cân','App đọc số trên cân và điền sẵn, bạn nhìn lại cho khớp. Chưa đọc được thì chạm vào số trên ảnh hoặc tự gõ.'],['dl','Chọn đơn vị của số vừa nhập','Chọn g, kg hoặc đơn vị của NVL. App đổi ra đơn vị của NVL và ghi ngay trên nút Lưu hủy để bạn kiểm lại.'],
@@ -713,14 +713,15 @@ const datNsx=(x,v,a,l,q,them)=>{const goc=[x.h1,x.h2].filter(Boolean),m={...v};l
 // Lẻ chỉ có một ô cho mọi NSX; khi tính theo NSX thì số lẻ tính vào NSX 1 (chai đang mở thường là của NSX cũ hơn)
 // NVL tồn theo HSD: mỗi NVL tối đa 2 HSD, lô 1 ở kho, quay, can, h1; lô 2 ở kho2, quay2, can2, h2. HSD = ngày SX + ng
 // Trân châu, sốt vani của xưởng nước không theo HSD
-const luat=x=>x.nhom==='XƯỞNG NƯỚC'&&/^trà /i.test(x.ten)?{ng:6,cb:'test'}:x.nhom==='ĐƠN BÁNH'?{ng:3,cb:'huy'}:null;
+// Trà tính cả ngày sản xuất là ngày 1 (người dùng chốt 02/01/2027): ngày dùng cuối là trước mốc h1, h2 đã lưu một ngày (tru). Giữ nguyên số lưu trong Sheet
+const luat=x=>x.nhom==='XƯỞNG NƯỚC'&&/^trà /i.test(x.ten)?{ng:6,cb:'test',tru:1}:x.nhom==='ĐƠN BÁNH'?{ng:3,cb:'huy'}:null;
 const slLo=(x,l)=>{const v=(l===2?KQ2:KQ).map(k=>oNhap(x,k).trim());if(v.every(t=>!t))return null;const n=v.map(t=>t?docSo(t):0);return n.some(isNaN)?NaN:r2(n[0]+n[1]+(v[2]?tinhLe(x,n[2]):0))};
 const coSoO=(x,k,l)=>!!oNhap(x,k+(l===2?'2':'')).trim();
 const nsx=(x,l)=>{const h=oNhap(x,'h'+l);return h?ngayV(lui(h,luat(x).ng)):''};
 const thieuHan=x=>!!luat(x)&&!x.khoa&&[1,2].some(l=>slLo(x,l)>0&&!oNhap(x,'h'+l));
 // Cảnh báo theo giờ Việt Nam: trà từ 22:00 ngày liền trước HSD đến hết HSD là AM test, bánh trong ngày HSD là hủy, qua HSD là quá hạn. Lô đã hết thì thôi
 const gioVN=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,16),CB={test:['AM test','AM test trà'],huy:['Hủy','Hủy bánh'],qua:['Quá HSD','Quá HSD']};
-const canhHan=(x,l)=>{const L=luat(x),h=L&&oNhap(x,'h'+l);if(!h||D.ton.ngay!==D.ngay||slLo(x,l)===0)return'';const n=gioVN(),d=n.slice(0,10);return d>h?'qua':L.cb==='test'?n>=lui(h,1)+'T22:00'?'test':'':L.cb==='huy'&&d===h?'huy':''};
+const canhHan=(x,l)=>{const L=luat(x),h0=L&&oNhap(x,'h'+l),h=h0&&lui(h0,L.tru||0);if(!h||D.ton.ngay!==D.ngay||slLo(x,l)===0)return'';const n=gioVN(),d=n.slice(0,10);return d>h?'qua':L.cb==='test'?n>=lui(h,1)+'T22:00'?'test':'':L.cb==='huy'&&d===h?'huy':''};
 const coCB=(x,k)=>[1,2].some(l=>{const c=canhHan(x,l);return c===k||k==='huy'&&c==='qua'}),tenGon=t=>t.replace(/ nước BTP.*/,'').replace(/^HN - ĐN - QN - /,'');
 const tinh=x=>{if(x.khoa){const v=nhapNgay(x);return x.dau==null?null:r2(x.dau+v+(x.nhap||0)-(x.xuat||0)-(x.huy||0)-(+banC(x)||0))}const a=slLo(x,1),b=luat(x)?slLo(x,2):null;return a==null&&b==null?null:r2((a||0)+(b||0)+(Number.isNaN(a)||Number.isNaN(b)?NaN:0))};
 // Popup cài cách tính của một NVL, chỉ chủ trang thấy nút mở
@@ -936,7 +937,7 @@ function moHan(x,l,v,luu,thoi,a,them){
   const cb=canhHan(x,l),ve0=()=>{const m={...v};(l===2?KQ2:KQ).forEach((k,j)=>m[k]=j?'':'0');luu(m,0)};
   d.replaceChildren(dauPop(x,'gio',(a?(a==='kho'?'Kho: ':'Quầy: '):'')+(them?'thêm NSX khác':cu?(a?'đổi NSX ':'Đổi NSX ')+nsx2(cu):a?'chọn NSX':kia?'Thêm NSX thứ hai':'Chọn NSX')+' · hạn '+L.ng+' ngày',dong),h('div.cts',{},thoi?h('p.canh',{role:'alert'},cu?'Ô này là NSX '+nsx2(cu)+' hay ngày khác? Chọn ngày rồi mới nhập tiếp được.':'Chọn ngày sản xuất thì mới nhập tiếp được.'):'',
     cb==='huy'||cb==='qua'?h('button.nut.c.hng',{onclick:()=>{dong();moHuy(x,ve0,l)}},hinh('huy'),h('span',{},'Xác nhận hủy NSX '+nsx2(cu)+(slLo(x,l)>0?' · '+sn(slLo(x,l))+' '+x.dvt:''),h('small',{},'Chuyển qua cột Hủy, tồn về 0'))):'',
-    h('div.han',{},...Array.from({length:L.ng+1},(_,j)=>{const sx=lui(n,j),q=lui(sx,-L.ng);return h('button',{'aria-pressed':String(q===cu),onclick:()=>chon(q)},h('b',{},'SX '+ngayV(sx)),h('span',{},'HSD '+ngayV(q)))})),
+    h('div.han',{},...Array.from({length:L.ng+1-(L.tru||0)},(_,j)=>{const sx=lui(n,j),q=lui(sx,-L.ng);return h('button',{'aria-pressed':String(q===cu),onclick:()=>chon(q)},h('b',{},'SX '+ngayV(sx)),h('span',{},'HSD '+ngayV(lui(q,L.tru||0))))})),
     h('div.cai',{style:'grid-template-columns:1fr 160px'},h('label',{for:'han'},'Ngày SX khác'),i),loi,a?(a==='kho'&&cu&&!thoi&&hienO(x,'kho').length===1?h('button.nut.c',{style:'margin-top:14px;--c:var(--ton)',onclick:()=>{dong();moHan(x,l,v,luu,null,a,true)}},'+ Kho còn thêm NSX khác'):''):cu&&!kia?h('button.nut.c',{style:'margin-top:14px;--c:var(--ton)',onclick:()=>{dong();moHan(x,3-l,v,luu)}},'+ Thêm tem NSX thứ hai'):'',cu&&!thoi?h('button.nut',{style:'margin-top:10px',onclick:bo},'Bỏ ngày này'):''));
   d.onclick=e=>{if(e.target===d)dong()};d.showModal();d.scrollTop=0;if(thoi)d.addEventListener('close',()=>{if(!da)thoi()},{once:true});
 }
