@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 traAnh();
                 choAnh = cb;
-                if (!(p.isCaptureEnabled() && chup()) && !chon(p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)) traAnh();
+                if (!(p.isCaptureEnabled() && chup()) && !chon(p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE, bangTinh(p))) traAnh();
                 return true;
             }
         });
@@ -90,8 +90,14 @@ public class MainActivity extends Activity {
         i.setClipData(ClipData.newRawUri("", AnhTam.LINK));
         return i;
     }
-    private boolean chon(boolean nhieu) {
-        return mo(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, nhieu), CHON);
+    /** Trang cần file .xlsx (báo cáo FABI) chứ không phải ảnh. */
+    private static boolean bangTinh(WebChromeClient.FileChooserParams p) {
+        for (String s : p.getAcceptTypes()) if (s != null && (s.contains("xlsx") || s.contains("spreadsheetml"))) return true;
+        return false;
+    }
+    private boolean chon(boolean nhieu, boolean bang) {
+        // File tải từ trình duyệt hay Zalo nhiều khi không ghi đúng loại, nên cho hiện mọi file; trang tự kiểm nội dung
+        return mo(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(bang ? "*/*" : "image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, nhieu), CHON);
     }
     private boolean mo(Intent i, int ma) {
         try { startActivityForResult(i, ma); return true; } catch (ActivityNotFoundException | SecurityException e) { return false; }

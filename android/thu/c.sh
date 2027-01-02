@@ -49,4 +49,8 @@ cham 540 1900; nut 'Photo taken on'; sleep 3; # bảng chọn một ảnh mở n
  chup c9-mot; xet "chọn một ảnh từ thư viện về tới trang" "$(grep -c 'GET /bao-anh-1080x' /tmp/may.log)" 1
 for i in 1 2 3; do cham 540 600; while read -r x y; do adb shell input tap "$x" "$y" </dev/null; sleep 2; done < /tmp/o; nut 'Add|Done'; sleep 3; done
 grep -o "bao-nhieu-[^ ]*" /tmp/may.log; xet "chọn nhiều ảnh thêm ba lượt đều nhận đủ" "$(grep -c 'GET /bao-nhieu-2_[0-9.]*_[0-9.]* ' /tmp/may.log)" 4
+# Chọn file .xlsx (nhập báo cáo bán hàng) chứ không phải ảnh
+head -c 12345 /dev/urandom > /tmp/baocao.xlsx; adb push -q /tmp/baocao.xlsx /sdcard/Download/baocao.xlsx; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 4
+cham 540 250; echo "Sau khi bấm chọn file: $(truoc)"; chup c10-file; nut 'baocao'; ke; sleep 3; chup c11-da-chon
+grep -o "bao-tep-[^ ]*" /tmp/may.log; xet "chọn file .xlsx về tới trang" "$(grep -c 'GET /bao-tep-12345 ' /tmp/may.log)" 1
 exit $HONG
